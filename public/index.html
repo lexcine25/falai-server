@@ -291,6 +291,15 @@
   #stressPanel.hot .stress-words{border-color:#dc2626; background:#fee2e2}
   #stressPanel.hot .stress-word{color:#dc2626}
   .stress-boom{font-family:"Baloo 2"; font-weight:800; font-size:1.55rem; line-height:1.25; color:#dc2626; text-align:center; margin:10px 0; text-transform:uppercase}
+  /* modo "Perguntas da Luna" (igual ao vídeo do Comigo): palavra grande
+     no centro, pergunta e dica embaixo, placar de acertos — sem anel nem
+     brilho atrás da Luna, só ela reagindo. */
+  #askPanel{margin-top:14px}
+  .ask-word{font-family:"Baloo 2"; font-weight:800; font-size:2.6rem; text-align:center; margin:10px 0 2px; min-height:3rem; color:#16a34a}
+  .ask-question{font-weight:800; font-size:1.15rem; text-align:center; margin:4px 0}
+  .ask-hint{font-weight:700; color:var(--muted); text-align:center; margin:2px 0 10px}
+  #askScore{margin-top:10px}
+
   .talk-bubble small{display:block; color:var(--muted); font-weight:700; margin-top:3px}
   .talk-progress{font-weight:800; color:var(--muted); margin:10px 0 4px}
   .talk-chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
@@ -1063,6 +1072,10 @@
             <span class="practice-icon orange" aria-hidden="true">😤</span>
             <span><h3>Estressar a Luna 😤</h3><p>Fala palavra por palavra e vê a Luna reagir na hora</p></span>
           </button>
+          <button type="button" class="practice-card" id="askHomeBtn">
+            <span class="practice-icon purple" aria-hidden="true">❓</span>
+            <span><h3>Perguntas da Luna ❓</h3><p>Ela pergunta, você responde falando — igual ao vídeo do Comigo</p></span>
+          </button>
           <button type="button" class="practice-card" data-go="alphabet">
             <span class="practice-icon purple" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 19h3l.9-2.2h4.2L13 19h3L11.5 6h-3L4 19Zm4.7-4L10 11l1.3 4H8.7Z"/></svg></span>
             <span><h3>Alfabeto A–Z</h3><p>Letras com pronúncia guiada em português</p></span>
@@ -1334,6 +1347,7 @@
           <p style="color:var(--muted); font-weight:700; margin-top:4px" id="talkSub">A Luna fala com você de verdade: ela pergunta, você responde falando ou digitando, e ela responde em voz alta — no idioma escolhido, corrigindo em português com carinho. Toque em “Luna em tela cheia” para ver a Luna gigante falando.</p>
           <p class="heard" id="talkVideoNote" style="text-align:left">🎬 <strong>Modo vídeo:</strong> toque em “Conversar igual ao vídeo” — a Luna fica <strong style="color:#16a34a">verde ouvindo você</strong>, vira <strong style="color:#dc2626">vermelha de raiva</strong> se errar e só deixa você avançar quando falar certo: “I'm fine”, “Wi-Fi”, “I'm on fire” e “I don't care”.</p>
           <p class="heard" id="talkStressNote" style="text-align:left">😤 <strong>Estressar a Luna:</strong> toque em “Estressar a Luna” — você fala <strong>uma palavra de cada vez</strong> no idioma e a Luna mostra cada palavra na tela em letras grandes, muda de cor e de expressão a cada palavra (verde calma, amarelo, vermelho brava) e vai juntando a frase. Se juntar palavras erradas ou sem sentido, ela explode xingando pesado — só com a “Luna sem filtro” ligada.</p>
+          <p class="heard" id="talkAskNote" style="text-align:left">❓ <strong>Perguntas da Luna:</strong> toque em “Perguntas da Luna” — a Luna pergunta em voz alta “O que significa 'butterfly'?” ou “Como se diz 'borboleta' em inglês?”, você responde falando ou digitando, e ela reage na hora: elogia e faz a próxima pergunta quando você acerta (+10 XP), e quando erra ela corrige falando o certo em português e em inglês — com a “Luna sem filtro” ligada, xinga de brincadeira igual ao vídeo!</p>
           <div class="talk-head" style="margin-top:16px">
             <div class="talk-luna" id="talkLuna" aria-label="Luna, a mascote">
               <span class="tl-flame" aria-hidden="true">🔥</span>
@@ -1378,7 +1392,29 @@
               <button class="btn btn-ghost" id="stressExit">✕ Sair do modo</button>
             </div>
           </div>
-          <div class="chat" id="talkBox"></div>
+          <div class="chat" id="talkBox"></div>          <div id="askPanel" hidden>
+            <p class="ask-word" id="askWord">…</p>
+            <p class="ask-question" id="askQuestion"></p>
+            <p class="ask-hint" id="askHint"></p>
+            <div class="score-box show good" id="askScore"></div>
+            <p class="heard" id="askHeard">Responda falando no microfone ou digitando. Cada acerto vale +10 XP!</p>
+            <div class="type-fallback" style="max-width:none">
+              <input id="askType" type="text" placeholder="Digite sua resposta…" autocomplete="off" />
+              <button class="btn btn-primary" id="askSend">Enviar</button>
+            </div>
+            <div class="chat-actions">
+              <button class="mic-btn" id="askMic" style="width:58px;height:58px;margin:0" aria-label="Responder falando">
+                <svg viewBox="0 0 24 24" fill="currentColor" style="width:24px;height:24px"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm7-3a7 7 0 0 1-6 6.9V21h3v2H8v-2h3v-2.1A7 7 0 0 1 5 12H3a9 9 0 0 0 9 9 9 9 0 0 0 9-9h-2Z"/></svg>
+              </button>
+              <p class="heard" id="askMicHint" style="text-align:left">Toque no microfone e responda falando. A Luna elogia na hora quando você acerta!</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px">
+              <button class="btn btn-ghost" id="askHear">🔊 Ouvir a pergunta de novo</button>
+              <button class="btn btn-ghost" id="askSkip">Pular pergunta →</button>
+              <button class="btn btn-ghost" id="askExit">✕ Sair do modo</button>
+            </div>
+          </div>
+
           <div class="talk-chips" id="talkChips" aria-label="Sugestões de resposta"></div>
           <div class="type-fallback" style="max-width:none">
             <input id="talkType" type="text" placeholder="Digite sua resposta no idioma…" autocomplete="off" />
@@ -1395,6 +1431,7 @@
             <button class="btn btn-primary" id="talkStart">▶ Começar a conversa</button>
             <button class="btn btn-lime" id="talkVideoBtn">🎬 Conversar igual ao vídeo</button>
             <button class="btn btn-lime" id="stressBtn">😤 Estressar a Luna</button>
+            <button class="btn btn-lime" id="askBtn">❓ Perguntas da Luna</button>
             <button class="btn btn-ghost" id="talkHearAgain">🔊 Ouvir a pergunta de novo</button>
             <button class="btn btn-ghost" id="talkRestart">↻ Recomeçar a conversa</button>
             <button class="btn btn-lime" id="talkFull">⛶ Luna em tela cheia</button>
@@ -1713,7 +1750,7 @@
   function saveProgressLocal(){
     if (!currentUser) return;
     apiSaveProgress();
-    lsSet(progressKey(currentUser.email), JSON.stringify({ xp:state.xp, coins:state.coins, level:state.level, minutes:state.minutes, quizDone:state.quizDone, lessonDone:state.lessonDone, swear:state.swear, lunaPT:state.lunaPT, voicePersona: state.voicePersona || 'luna', lang:curLang, bestCombo:state.bestCombo, stars: state.stars || {quiz:0, lesson:0, game:0}, answered: answeredByLang, gameAnswered: gameAnsweredByLang, talkDone: state.talkDone||0, stressDone: state.stressDone||0, onboarding: state.onboarding||null, gender: state.gender || null }));
+    lsSet(progressKey(currentUser.email), JSON.stringify({ xp:state.xp, coins:state.coins, level:state.level, minutes:state.minutes, quizDone:state.quizDone, lessonDone:state.lessonDone, swear:state.swear, lunaPT:state.lunaPT, voicePersona: state.voicePersona || 'luna', lang:curLang, bestCombo:state.bestCombo, stars: state.stars || {quiz:0, lesson:0, game:0}, answered: answeredByLang, gameAnswered: gameAnsweredByLang, talkDone: state.talkDone||0, stressDone: state.stressDone||0, askDone: state.askDone||0, askAnswered: askAnsweredByLang, onboarding: state.onboarding||null, gender: state.gender || null }));
   }
   function loadProgressLocal(email){
     try{ var raw = lsGet(progressKey(email)); if (!raw) return; var p = JSON.parse(raw); if (!p) return;
@@ -1736,12 +1773,16 @@
       }
       if (typeof p.talkDone === "number") state.talkDone = p.talkDone;
       if (typeof p.stressDone === "number") state.stressDone = p.stressDone;
+      if (typeof p.askDone === "number") state.askDone = p.askDone;
+      if (p.askAnswered && typeof p.askAnswered === "object"){
+        ["en","es","fr","it"].forEach(function(l){ if (Array.isArray(p.askAnswered[l])) askAnsweredByLang[l] = p.askAnswered[l].slice(); });
+      }
       if (p.onboarding && typeof p.onboarding === "object") state.onboarding = p.onboarding;
       if (p.gender === "male" || p.gender === "female") state.gender = p.gender;
       if (p.lang && LANG_META[p.lang] && p.lang !== curLang){ curLang = p.lang; }
     }catch(e){}
   }
-  var state = { xp:0, coins:0, level:null, minutes:0, quizDone:false, lessonDone:false, swear:true, lunaPT:true, voicePersona:'luna', errors:0, combo:0, bestCombo:0, swearsShown:0, consecutiveMisses:0, stars:{ quiz:0, lesson:0, game:0 }, talkDone:0, stressDone:0, onboarding:null, gender:null };
+  var state = { xp:0, coins:0, level:null, minutes:0, quizDone:false, lessonDone:false, swear:true, lunaPT:true, voicePersona:'luna', errors:0, combo:0, bestCombo:0, swearsShown:0, consecutiveMisses:0, stars:{ quiz:0, lesson:0, game:0 }, talkDone:0, stressDone:0, askDone:0, onboarding:null, gender:null };
 
   /* ---------- Gênero do usuário: a Luna fala com menino ou menina ----------
      Os textos da Luna já nascem no masculino; genderize() troca para o
@@ -2296,7 +2337,7 @@
   }
   function go(view){
     try { stopListenTurns(); } catch(e){}
-    if (view !== "talk"){ try { if (typeof exitStressTalk === "function") exitStressTalk(true); } catch(e){} }
+    if (view !== "talk"){ try { if (typeof exitStressTalk === "function") exitStressTalk(true); } catch(e){} try { if (typeof exitAskMode === "function") exitAskMode(true); } catch(e){} }
     document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
     $("view-"+view).classList.add("active");
     document.querySelectorAll("[data-nav]").forEach(function(b){
@@ -2992,7 +3033,7 @@
     else if (stage === "answering") msg = "💬 Respondendo…";
     else if (stage === "failed") msg = "⚠️ " + (text || "Não consegui ouvir.");
     else msg = text || "";
-    ["talkHeard","vtHeard","stressHeard","pHeard","chatHeard","tHeard"].forEach(function(id){
+    ["talkHeard","vtHeard","stressHeard","askHeard","pHeard","chatHeard","tHeard"].forEach(function(id){
       var el = $(id); if (!el) return;
       if (stage === "heard"){ el.innerHTML = "Entendi: <b></b>"; var b = el.querySelector("b"); if (b) b.textContent = "“" + (text || "") + "”"; }
       else el.textContent = msg;
@@ -3034,6 +3075,11 @@
       var bt2 = $("talkBubbleText"); if (bt2) bt2.textContent = sayPt;
       var bp2 = $("talkBubblePt"); if (bp2) bp2.textContent = "Fala a próxima palavra de novo, com calma!";
       lunaCorrectPT(sayPt);
+    } else if (flow === "ask"){
+      talkLunaSay(sayPt);
+      var bt3 = $("talkBubbleText"); if (bt3) bt3.textContent = sayEn;
+      var bp3 = $("talkBubblePt"); if (bp3) bp3.textContent = sayPt;
+      lunaCorrectPT(sayPt);
     }
     return again;
   }
@@ -3065,9 +3111,14 @@
       talkLunaSay(sayPt);
       var bt2 = $("talkBubbleText"); if (bt2) bt2.textContent = sayPt;
       lunaCorrectPT(sayPt);
+    } else if (flow === "ask"){
+      talkLunaSay(sayPt);
+      var bt3 = $("talkBubbleText"); if (bt3) bt3.textContent = "I couldn't hear you — please type it!";
+      var bp3 = $("talkBubblePt"); if (bp3) bp3.textContent = sayPt;
+      lunaCorrectPT(sayPt);
     }
     try {
-      var inp = flow === "phrase" ? $("pType") : flow === "chat" ? $("chatType") : flow === "stress" ? $("stressType") : flow === "trap" ? $("tType") : $("talkType");
+      var inp = flow === "phrase" ? $("pType") : flow === "chat" ? $("chatType") : flow === "stress" ? $("stressType") : flow === "ask" ? $("askType") : flow === "trap" ? $("tType") : $("talkType");
       if (inp) inp.focus();
     } catch(e){}
   }
@@ -4307,6 +4358,7 @@
   }
   function startVideoTalk(){
     if (typeof exitStressTalk === "function") exitStressTalk(true);
+    if (typeof exitAskMode === "function") exitAskMode(true);
     talkVideoMode = true; talkVideoStep = 0; talkVideoStrikes = 0;
     talkStarted = true; talkBusy = false; talkMissStreak = 0;
     var box = $("talkBox"); if (box) box.innerHTML = "";
@@ -4684,6 +4736,7 @@
     try { stopListenTurns(); } catch(e){}
     try { clearTimeout(talkAutoMicTimer); } catch(e){}
     try { cancelSpeech(); } catch(e){}
+    if (typeof exitAskMode === "function") exitAskMode(true);
     stressMode = true; talkVideoMode = false; talkStarted = true; talkBusy = false;
     stressList = shuffleCopy(stressPhrases());
     stressPos = 0; stressTypedRecently = false; stressAutoMicBlocked = false; stressBusy = false;
@@ -4708,6 +4761,407 @@
     stressSetPanel(null); talkLunaMood(null);
     if (!silent){
       toast("Você saiu do modo Estressar a Luna.");
+      if (typeof updateTalkProgress === "function") updateTalkProgress();
+    }
+  }
+  /* ============ modo "Perguntas da Luna" (igual ao vídeo do Comigo) ============
+     A moça do vídeo responde falando enquanto come geleia: o mascote
+     pergunta em voz alta "O que significa 'butterfly'?", ela responde,
+     ele elogia na hora e faz a próxima pergunta ("Boa! E o que significa
+     'fly'?"); quando ela erra feio, ele xinga de brincadeira ("Porra
+     cara, não é possível tanta burrice assim. 'butterfly' significa
+     borboleta, caralho!") e ela ri.
+     Aqui é a Luna: pergunta em voz alta uma palavra do dia a dia no
+     idioma escolhido, em dois sentidos — "O que significa 'butterfly'?"
+     (resposta em português) ou "Como se diz 'borboleta' em inglês?"
+     (resposta no idioma). A pessoa responde falando (microfone) ou
+     digitando; acerto vale +10 XP e a Luna elogia e faz a próxima
+     pergunta; erro ela corrige falando o certo em português e no idioma
+     — com a "Luna sem filtro" ligada, xinga de brincadeira no estilo do
+     vídeo; desligada, só corrige com carinho. Cada pergunta respondida
+     avança para a próxima; a rodada tem 10 perguntas sempre novas (sem
+     repetir enquanto houver palavra não vista no idioma) e o placar de
+     acertos fica na tela. Reaproveita speakBilingual/speakPT, listen(),
+     lunaQuiet ("Sua vez — estou te ouvindo"), o descarte de eco e a
+     regra de sempre responder em voz alta e por escrito. */
+  var ASK_ROUND = 10;
+  var ASK_BANK = {
+    en: [
+      { w:"butterfly", pt:"borboleta", hint:"um inseto com asas coloridas" },
+      { w:"fly", pt:"voar", acc:["mosca"], hint:"o que os pássaros fazem no céu" },
+      { w:"dog", pt:"cachorro", hint:"late e é o melhor amigo do homem" },
+      { w:"cat", pt:"gato", hint:"mia e adora dormir no sol" },
+      { w:"house", pt:"casa", hint:"o lugar onde você mora" },
+      { w:"water", pt:"água", hint:"você bebe quando tem sede" },
+      { w:"fire", pt:"fogo", hint:"queima e esquenta" },
+      { w:"sun", pt:"sol", hint:"brilha no céu durante o dia" },
+      { w:"moon", pt:"lua", hint:"brilha no céu à noite" },
+      { w:"coffee", pt:"café", hint:"bebida quente que acorda de manhã" },
+      { w:"milk", pt:"leite", hint:"bebida branca que vem da vaca" },
+      { w:"bread", pt:"pão", hint:"vai no café da manhã com manteiga" },
+      { w:"book", pt:"livro", hint:"você lê para aprender histórias" },
+      { w:"school", pt:"escola", hint:"o lugar onde você estuda" },
+      { w:"friend", pt:"amigo", acc:["amiga"], hint:"alguém de quem você gosta muito" },
+      { w:"family", pt:"família", hint:"mãe, pai, irmãos… todos juntos" },
+      { w:"love", pt:"amor", hint:"o que você sente por quem gosta" },
+      { w:"happy", pt:"feliz", acc:["alegre"], hint:"como você fica quando ganha um presente" },
+      { w:"morning", pt:"manhã", hint:"o começo do dia, quando o sol nasce" },
+      { w:"night", pt:"noite", hint:"quando o céu escurece e você vai dormir" },
+      { w:"rain", pt:"chuva", hint:"cai do céu e molha tudo" },
+      { w:"beach", pt:"praia", hint:"areia, mar e sol" },
+      { w:"car", pt:"carro", hint:"tem quatro rodas e leva você para todo lugar" },
+      { w:"apple", pt:"maçã", hint:"a fruta vermelha da Branca de Neve" }
+    ],
+    es: [
+      { w:"mariposa", pt:"borboleta", hint:"um inseto com asas coloridas" },
+      { w:"perro", pt:"cachorro", hint:"late e é o melhor amigo do homem" },
+      { w:"gato", pt:"gato", hint:"mia e adora dormir no sol" },
+      { w:"casa", pt:"casa", hint:"o lugar onde você mora" },
+      { w:"agua", pt:"água", hint:"você bebe quando tem sede" },
+      { w:"fuego", pt:"fogo", hint:"queima e esquenta" },
+      { w:"sol", pt:"sol", hint:"brilha no céu durante o dia" },
+      { w:"luna", pt:"lua", hint:"brilha no céu à noite" },
+      { w:"café", pt:"café", hint:"bebida quente que acorda de manhã" },
+      { w:"leche", pt:"leite", hint:"bebida branca que vem da vaca" },
+      { w:"pan", pt:"pão", hint:"vai no café da manhã com manteiga" },
+      { w:"libro", pt:"livro", hint:"você lê para aprender histórias" },
+      { w:"escuela", pt:"escola", hint:"o lugar onde você estuda" },
+      { w:"amigo", pt:"amigo", acc:["amiga"], hint:"alguém de quem você gosta muito" },
+      { w:"familia", pt:"família", hint:"mãe, pai, irmãos… todos juntos" },
+      { w:"amor", pt:"amor", hint:"o que você sente por quem gosta" },
+      { w:"feliz", pt:"feliz", acc:["alegre"], hint:"como você fica quando ganha um presente" },
+      { w:"mañana", pt:"manhã", hint:"o começo do dia, quando o sol nasce" },
+      { w:"noche", pt:"noite", hint:"quando o céu escurece e você vai dormir" },
+      { w:"lluvia", pt:"chuva", hint:"cai do céu e molha tudo" },
+      { w:"playa", pt:"praia", hint:"areia, mar e sol" },
+      { w:"coche", pt:"carro", hint:"tem quatro rodas e leva você para todo lugar" },
+      { w:"manzana", pt:"maçã", hint:"a fruta vermelha da Branca de Neve" },
+      { w:"ventana", pt:"janela", hint:"você abre para entrar ar fresco" }
+    ],
+    fr: [
+      { w:"papillon", pt:"borboleta", hint:"um inseto com asas coloridas" },
+      { w:"chien", pt:"cachorro", hint:"late e é o melhor amigo do homem" },
+      { w:"chat", pt:"gato", hint:"mia e adora dormir no sol" },
+      { w:"maison", pt:"casa", hint:"o lugar onde você mora" },
+      { w:"eau", pt:"água", hint:"você bebe quando tem sede" },
+      { w:"feu", pt:"fogo", hint:"queima e esquenta" },
+      { w:"soleil", pt:"sol", hint:"brilha no céu durante o dia" },
+      { w:"lune", pt:"lua", hint:"brilha no céu à noite" },
+      { w:"café", pt:"café", hint:"bebida quente que acorda de manhã" },
+      { w:"lait", pt:"leite", hint:"bebida branca que vem da vaca" },
+      { w:"pain", pt:"pão", hint:"vai no café da manhã com manteiga" },
+      { w:"livre", pt:"livro", hint:"você lê para aprender histórias" },
+      { w:"école", pt:"escola", hint:"o lugar onde você estuda" },
+      { w:"ami", pt:"amigo", acc:["amiga"], hint:"alguém de quem você gosta muito" },
+      { w:"famille", pt:"família", hint:"mãe, pai, irmãos… todos juntos" },
+      { w:"amour", pt:"amor", hint:"o que você sente por quem gosta" },
+      { w:"heureux", pt:"feliz", acc:["alegre"], hint:"como você fica quando ganha um presente" },
+      { w:"matin", pt:"manhã", hint:"o começo do dia, quando o sol nasce" },
+      { w:"nuit", pt:"noite", hint:"quando o céu escurece e você vai dormir" },
+      { w:"pluie", pt:"chuva", hint:"cai do céu e molha tudo" },
+      { w:"plage", pt:"praia", hint:"areia, mar e sol" },
+      { w:"voiture", pt:"carro", hint:"tem quatro rodas e leva você para todo lugar" },
+      { w:"pomme", pt:"maçã", hint:"a fruta vermelha da Branca de Neve" },
+      { w:"fenêtre", pt:"janela", hint:"você abre para entrar ar fresco" }
+    ],
+    it: [
+      { w:"farfalla", pt:"borboleta", hint:"um inseto com asas coloridas" },
+      { w:"cane", pt:"cachorro", hint:"late e é o melhor amigo do homem" },
+      { w:"gatto", pt:"gato", hint:"mia e adora dormir no sol" },
+      { w:"casa", pt:"casa", hint:"o lugar onde você mora" },
+      { w:"acqua", pt:"água", hint:"você bebe quando tem sede" },
+      { w:"fuoco", pt:"fogo", hint:"queima e esquenta" },
+      { w:"sole", pt:"sol", hint:"brilha no céu durante o dia" },
+      { w:"luna", pt:"lua", hint:"brilha no céu à noite" },
+      { w:"caffè", pt:"café", hint:"bebida quente que acorda de manhã" },
+      { w:"latte", pt:"leite", hint:"bebida branca que vem da vaca" },
+      { w:"pane", pt:"pão", hint:"vai no café da manhã com manteiga" },
+      { w:"libro", pt:"livro", hint:"você lê para aprender histórias" },
+      { w:"scuola", pt:"escola", hint:"o lugar onde você estuda" },
+      { w:"amico", pt:"amigo", acc:["amiga"], hint:"alguém de quem você gosta muito" },
+      { w:"famiglia", pt:"família", hint:"mãe, pai, irmãos… todos juntos" },
+      { w:"amore", pt:"amore", hint:"o que você sente por quem gosta" },
+      { w:"felice", pt:"feliz", acc:["alegre"], hint:"como você fica quando ganha um presente" },
+      { w:"mattina", pt:"manhã", hint:"o começo do dia, quando o sol nasce" },
+      { w:"notte", pt:"noite", hint:"quando o céu escurece e você vai dormir" },
+      { w:"pioggia", pt:"chuva", hint:"cai do céu e molha tudo" },
+      { w:"spiaggia", pt:"praia", hint:"areia, mar e sol" },
+      { w:"macchina", pt:"carro", hint:"tem quatro rodas e leva você para todo lugar" },
+      { w:"mela", pt:"maçã", hint:"a fruta vermelha da Branca de Neve" },
+      { w:"finestra", pt:"janela", hint:"você abre para entrar ar fresco" }
+    ]
+  };
+  var ASK_Q = {
+    en:{ meaning:"What does “{w}” mean?", say:"How do you say “{pt}” in English?", means:"means", is:"is" },
+    es:{ meaning:"¿Qué significa “{w}”?", say:"¿Cómo se dice “{pt}” en español?", means:"significa", is:"es" },
+    fr:{ meaning:"Que signifie « {w} » ?", say:"Comment dit-on « {pt} » en français ?", means:"signifie", is:"c'est" },
+    it:{ meaning:"Che cosa significa “{w}”?", say:"Come si dice “{pt}” in italiano?", means:"significa", is:"è" }
+  };
+  var ASK_PRAISE_T = {
+    en:["Great!","Awesome!","Perfect!"],
+    es:["¡Muy bien!","¡Perfecto!","¡Genial!"],
+    fr:["Très bien !","Parfait !","Bravo !"],
+    it:["Molto bene!","Perfetto!","Bravo!"]
+  };
+  var ASK_PRAISE_PT = ["Boa!","Isso aí!","Mandou bem!","Perfeito!"];
+  var ASK_SWEAR = [
+    "Porra, {cara} não é possível tanta burrice assim! {pair}, caralho!",
+    "Puta que pariu, seu burro! Não é “{said}”, é “{w}” — “{pt}”! Presta atenção em mim!",
+    "Caralho! Eu tô aqui ensinando e você falando essa merda toda errada! É “{w}” — “{pt}”!"
+  ];
+  var ASK_GENTLE = [
+    "Opa, quase! Não é “{said}”, é “{w}” — “{pt}”. Vamos para a próxima, que você consegue!",
+    "Calma, respira! O certo é “{w}” — “{pt}”. Sem pressa, você aprende!",
+    "Errou, mas sem problema! {pair}. Anota aí e vamos para a próxima!"
+  ];
+  var ASK_DONE_T = {
+    en:"Round complete! Great job!",
+    es:"¡Ronda completa! ¡Muy bien!",
+    fr:"Manche terminée ! Bravo !",
+    it:"Round completato! Bravo!"
+  };
+  var askMode = false, askList = [], askPos = 0, askDir = "meaning", askBusy = false, askListenTurn = null, askAutoMicBlocked = false, askTypedRecently = false, askHits = 0, askMisses = 0, askRoundDone = 0, askPendingSaid = null;
+  var askAnsweredByLang = { en:[], es:[], fr:[], it:[] };
+  function askPick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+  function askBank(){ return ASK_BANK[curLang] || ASK_BANK.en; }
+  function askCur(){ return askList[askPos] || null; }
+  /* Respostas aceitas: a palavra certa em português (ou no idioma) e
+     os sinônimos de acc — "a borboleta" e "é borboleta" também valem,
+     porque a comparação é por palavra inteira, não por frase exata. */
+  function askExpected(item, dir){
+    var list = dir === "say" ? [item.w] : [item.pt];
+    (item.acc || []).forEach(function(a){ list.push(a); });
+    return list;
+  }
+  function askCheck(item, dir, said){
+    var n = normalize(said);
+    if (!n) return "empty";
+    var words = n.split(" ").filter(Boolean);
+    var ok = askExpected(item, dir).some(function(e){
+      var ne = normalize(e);
+      if (!ne) return false;
+      if (n === ne) return true;
+      if (ne.indexOf(" ") >= 0) return n.indexOf(ne) >= 0;
+      return words.indexOf(ne) >= 0;
+    });
+    return ok ? "ok" : "wrong";
+  }
+  function askBuildQuestion(item, dir, lang){
+    var q = ASK_Q[lang] || ASK_Q.en;
+    var lower = (LANG_META[lang] || LANG_META.en).lower;
+    var qTarget = (dir === "meaning" ? q.meaning : q.say).replace("{w}", item.w).replace("{pt}", item.pt);
+    var qPt = (dir === "meaning" ? "O que significa “" + item.w + "”?" : "Como se diz “" + item.pt + "” em " + lower + "?") + " Dica: " + item.hint + ".";
+    return { target: qTarget, pt: qPt };
+  }
+  function askPraiseText(item, dir, lang){
+    var q = ASK_Q[lang] || ASK_Q.en;
+    var lower = (LANG_META[lang] || LANG_META.en).lower;
+    var praiseT = askPick(ASK_PRAISE_T[lang] || ASK_PRAISE_T.en);
+    var pairT = dir === "meaning"
+      ? "“" + item.w + "” " + q.means + " “" + item.pt + "”!"
+      : "“" + item.pt + "” " + q.is + " “" + item.w + "”!";
+    var pairPt = dir === "meaning"
+      ? "“" + item.w + "” é “" + item.pt + "” mesmo!"
+      : "“" + item.pt + "” em " + lower + " é “" + item.w + "”!";
+    return { target: praiseT + " " + pairT, pt: askPick(ASK_PRAISE_PT) + " " + pairPt + " +10 XP!" };
+  }
+  function askCorrectText(item, dir, said, swear, lang){
+    var lower = (LANG_META[lang] || LANG_META.en).lower;
+    var pairPt = dir === "meaning"
+      ? "“" + item.w + "” significa “" + item.pt + "”"
+      : "“" + item.pt + "” em " + lower + " é “" + item.w + "”";
+    var reaction = genderize(askPick(swear ? ASK_SWEAR : ASK_GENTLE)
+      .replace("{cara}", g("cara,", "mina,"))
+      .replace("{said}", said)
+      .replace("{w}", item.w).replace("{pt}", item.pt).replace("{pair}", pairPt));
+    return { target: item.w, pt: reaction + " O certo é " + pairPt + "." };
+  }
+  function askBuildRound(){
+    var bank = askBank();
+    var seen = askAnsweredByLang[curLang] || (askAnsweredByLang[curLang] = []);
+    var unseen = bank.filter(function(it){ return seen.indexOf(it.w) < 0; });
+    if (unseen.length === 0){
+      askAnsweredByLang[curLang] = []; seen = askAnsweredByLang[curLang];
+      toast("Você já respondeu todas as palavras em " + langMeta().lower + "! Começando um ciclo novo com perguntas misturadas.");
+      unseen = bank.slice();
+    }
+    var deck = shuffleCopy(unseen);
+    if (deck.length < ASK_ROUND){
+      var rest = shuffleCopy(bank.filter(function(it){ return deck.indexOf(it) === -1; }));
+      deck = deck.concat(rest.slice(0, ASK_ROUND - deck.length));
+    }
+    return deck.slice(0, ASK_ROUND);
+  }
+  function askRender(){
+    var p = $("talkProgress");
+    if (p) p.textContent = "❓ Perguntas da Luna · Pergunta " + (askPos + 1) + " de " + askList.length + " · ✅ " + askHits + " acertos · ❌ " + askMisses + " erros · " + (state.askDone || 0) + " rodada(s) concluída(s)";
+    var sc = $("askScore");
+    if (sc){ sc.className = "score-box show " + (askMisses === 0 ? "good" : "mid"); sc.textContent = "✅ " + askHits + " acertos · ❌ " + askMisses + " erros · cada acerto vale +10 XP"; }
+  }
+  function askAsk(replay){
+    var item = askCur(); if (!item) return;
+    if (!replay){ askDir = Math.random() < 0.5 ? "meaning" : "say"; }
+    var qq = askBuildQuestion(item, askDir, curLang);
+    var seen = askAnsweredByLang[curLang] || (askAnsweredByLang[curLang] = []);
+    if (seen.indexOf(item.w) < 0){ seen.push(item.w); saveProgressLocal(); }
+    var bt = $("talkBubbleText"); if (bt) bt.textContent = qq.target;
+    var bp = $("talkBubblePt"); if (bp) bp.textContent = qq.pt;
+    var aw = $("askWord"); if (aw) aw.textContent = askDir === "meaning" ? "“" + item.w + "”" : "“" + item.pt + "”";
+    var aq = $("askQuestion"); if (aq) aq.textContent = qq.target;
+    var ah = $("askHint"); if (ah) ah.textContent = "💡 Dica: " + item.hint;
+    var hd = $("askHeard"); if (hd) hd.textContent = "Responda falando no microfone ou digitando. Cada acerto vale +10 XP!";
+    talkLunaSay(qq.target + " " + qq.pt);
+    speakBilingual(qq.target, qq.pt);
+    askRender();
+    askScheduleMic();
+  }
+  /* O microfone do modo perguntas só abre quando a Luna TERMINOU de
+     falar (senão ele ouve a voz dela e entra em loop). */
+  function askAutoOpen(){
+    if (!askMode || askBusy || askAutoMicBlocked || askTypedRecently || askListenTurn) return;
+    if (!lunaQuiet()){
+      var n = (askAutoOpen._tries || 0) + 1; askAutoOpen._tries = n;
+      if (n <= 14) setTimeout(askAutoOpen, 700); /* espera até ~10 s a Luna terminar de falar */
+      return;
+    }
+    askAutoOpen._tries = 0;
+    var b = $("askMic"); if (b) b.click();
+  }
+  function askScheduleMic(fast){
+    if (!askMode) return;
+    var item = askCur(); if (!item) return;
+    var waitMs = fast ? 600 : Math.min(9000, 900 + (item.w + " " + item.hint).length * 70);
+    clearTimeout(askScheduleMic._t);
+    askScheduleMic._t = setTimeout(askAutoOpen, waitMs);
+  }
+  function askOnPartial(txt){
+    var h = $("askHeard"); if (h) h.textContent = "Você está dizendo: “" + txt + "”";
+  }
+  function askOnState(on){
+    if (!on) askListenTurn = null;
+    var b = $("askMic"); if (b) b.classList.toggle("listening", !!on);
+    var tl = talkLunaEl(); if (tl) tl.classList.toggle("listening", !!on);
+    if (on) lunaListenStatus("waiting");
+  }
+  function askOnBlocked(reason){
+    lunaBlockedReply("ask", reason);
+    if (reason === "permission" || reason === "unavailable") askAutoMicBlocked = true;
+  }
+  function askStopMic(){
+    if (askListenTurn){ try { askListenTurn.stop(); } catch(e){} askListenTurn = null; }
+    var b = $("askMic"); if (b) b.classList.remove("listening");
+    var tl = talkLunaEl(); if (tl) tl.classList.remove("listening");
+  }
+  function askListenToggle(){
+    if (askBusy){ toast("Um instante — a Luna já vai responder."); return; }
+    if (askListenTurn){ askStopMic(); return; }
+    askTypedRecently = false;
+    try { cancelSpeech(); } catch(e){}
+    askListenTurn = listen(askJudge, askOnState, { auto:true, onPartial:askOnPartial, onBlocked:askOnBlocked, quiet:false, onSilent:function(){ lunaNoHear("ask-" + askPos, "ask"); askScheduleMic(); } });
+  }
+  function askEcho(){
+    /* A Luna ouviu a própria voz de volta: descarta, sem contar erro,
+       sem avançar e sem responder — só espera a vez do usuário. */
+    lunaListenStatus("failed", "Ouvi só a minha própria voz — agora é a sua vez, pode falar!");
+    rearmMicWhenQuiet("ask-echo-" + askPos, function(){ var b = $("askMic"); if (b) b.click(); }, function(){ return askMode && !askBusy && !askListenTurn; });
+  }
+  function askJudge(said){
+    if (!askMode) return;
+    if (askBusy){ askPendingSaid = said; toast("Um instante — a Luna já vai responder, não vou esquecer o que você disse!"); return; }
+    if (!normalize(said)){ lunaNoHear("ask-" + askPos, "ask"); askScheduleMic(); return; }
+    if (heardIsEcho(said)){ askEcho(); return; }
+    lunaListenStatus("heard", said);
+    var item = askCur(); if (!item) return;
+    var verdict = askCheck(item, askDir, said);
+    if (verdict === "empty"){ lunaNoHear("ask-" + askPos, "ask"); askScheduleMic(); return; }
+    askBusy = true;
+    var inp = $("askType"); if (inp) inp.value = "";
+    if (verdict === "ok"){
+      askHits++; registerHit(); blip(true); addXp(10, 2, 1); saveProgressLocal();
+      talkLunaMood("happy", 3000);
+      var praise = askPraiseText(item, askDir, curLang);
+      var bt = $("talkBubbleText"); if (bt) bt.textContent = praise.target;
+      var bp = $("talkBubblePt"); if (bp) bp.textContent = praise.pt;
+      talkLunaSay(praise.target + " " + praise.pt);
+      speakBilingual(praise.target, praise.pt);
+      askRender();
+      setTimeout(function(){
+        askBusy = false;
+        if (!askMode) return;
+        askAdvance();
+      }, 2600);
+      return;
+    }
+    /* Errou: corrige falando o certo em português e no idioma, e
+       avança para a próxima pergunta — cada pergunta respondida avança. */
+    askMisses++; registerMiss(); blip(false);
+    talkLunaMood(state.swear ? "angry" : "sad", 4000);
+    var corr = askCorrectText(item, askDir, said, !!state.swear, curLang);
+    var bt2 = $("talkBubbleText"); if (bt2) bt2.textContent = item.w + " — " + item.pt;
+    var bp2 = $("talkBubblePt"); if (bp2) bp2.textContent = corr.pt;
+    talkLunaSay(corr.pt);
+    speakBilingual(corr.target, corr.pt);
+    askRender();
+    setTimeout(function(){
+      askBusy = false;
+      if (!askMode) return;
+      askAdvance();
+    }, Math.min(11000, 2500 + corr.pt.length * 70));
+  }
+  function askAdvance(){
+    if (!askMode) return;
+    askPendingSaid = null;
+    askPos++;
+    if (askPos >= askList.length){
+      askRoundDone++;
+      state.askDone = (state.askDone || 0) + 1;
+      addXp(20, 10, 2); saveProgressLocal();
+      talkLunaMood("happy", 4000);
+      var doneT = ASK_DONE_T[curLang] || ASK_DONE_T.en;
+      var finPt = "Rodada completa! Você respondeu " + askList.length + " perguntas: ✅ " + askHits + " acertos e ❌ " + askMisses + " erros. +20 XP de bônus! Vamos de novo, misturado?";
+      var bt = $("talkBubbleText"); if (bt) bt.textContent = doneT;
+      var bp = $("talkBubblePt"); if (bp) bp.textContent = finPt;
+      talkLunaSay(finPt);
+      speakBilingual(doneT, finPt);
+      toast("Rodada de perguntas completa! +20 XP de bônus. ⭐");
+      askHits = 0; askMisses = 0;
+      askList = askBuildRound();
+      askPos = 0;
+      setTimeout(function(){ if (askMode) askAsk(); }, 3200);
+      return;
+    }
+    askAsk();
+  }
+  function startAskMode(){
+    try { stopListenTurns(); } catch(e){}
+    try { clearTimeout(talkAutoMicTimer); } catch(e){}
+    try { cancelSpeech(); } catch(e){}
+    if (typeof exitStressTalk === "function") exitStressTalk(true);
+    talkVideoMode = false;
+    askMode = true; talkStarted = true; talkBusy = false;
+    askList = askBuildRound();
+    askPos = 0; askTypedRecently = false; askAutoMicBlocked = false; askBusy = false;
+    askHits = 0; askMisses = 0; askPendingSaid = null;
+    ["talkBox","talkChips"].forEach(function(id){ var e = $(id); if (e) e.hidden = true; });
+    var tt = $("talkType"); if (tt && tt.parentElement) tt.parentElement.hidden = true;
+    var tm = $("talkMic"); if (tm && tm.parentElement) tm.parentElement.hidden = true;
+    var sp = $("askPanel"); if (sp) sp.hidden = false;
+    talkLunaMood(null);
+    toast("❓ Perguntas da Luna: ela pergunta, você responde falando — igual ao vídeo do Comigo!");
+    askAsk();
+  }
+  function exitAskMode(silent){
+    if (!askMode) return;
+    askMode = false; askBusy = false;
+    askStopMic();
+    clearTimeout(askScheduleMic._t);
+    ["talkBox","talkChips"].forEach(function(id){ var e = $(id); if (e) e.hidden = false; });
+    var tt = $("talkType"); if (tt && tt.parentElement) tt.parentElement.hidden = false;
+    var tm = $("talkMic"); if (tm && tm.parentElement) tm.parentElement.hidden = false;
+    var sp = $("askPanel"); if (sp) sp.hidden = true;
+    talkLunaMood(null);
+    if (!silent){
+      toast("Você saiu do modo Perguntas da Luna.");
       if (typeof updateTalkProgress === "function") updateTalkProgress();
     }
   }
@@ -4835,6 +5289,7 @@
   function updateTalkProgress(){
     var p = $("talkProgress");
     if (p && typeof stressMode !== "undefined" && stressMode){ stressRender(); return; }
+    if (p && typeof askMode !== "undefined" && askMode){ askRender(); return; }
     if (p && talkVideoMode){
       var vs = VIDEO_TALK[talkVideoStep];
       p.textContent = "🎬 Modo vídeo · Frase " + (talkVideoStep + 1) + " de " + VIDEO_TALK.length + " · tentativa " + (talkVideoStrikes + 1) + " · " + (state.talkDone || 0) + " conversa(s) concluída(s) — só avança falando certo!";
@@ -4888,6 +5343,7 @@
   function lunaQuiet(){ try { return talkTtsActive === 0 && Date.now() >= talkTimerUntil && !webTtsSpeaking() && (Date.now() - lastTalkSpeechEnd >= 500); } catch(e){ return true; } }
   function autoOpenTalkMic(){
     if (typeof stressMode !== "undefined" && stressMode) return;
+    if (typeof askMode !== "undefined" && askMode) return;
     if (!talkStarted || talkBusy || talkAutoMicBlocked || talkListenTurn) return;
     if (talkTypedRecently) return;
     if (!lunaQuiet()){
@@ -4902,7 +5358,7 @@
   /* Depois que a Luna pergunta na conversa normal, o microfone abre
      sozinho para a pessoa responder falando, sem tocar em nada. */
   function scheduleTalkAutoMic(){
-    if ((typeof stressMode !== "undefined" && stressMode) || talkVideoMode || talkAutoMicBlocked || talkTypedRecently) return;
+    if ((typeof stressMode !== "undefined" && stressMode) || (typeof askMode !== "undefined" && askMode) || talkVideoMode || talkAutoMicBlocked || talkTypedRecently) return;
     clearTimeout(talkAutoMicTimer);
     var step = talkSteps()[talkStep]; if (!step) return;
     var waitMs = Math.min(9000, 900 + (step.q + " " + step.qPt).length * 70);
@@ -5010,6 +5466,7 @@
     else toast("A conversa já começou — responda a pergunta da Luna!");
   });
   $("talkHearAgain").addEventListener("click", function(){
+    if (typeof askMode !== "undefined" && askMode){ askAsk(true); return; }
     if (talkVideoMode){ videoAsk(); return; }
     if (!talkStarted){ startTalk(); return; }
     var s = talkSteps()[talkStep]; if (!s) return;
@@ -5043,8 +5500,30 @@
     stressNextPhrase();
   });
   $("stressExit").addEventListener("click", function(){ exitStressTalk(false); });
+  $("askBtn").addEventListener("click", function(){ startAskMode(); });
+  var askHomeBtn = $("askHomeBtn"); if (askHomeBtn) askHomeBtn.addEventListener("click", function(){ go("talk"); startAskMode(); });
+  $("askMic").addEventListener("click", function(){ askListenToggle(); });
+  $("askSend").addEventListener("click", function(){
+    var inp = $("askType"); if (!inp) return;
+    var v = inp.value; inp.value = "";
+    askTypedRecently = true; askStopMic(); askJudge(v);
+  });
+  $("askType").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){
+      var inp = $("askType"); if (!inp) return;
+      var v = inp.value; inp.value = "";
+      askTypedRecently = true; askStopMic(); askJudge(v);
+    }
+  });
+  $("askHear").addEventListener("click", function(){ if (!askMode) return; askAsk(true); });
+  $("askSkip").addEventListener("click", function(){
+    if (!askMode) return;
+    askStopMic(); askAdvance();
+  });
+  $("askExit").addEventListener("click", function(){ exitAskMode(false); });
   $("talkRestart").addEventListener("click", function(){
     if (typeof exitStressTalk === "function") exitStressTalk(true);
+    if (typeof exitAskMode === "function") exitAskMode(true);
     talkVideoMode = false; talkVideoStep = 0; talkVideoStrikes = 0;
     talkStep = 0; talkStarted = false; talkBusy = false;
     talkMissStreak = 0;
@@ -5121,6 +5600,11 @@
   function heardMatchesExpected(txt){
     var n = expandContractions(normalize(txt || ""));
     if (!n) return false;
+    if (typeof askMode !== "undefined" && askMode){
+      var ai = askCur();
+      if (ai) return askExpected(ai, askDir).some(function(e){ return n.indexOf(expandContractions(normalize(e))) >= 0; });
+      return false;
+    }
     if (talkVideoMode){
       var s = VIDEO_TALK[talkVideoStep];
       if (s && (s.correctKeys || []).some(function(k){ return n.indexOf(expandContractions(normalize(k))) >= 0; })) return true;
@@ -5159,6 +5643,7 @@
     if (!isAuto) cancelSpeech(); /* toque manual: a Luna para de falar para não ouvir a própria voz */
     talkListenTurn = listen(function(txt){
       talkListenTurn = null;
+      if (typeof askMode !== "undefined" && askMode){ askJudge(txt); return; }
       /* v3.6 — vazio é silêncio (espera, não responde); o que a Luna
          acabou de dizer, ouvido de volta, é eco (descarta, não avança). */
       if (!normalize(txt)){ talkSilence(); return; }
@@ -5174,7 +5659,7 @@
       if (el) el.classList.toggle("listening", on);
       if (on) lunaListenStatus("waiting");
       talkRefreshLuna();
-    }, { auto:true, maxSilent:3, quiet:isAuto, onSilent:talkSilence, onDup:talkEcho,
+    }, { auto:true, maxSilent:3, quiet:isAuto, onSilent:function(){ if (typeof askMode !== "undefined" && askMode){ askScheduleMic(); return; } talkSilence(); }, onDup:talkEcho,
       onPartial:function(txt){
         var h = $("talkHeard"); if (h){ h.innerHTML = "Você está dizendo: <b></b>"; h.querySelector("b").textContent = "“" + txt + "”"; }
         var vh = $("vtHeard"); if (vh && vtActive) vh.textContent = "Você está dizendo: “" + txt + "”";
@@ -5183,6 +5668,11 @@
         /* v3.6 — tempo esgotado / nada entendido é silêncio: espera, sem
            a Luna responder sozinha. Erro de verdade (permissão, rede,
            indisponível) continua com a explicação em voz e por escrito. */
+        if (typeof askMode !== "undefined" && askMode){
+          if (reason === "timeout" || reason === "nomatch"){ askScheduleMic(); return; }
+          askOnBlocked(reason);
+          return;
+        }
         if (reason === "timeout" || reason === "nomatch"){ talkSilence(); return; }
         lunaBlockedReply(talkVideoMode ? "video" : "talk", reason);
         if (reason === "permission" || reason === "unavailable") talkAutoMicBlocked = true;
