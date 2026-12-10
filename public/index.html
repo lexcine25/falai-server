@@ -97,9 +97,6 @@
   .btn svg{width:20px;height:20px}
 
   .goal-row{display:grid; grid-template-columns:auto 1fr auto; gap:18px; align-items:center}
-  .ring{width:104px;height:104px;flex:none}
-  .ring .track{stroke:var(--line)} .ring .prog{stroke:var(--teal); transition:stroke-dashoffset .5s ease}
-  .ring text{font-family:"Baloo 2"; font-weight:800; fill:var(--ink)}
   .goal-row h3{font-size:1.25rem}
   .goal-row p{color:var(--muted); font-weight:700; margin-top:4px}
   .xpbar{height:14px; background:var(--surface2); border:2px solid var(--line); border-radius:999px; overflow:hidden; margin-top:10px}
@@ -235,7 +232,7 @@
   .talk-luna .stage{position:relative; width:186px; height:186px; margin:0 auto; border-radius:50%; background:#e9f7ec; border:3px solid var(--line); display:grid; place-items:center; overflow:hidden}
   .talk-luna .stage .fallback{position:absolute; inset:0; display:grid; place-items:center; font-size:96px; line-height:1}
   .talk-luna svg{position:relative; width:168px; height:160px; display:block; margin:0 auto; animation:lunaBob 3.2s ease-in-out infinite}
-  .talk-luna.talking .stage{border-color:var(--violet); box-shadow:0 0 0 5px rgba(108,76,241,.18)}
+  .talk-luna.talking .stage{border-color:var(--violet)}
   @keyframes lunaBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   .talk-luna .tl-eyes-happy{display:none}
   /* v3.2 — SÓ O BICO FALA: a boca (elipse) foi removida a pedido do Alex.
@@ -255,14 +252,45 @@
   .talk-luna.mood-sad svg{animation:none; transform:rotate(-3deg)}
   .talk-luna.listening svg{animation:lunaBob 1.2s ease-in-out infinite}
   /* v3.0 — modo vídeo (igual ao vídeo da Oddi): verde ouvindo, vermelha brava */
-  .talk-luna.listening .stage{border-color:#22c55e; background:#dcfce7; box-shadow:0 0 0 6px rgba(34,197,94,.35); animation:listenPulse 1s ease-in-out infinite}
-  @keyframes listenPulse{0%,100%{box-shadow:0 0 0 4px rgba(34,197,94,.25)}50%{box-shadow:0 0 0 10px rgba(34,197,94,.45)}}
-  .talk-luna.mood-angry .stage{border-color:#dc2626; background:#fee2e2; box-shadow:0 0 0 5px rgba(220,38,38,.30)}
+  .talk-luna.listening .stage{border-color:#22c55e; background:#dcfce7}
+  .talk-luna.mood-angry .stage{border-color:#dc2626; background:#fee2e2}
   .talk-luna.mood-happy .stage{border-color:#22c55e; background:#dcfce7}
   .talk-luna .talk-name{font-family:"Baloo 2"; font-weight:800; margin-top:2px}
   .talk-luna .talk-status{font-size:.78rem; font-weight:800; color:var(--muted)}
   .talk-luna.talking .talk-status{color:var(--violet)}
   .talk-bubble{width:100%; background:var(--surface2); border:2px solid var(--line); border-radius:4px 18px 18px 18px; padding:13px 15px; font-weight:800; text-align:left}
+  /* v3.4 — modo "Estressar a Luna": reação ao vivo palavra por palavra.
+     Sem anel nem brilho atrás da Luna: a cor muda só no painel de palavras. */
+  #stressPanel{margin-top:14px}
+  .stress-target{font-weight:800; font-size:1.05rem; margin:4px 0 10px}
+  .stress-words{display:flex; flex-wrap:wrap; gap:8px; min-height:52px; padding:12px; border-radius:16px; border:3px solid #22c55e; background:#f0fdf4}
+  .stress-words .sw{font-family:"Baloo 2"; font-weight:800; font-size:1.35rem; background:#fff; border:2px solid var(--line); border-radius:10px; padding:4px 10px}
+  .stress-words .sw.next{border-style:dashed; color:var(--muted); background:transparent}
+  .stress-word{font-family:"Baloo 2"; font-weight:800; font-size:2rem; text-align:center; margin:10px 0 2px; min-height:2.4rem; color:#16a34a}
+  #stressPanel.warn .stress-words{border-color:#eab308; background:#fefce8}
+  #stressPanel.warn .stress-word{color:#ca8a04}
+  #stressPanel.hot .stress-words{border-color:#f97316; background:#fff7ed}
+  #stressPanel.hot .stress-word{color:#ea580c}
+  #stressPanel.boom .stress-words{border-color:#dc2626; background:#fee2e2}
+  #stressPanel.boom .stress-word{color:#dc2626}
+  /* v3.4 — modo estresse EXATAMENTE como o vídeo da Oddi (dia 101):
+     palavra sozinha e gigante no topo, frase juntando em uma linha só,
+     mascote verde → amarelo → vermelho bravo COM CHAMA NA CABEÇA, e a
+     explosão em letras grandes. Sem anel nem brilho atrás da Luna. */
+  .talk-luna{position:relative}
+  .tl-flame{position:absolute; top:-26px; left:50%; transform:translateX(-50%); font-size:46px; line-height:1; display:none; z-index:3; pointer-events:none}
+  .talk-luna.mood-angry .tl-flame{display:block; animation:flameFlicker .45s ease-in-out infinite alternate}
+  @keyframes flameFlicker{from{transform:translateX(-50%) scale(1) rotate(-4deg)}to{transform:translateX(-50%) scale(1.18) rotate(5deg)}}
+  @keyframes lunaShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px) rotate(-2deg)}75%{transform:translateX(4px) rotate(2deg)}}
+  .talk-luna.mood-angry svg{animation:lunaShake .3s ease-in-out infinite}
+  .talk-luna.mood-sad .stage{border-color:#eab308; background:#fefce8}
+  .stress-word{font-size:3rem; min-height:3.4rem}
+  .stress-words{border:none; background:transparent; padding:6px 2px; min-height:2.4rem}
+  .stress-words .sw{background:transparent; border:none; padding:0 2px; font-size:1.6rem}
+  .stress-words .sw.next{border:none}
+  #stressPanel.hot .stress-words{border-color:#dc2626; background:#fee2e2}
+  #stressPanel.hot .stress-word{color:#dc2626}
+  .stress-boom{font-family:"Baloo 2"; font-weight:800; font-size:1.55rem; line-height:1.25; color:#dc2626; text-align:center; margin:10px 0; text-transform:uppercase}
   .talk-bubble small{display:block; color:var(--muted); font-weight:700; margin-top:3px}
   .talk-progress{font-weight:800; color:var(--muted); margin:10px 0 4px}
   .talk-chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
@@ -609,9 +637,6 @@
   /* Cartão de boas-vindas */
   .welcome-card{display:flex; gap:18px; align-items:center; background:#122e1e; padding:22px}
   .welcome-luna{position:relative; width:138px; height:138px; flex:none; margin:0 auto}
-  .welcome-luna .ring{width:138px;height:138px}
-  .welcome-luna .ring .track{stroke:#1d4730}
-  .welcome-luna .ring .prog{stroke:var(--accent2)}
   .welcome-luna .luna-face{
     position:absolute; inset:17px; border-radius:50%; background:#e9f7ec; overflow:hidden;
     display:grid; place-items:center;
@@ -706,7 +731,6 @@
   .onb-progress i{display:block; height:100%; width:0%; background:#35e065; border-radius:999px; transition:width .4s ease}
   .onb-voice{margin-top:12px; font-size:.68rem; font-weight:900; letter-spacing:.14em; color:#a7bfae; text-transform:uppercase; text-align:center}
   .onb-luna{position:relative; display:grid; place-items:center; margin:26px auto 6px; width:min(240px,64vw)}
-  .onb-luna::before{content:""; position:absolute; inset:-38px; background:radial-gradient(circle, rgba(53,224,101,.38), rgba(124,92,255,.14) 55%, transparent 72%); border-radius:50%; z-index:0}
   .onb-luna svg{width:100%; height:auto; position:relative; z-index:1; animation:onbFloat 3s ease-in-out infinite; filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
   @keyframes onbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
   .onb-luna.talking svg{animation:onbTalk .45s ease-in-out infinite alternate}
@@ -919,10 +943,6 @@
       <section class="view active" id="view-home">
         <div class="card welcome-card">
           <div class="welcome-luna" aria-hidden="true">
-            <svg class="ring" viewBox="0 0 120 120">
-              <circle class="track" cx="60" cy="60" r="50" fill="none" stroke-width="10"/>
-              <circle class="prog" id="goalRing" cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)"/>
-            </svg>
             <span class="luna-face">
               <svg viewBox="0 0 200 190" role="img" aria-label="Luna, a coruja mascote do app"><path d="M52 62 L34 26 L74 40 Z" fill="#5438d6"/><path d="M148 62 L166 26 L126 40 Z" fill="#5438d6"/><ellipse cx="100" cy="104" rx="58" ry="66" fill="#6c4cf1"/><ellipse cx="100" cy="126" rx="38" ry="40" fill="#efeaff"/><circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/><circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/><circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/><path class="tl-beak tl-beak-upper" d="M92 108 Q100 116 108 108 L100 115 Z" fill="#ffb020"/><path class="tl-beak-lower" d="M93 114 L107 114 L100 123 Z" fill="#e8960a"/><path d="M44 108 q-16 6 -12 22 q14 2 20 -8 Z" fill="#5438d6"/><path d="M156 108 q16 6 12 22 q-14 2 -20 -8 Z" fill="#5438d6"/><circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".8"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".8"/></svg>
             </span>
@@ -1005,6 +1025,10 @@
           <button type="button" class="practice-card" data-go="traps">
             <span class="practice-icon orange" aria-hidden="true">⚠️</span>
             <span><h3>Frases-armadilha ⚠️</h3><p>“I'm on fire”, Wi-Fi, beach… a Luna reage igual no vídeo</p></span>
+          </button>
+          <button type="button" class="practice-card" id="stressHomeBtn">
+            <span class="practice-icon orange" aria-hidden="true">😤</span>
+            <span><h3>Estressar a Luna 😤</h3><p>Fala palavra por palavra e vê a Luna reagir na hora</p></span>
           </button>
           <button type="button" class="practice-card" data-go="alphabet">
             <span class="practice-icon purple" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 19h3l.9-2.2h4.2L13 19h3L11.5 6h-3L4 19Zm4.7-4L10 11l1.3 4H8.7Z"/></svg></span>
@@ -1276,8 +1300,10 @@
           <h2 style="font-size:1.5rem" id="talkTitle">Conversar com a Luna</h2>
           <p style="color:var(--muted); font-weight:700; margin-top:4px" id="talkSub">A Luna fala com você de verdade: ela pergunta, você responde falando ou digitando, e ela responde em voz alta — no idioma escolhido, corrigindo em português com carinho. Toque em “Luna em tela cheia” para ver a Luna gigante falando.</p>
           <p class="heard" id="talkVideoNote" style="text-align:left">🎬 <strong>Modo vídeo:</strong> toque em “Conversar igual ao vídeo” — a Luna fica <strong style="color:#16a34a">verde ouvindo você</strong>, vira <strong style="color:#dc2626">vermelha de raiva</strong> se errar e só deixa você avançar quando falar certo: “I'm fine”, “Wi-Fi”, “I'm on fire” e “I don't care”.</p>
+          <p class="heard" id="talkStressNote" style="text-align:left">😤 <strong>Estressar a Luna:</strong> toque em “Estressar a Luna” — você fala <strong>uma palavra de cada vez</strong> no idioma e a Luna mostra cada palavra na tela em letras grandes, muda de cor e de expressão a cada palavra (verde calma, amarelo, vermelho brava) e vai juntando a frase. Se juntar palavras erradas ou sem sentido, ela explode xingando pesado — só com a “Luna sem filtro” ligada.</p>
           <div class="talk-head" style="margin-top:16px">
             <div class="talk-luna" id="talkLuna" aria-label="Luna, a mascote">
+              <span class="tl-flame" aria-hidden="true">🔥</span>
               <div class="stage"><span class="fallback" aria-hidden="true">🦉</span><svg viewBox="0 0 200 190" role="img" aria-label="Luna, a coruja mascote">
                 <path d="M52 62 L34 26 L74 40 Z" fill="#5438d6"/><path d="M148 62 L166 26 L126 40 Z" fill="#5438d6"/>
                 <ellipse cx="100" cy="104" rx="58" ry="66" fill="#6c4cf1"/>
@@ -1297,6 +1323,28 @@
             <div class="talk-bubble" id="talkBubble"><span id="talkBubbleText">Oi! Toque em “Começar a conversa” e vamos falar.</span><small id="talkBubblePt">A Luna aparece aqui, fala em voz alta e reage a cada resposta sua.</small></div>
           </div>
           <p class="talk-progress" id="talkProgress">Conversa 1 de 10 · 0 conversas concluídas</p>
+          <div id="stressPanel" hidden>
+            <p class="stress-word" id="stressWord">…</p>
+            <div class="stress-words" id="stressBuilt" aria-label="Frase sendo montada"></div>
+            <p class="stress-boom" id="stressBoom" hidden></p>
+            <p class="stress-target" id="stressTarget"></p>
+            <p class="heard" id="stressHeard">Fala uma palavra de cada vez no idioma — a Luna reage na hora!</p>
+            <div class="type-fallback" style="max-width:none">
+              <input id="stressType" type="text" placeholder="Ou digite a próxima palavra…" autocomplete="off" />
+              <button class="btn btn-primary" id="stressSend">Enviar</button>
+            </div>
+            <div class="chat-actions">
+              <button class="mic-btn" id="stressMic" style="width:58px;height:58px;margin:0" aria-label="Falar a próxima palavra">
+                <svg viewBox="0 0 24 24" fill="currentColor" style="width:24px;height:24px"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm7-3a7 7 0 0 1-6 6.9V21h3v2H8v-2h3v-2.1A7 7 0 0 1 5 12H3a9 9 0 0 0 9 9 9 9 0 0 0 9-9h-2Z"/></svg>
+              </button>
+              <p class="heard" id="stressMicHint" style="text-align:left">Toque no microfone e fale a próxima palavra. Cada palavra certa vale +5 XP.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px">
+              <button class="btn btn-ghost" id="stressHear">🔊 Ouvir a frase inteira</button>
+              <button class="btn btn-ghost" id="stressSkip">Pular frase →</button>
+              <button class="btn btn-ghost" id="stressExit">✕ Sair do modo</button>
+            </div>
+          </div>
           <div class="chat" id="talkBox"></div>
           <div class="talk-chips" id="talkChips" aria-label="Sugestões de resposta"></div>
           <div class="type-fallback" style="max-width:none">
@@ -1313,6 +1361,7 @@
             <button class="btn btn-primary" id="voiceTalkBtn">🎙️ Falar com a Luna por voz</button>
             <button class="btn btn-primary" id="talkStart">▶ Começar a conversa</button>
             <button class="btn btn-lime" id="talkVideoBtn">🎬 Conversar igual ao vídeo</button>
+            <button class="btn btn-lime" id="stressBtn">😤 Estressar a Luna</button>
             <button class="btn btn-ghost" id="talkHearAgain">🔊 Ouvir a pergunta de novo</button>
             <button class="btn btn-ghost" id="talkRestart">↻ Recomeçar a conversa</button>
             <button class="btn btn-lime" id="talkFull">⛶ Luna em tela cheia</button>
@@ -1444,6 +1493,7 @@
 <div class="luna-full" id="lunaFull" hidden role="dialog" aria-label="Luna em tela cheia">
   <div class="luna-full-text"><p id="fullText">Oi! Toque em “Começar a conversa” e vamos falar.</p><small id="fullPt">A Luna aparece gigante aqui, fala em voz alta e reage a cada resposta sua.</small></div>
   <div class="talk-luna" id="fullLuna" aria-label="Luna, a mascote">
+    <span class="tl-flame" aria-hidden="true">🔥</span>
     <div class="stage"><span class="fallback" aria-hidden="true">🦉</span><svg viewBox="0 0 200 190" role="img" aria-label="Luna, a coruja mascote">
                 <path d="M52 62 L34 26 L74 40 Z" fill="#5438d6"/><path d="M148 62 L166 26 L126 40 Z" fill="#5438d6"/>
                 <ellipse cx="100" cy="104" rx="58" ry="66" fill="#6c4cf1"/>
@@ -1563,7 +1613,7 @@
      respondeu neste idioma (12 em inglês, 8 nos demais). Quando acabarem
      as novas, o ciclo recomeça do zero — e o app avisa. */
   function buildQuizDeck(){
-    var bank = (typeof LANGS !== "undefined" && LANGS[curLang] && LANGS[curLang].quiz) ? LANGS[curLang].quiz : QUIZ;
+    var bank = (typeof LANGS !== "undefined" && LANGS[curLang] && LANGS[curLang].quiz) ? LANGS[curLang].quiz : (typeof QUIZ_BANK !== "undefined" ? QUIZ_BANK : QUIZ);
     var size = curLang === "en" ? 12 : 8;
     var seen = answeredSet(curLang);
     var unseen = bank.filter(function(it){ return !seen[qKey(it)]; });
@@ -1581,10 +1631,47 @@
     }
     return randomizeQuizQuestions(deck);
   }
+  /* ---------------- Jogo da lição: frases sempre novas (por usuário/idioma) ----------------
+     O jogo guarda, junto com o progresso, as frases que a pessoa já completou
+     em cada idioma. Cada partida sorteia só frases ainda não jogadas
+     (9 em inglês, 6 nos demais idiomas) de um banco maior — quando acabarem
+     as novas, o app avisa em português e o ciclo recomeça misturado. */
+  var gameAnsweredByLang = { en:[], es:[], fr:[], it:[] };
+  function gameKey(item){ return curLang + "|game|" + item.before + " " + item.blank + " " + item.after; }
+  function gameAnsweredSet(lang){
+    var s = {}, a = gameAnsweredByLang[lang] || [];
+    for (var i=0;i<a.length;i++) s[a[i]] = true;
+    return s;
+  }
+  function markGameAnswered(item){
+    if (!item) return;
+    var k = gameKey(item), a = gameAnsweredByLang[curLang];
+    if (!a){ gameAnsweredByLang[curLang] = a = []; }
+    if (a.indexOf(k) === -1){ a.push(k); saveProgressLocal(); }
+  }
+  function buildGameDeck(){
+    var bank = (typeof LANGS !== "undefined" && LANGS[curLang] && LANGS[curLang].game) ? LANGS[curLang].game : (typeof GAME_BANK !== "undefined" ? GAME_BANK : GAME);
+    var size = curLang === "en" ? 9 : 6;
+    var seen = gameAnsweredSet(curLang);
+    var unseen = bank.filter(function(it){ return !seen[gameKey(it)]; });
+    var deck;
+    if (unseen.length === 0){
+      gameAnsweredByLang[curLang] = [];
+      toast("Você já jogou todas as frases do jogo em " + langMeta().lower + "! Começando um ciclo novo com frases misturadas.");
+      deck = shuffleCopy(bank).slice(0, size);
+    } else {
+      deck = shuffleCopy(unseen).slice(0, size);
+      if (deck.length < size){
+        var rest = shuffleCopy(bank.filter(function(it){ return deck.indexOf(it) === -1; }));
+        deck = deck.concat(rest.slice(0, size - deck.length));
+      }
+    }
+    return randomizeGameRounds(deck);
+  }
   function saveProgressLocal(){
     if (!currentUser) return;
     apiSaveProgress();
-    lsSet(progressKey(currentUser.email), JSON.stringify({ xp:state.xp, coins:state.coins, level:state.level, minutes:state.minutes, quizDone:state.quizDone, lessonDone:state.lessonDone, swear:state.swear, lunaPT:state.lunaPT, voicePersona: state.voicePersona || 'luna', lang:curLang, bestCombo:state.bestCombo, stars: state.stars || {quiz:0, lesson:0, game:0}, answered: answeredByLang, talkDone: state.talkDone||0, onboarding: state.onboarding||null }));
+    lsSet(progressKey(currentUser.email), JSON.stringify({ xp:state.xp, coins:state.coins, level:state.level, minutes:state.minutes, quizDone:state.quizDone, lessonDone:state.lessonDone, swear:state.swear, lunaPT:state.lunaPT, voicePersona: state.voicePersona || 'luna', lang:curLang, bestCombo:state.bestCombo, stars: state.stars || {quiz:0, lesson:0, game:0}, answered: answeredByLang, gameAnswered: gameAnsweredByLang, talkDone: state.talkDone||0, stressDone: state.stressDone||0, onboarding: state.onboarding||null }));
   }
   function loadProgressLocal(email){
     try{ var raw = lsGet(progressKey(email)); if (!raw) return; var p = JSON.parse(raw); if (!p) return;
@@ -1601,12 +1688,16 @@
       if (p.answered && typeof p.answered === "object"){
         ["en","es","fr","it"].forEach(function(l){ if (Array.isArray(p.answered[l])) answeredByLang[l] = p.answered[l].slice(); });
       }
+      if (p.gameAnswered && typeof p.gameAnswered === "object"){
+        ["en","es","fr","it"].forEach(function(l){ if (Array.isArray(p.gameAnswered[l])) gameAnsweredByLang[l] = p.gameAnswered[l].slice(); });
+      }
       if (typeof p.talkDone === "number") state.talkDone = p.talkDone;
+      if (typeof p.stressDone === "number") state.stressDone = p.stressDone;
       if (p.onboarding && typeof p.onboarding === "object") state.onboarding = p.onboarding;
       if (p.lang && LANG_META[p.lang] && p.lang !== curLang){ curLang = p.lang; }
     }catch(e){}
   }
-  var state = { xp:0, coins:0, level:null, minutes:0, quizDone:false, lessonDone:false, swear:true, lunaPT:true, voicePersona:'luna', errors:0, combo:0, bestCombo:0, swearsShown:0, consecutiveMisses:0, stars:{ quiz:0, lesson:0, game:0 }, talkDone:0, onboarding:null };
+  var state = { xp:0, coins:0, level:null, minutes:0, quizDone:false, lessonDone:false, swear:true, lunaPT:true, voicePersona:'luna', errors:0, combo:0, bestCombo:0, swearsShown:0, consecutiveMisses:0, stars:{ quiz:0, lesson:0, game:0 }, talkDone:0, stressDone:0, onboarding:null };
 
   /* ---------------- Idiomas disponíveis ---------------- */
   var curLang = "en";
@@ -1637,7 +1728,7 @@
     var dg = dailyGoal();
     var gt = $("goalTotal"); if (gt) gt.textContent = dg;
     var pct = Math.min(100, state.minutes/dg*100);
-    $("goalRing").style.strokeDashoffset = String(314 - 314*pct/100);
+    var gr = $("goalRing"); if (gr) gr.style.strokeDashoffset = String(314 - 314*pct/100);
     $("goalBar").style.width = pct + "%";
     $("goalMin").textContent = state.minutes;
     if (state.minutes >= dg){
@@ -1692,6 +1783,10 @@
     if (p.answered && typeof p.answered === "object" && typeof answeredByLang !== "undefined") {
       ["en","es","fr","it"].forEach(function(l){ if (Array.isArray(p.answered[l])) answeredByLang[l] = p.answered[l].slice(); });
     }
+    if (p.gameAnswered && typeof p.gameAnswered === "object" && typeof gameAnsweredByLang !== "undefined") {
+      ["en","es","fr","it"].forEach(function(l){ if (Array.isArray(p.gameAnswered[l])) gameAnsweredByLang[l] = p.gameAnswered[l].slice(); });
+    }
+    if (typeof p.stressDone === "number") state.stressDone = p.stressDone;
     if (p.voicePersona === "leo" || p.voicePersona === "luna") { state.voicePersona = p.voicePersona; if (typeof applyVoicePersona === "function") applyVoicePersona(); }
     if (typeof p.bestCombo === "number") state.bestCombo = p.bestCombo;
     if (typeof p.talkDone === "number") state.talkDone = p.talkDone;
@@ -1711,6 +1806,8 @@
       swear: state.swear, lunaPT: state.lunaPT,
       stars: state.stars || {quiz:0, lesson:0, game:0},
       answered: (typeof answeredByLang !== "undefined") ? answeredByLang : {en:[],es:[],fr:[],it:[]},
+      gameAnswered: (typeof gameAnsweredByLang !== "undefined") ? gameAnsweredByLang : {en:[],es:[],fr:[],it:[]},
+      stressDone: state.stressDone || 0,
       voicePersona: state.voicePersona || "luna", bestCombo: state.bestCombo || 0,
       talkDone: state.talkDone || 0, onboarding: state.onboarding || null };
   }
@@ -1817,7 +1914,7 @@
   function resetAppState(){
     state.xp = 0; state.coins = 0; state.level = null; state.minutes = 0;
     state.quizDone = false; state.lessonDone = false; state.errors = 0; state.combo = 0; state.bestCombo = 0; state.swearsShown = 0; state.consecutiveMisses = 0;
-    state.stars = { quiz:0, lesson:0, game:0 }; answeredByLang = { en:[], es:[], fr:[], it:[] }; state.talkDone = 0;
+    state.stars = { quiz:0, lesson:0, game:0 }; answeredByLang = { en:[], es:[], fr:[], it:[] }; gameAnsweredByLang = { en:[], es:[], fr:[], it:[] }; state.talkDone = 0; state.stressDone = 0;
     if (!state.swear){ state.swear = true; var st = $("swearToggle"); if (st){ st.textContent = "Luna sem filtro: ligada"; st.setAttribute("aria-pressed","true"); st.classList.remove("off"); } }
     var gt = $("goalText"); if (gt) gt.textContent = "Complete o quiz e a lição de fala para fechar a meta de hoje e manter sua ofensiva.";
     var gb = $("goalBtn"); if (gb){ gb.textContent = "Ganhar XP"; gb.setAttribute("data-go","quiz"); }
@@ -1836,6 +1933,7 @@
     syncStats();
   }
   function doLogout(){
+    try { stopListenTurns(); } catch(e){}
     currentUser = null;
     if (API_BASE && apiToken) apiCall("/api/logout").catch(function(){});
     apiSetToken(null);
@@ -2043,6 +2141,8 @@
     };
   }
   function go(view){
+    try { stopListenTurns(); } catch(e){}
+    if (view !== "talk"){ try { if (typeof exitStressTalk === "function") exitStressTalk(true); } catch(e){} }
     document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
     $("view-"+view).classList.add("active");
     document.querySelectorAll("[data-nav]").forEach(function(b){
@@ -2170,7 +2270,7 @@
       if (!all.length) note.innerHTML = "As vozes ainda estão carregando… toque em “Ouvir teste da Luna” em alguns segundos." + extra;
       else if (!pt.length) note.innerHTML = "Seu navegador não oferece voz em português — a Luna continua corrigindo por escrito na tela. Tente abrir no Chrome ou no Edge para ouvir a voz em português." + extra;
       else if (pt.length===1) note.innerHTML = "Encontramos <strong>1 voz em português</strong> neste navegador e ela já está selecionada: <strong>" + friendlyVoiceLabel(pt[0]) + "</strong>. Ajuste a velocidade ao lado para deixar a fala mais calma e natural." + extra;
-      else note.innerHTML = "Encontramos <strong>" + pt.length + " vozes em português</strong>. " + (personaName() === "Léo" ? "O Léo já escolheu a mais natural e masculina: " : "A Luna já escolheu a mais natural e feminina: ") + "<strong>" + friendlyVoiceLabel(pt[0]) + "</strong>. Você pode trocar na lista acima quando quiser." + extra;
+      else note.innerHTML = "Encontramos <strong>" + pt.length + " vozes em português</strong>. " + (personaName() === "Léo" ? (leoDeepKnown("pt-BR") ? "Sem voz masculina instalada, o Léo vai falar com tom mais grave com a voz: " : "O Léo já escolheu a mais natural e masculina: ") : "A Luna já escolheu a mais natural e feminina: ") + "<strong>" + friendlyVoiceLabel(pt[0]) + "</strong>. Você pode trocar na lista acima quando quiser." + extra;
     }
   }
   function getVoiceForLang(lang){
@@ -2244,7 +2344,10 @@
     u.lang = lang;
     u.rate = (typeof rate === "number") ? rate : (isPT ? voiceState.ptRate : 0.92);
     if (isPT && (rate===0.98 || rate===undefined)) u.rate = voiceState.ptRate;
-    u.pitch = isPT ? voiceState.ptPitch : voiceState.enPitch;
+    /* v3.4: Léo sem voz masculina instalada fala com a melhor voz
+       feminina disponível, mas com tom mais grave (0,78). A Luna
+       continua com o pitch normal dela. */
+    u.pitch = leoDeepWeb(lang) ? LEO_DEEP_PITCH : (isPT ? voiceState.ptPitch : voiceState.enPitch);
     u.volume = 1;
     var v = getVoiceForLang(lang);
     if (v) u.voice = v;
@@ -2267,9 +2370,47 @@
     try { if (window.AndroidTTS) window.AndroidTTS.stop(); } catch(e){}
     if (hasWebTTS()){ try { window.speechSynthesis.cancel(); } catch(e){} }
   }
-  var MALE_VOICE_MSG = "Não há voz masculina instalada neste aparelho. Usando a voz da Luna por enquanto.";
+  var MALE_VOICE_MSG = "Sem voz masculina instalada, o Léo vai falar com tom mais grave.";
+  var LEO_DEEP_PITCH = 0.78; /* v3.4: pitch grave do Léo sem voz masculina */
   function personaName(){ return (typeof state !== "undefined" && state.voicePersona === "leo") ? "Léo" : "Luna"; }
   function personaGender(){ return personaName() === "Léo" ? "male" : "female"; }
+  /* v3.4 — detecção de voz masculina (web) e modo grave do Léo.
+     hasMaleVoiceWeb: true só quando há uma voz instalada cujo nome
+     indica gênero masculino para o idioma. leoDeepKnown: true só
+     quando já dá para saber que NÃO há voz masculina (vozes
+     carregadas na web, ou ponte nativa presente) — evita avisar
+     errado enquanto as vozes ainda estão carregando. */
+  function hasMaleVoiceWeb(lang){
+    if (!("speechSynthesis" in window)) return false;
+    var prefix = (lang||"").toLowerCase().replace("_","-").slice(0,2);
+    var hints = prefix === "pt" ? MALE_PT : (prefix === "en" ? MALE_EN : (MALE_OTHER[prefix] || []));
+    if (!hints.length) return false;
+    var all = window.speechSynthesis.getVoices() || [];
+    return all.some(function(v){
+      if ((v.lang||"").toLowerCase().replace("_","-").indexOf(prefix) !== 0) return false;
+      var nm = (v.name||"").toLowerCase();
+      return hints.some(function(h){ return nm.indexOf(h) >= 0; });
+    });
+  }
+  /* v3.4: pitch grave na web só quando as vozes já carregaram e
+     nenhuma é masculina — antes de carregar, usa o pitch normal do Léo. */
+  function leoDeepWeb(lang){
+    if (personaName() !== "Léo") return false;
+    if (!("speechSynthesis" in window)) return false;
+    var all = window.speechSynthesis.getVoices() || [];
+    if (!all.length) return false;
+    return !hasMaleVoiceWeb(lang);
+  }
+  function leoDeepKnown(lang){
+    if (personaName() !== "Léo") return false;
+    if (hasNativeTTS() && window.AndroidTTS && window.AndroidTTS.hasMaleVoice){
+      try { return !window.AndroidTTS.hasMaleVoice(lang); } catch(e){ return true; }
+    }
+    if (!("speechSynthesis" in window)) return false;
+    var all = window.speechSynthesis.getVoices() || [];
+    if (!all.length) return false; /* vozes ainda carregando: não afirmar */
+    return !hasMaleVoiceWeb(lang);
+  }
   function applyVoicePersona(){
     var leo = personaName() === "Léo";
     voiceState.ptPitch = leo ? 0.9 : 1.08;
@@ -2315,11 +2456,13 @@
   function nativeSpeak(text, lang, rate){
     showLunaCaption(text);
     var gender = personaGender();
+    /* v3.4: sem voz masculina instalada, o Léo NÃO volta para a voz
+       normal da Luna: continua como Léo, e o TTS nativo fala com a
+       melhor voz feminina em tom mais grave (pitch 0,78 no MainActivity). */
     if (gender === "male" && window.AndroidTTS && window.AndroidTTS.hasMaleVoice){
       try {
         if (!window.AndroidTTS.hasMaleVoice(lang)){
           if (!voiceState.maleWarned){ voiceState.maleWarned = true; toast(MALE_VOICE_MSG); }
-          gender = "female";
         }
       } catch(e){}
     }
@@ -2341,13 +2484,23 @@
     var chunks = splitForSpeech(text);
     chunks.forEach(function(c){ window.speechSynthesis.speak(makeUtter(c, lang, rate)); });
   }
+  var lastSpoken = { text:"", at:0 };
+  function speakOnceGuard(text){
+    var t = (text||"").trim();
+    if (!t) return false;
+    if (t === lastSpoken.text && Date.now() - lastSpoken.at < 300) return true; /* v3.4: 300ms cobre só o duplo disparo; 800ms engolia fala legítima repetida */
+    lastSpoken = { text:t, at:Date.now() };
+    return false;
+  }
   function speak(text, slow){
+    if (speakOnceGuard(text)) return;
     if (hasNativeTTS()){ cancelSpeech(); queueChunks(text, langMeta().tts, slow ? 0.62 : 0.92); return; }
     if (!hasWebTTS()){ toast(NATIVE_TTS_MSG); return; }
     window.speechSynthesis.cancel();
     queueChunks(text, langMeta().tts, slow ? 0.62 : 0.92);
   }
   function speakPT(text){
+    if (speakOnceGuard("pt:" + text)) return;
     if (hasNativeTTS()){ cancelSpeech(); queueChunks(text, "pt-BR", voiceState.ptRate); return; }
     if (!hasWebTTS()) return;
     window.speechSynthesis.cancel();
@@ -2358,6 +2511,7 @@
     speakPT(text);
   }
   function speakBilingual(targetText, ptText){
+    if (speakOnceGuard(targetText + " " + (ptText || ""))) return;
     if (hasNativeTTS()){ cancelSpeech(); queueChunks(targetText, langMeta().tts, 0.92); if (state.lunaPT && ptText) queueChunks(ptText, "pt-BR", voiceState.ptRate); return; }
     if (!hasWebTTS()){ toast(NATIVE_TTS_MSG); return; }
     window.speechSynthesis.cancel();
@@ -2387,18 +2541,17 @@
     var personaSel = $("voicePersonaSelect");
     if (personaSel) personaSel.addEventListener("change", function(){
       var v = personaSel.value === "leo" ? "leo" : "luna";
-      if (v === "leo" && hasNativeTTS() && window.AndroidTTS && window.AndroidTTS.hasMaleVoice){
-        try {
-          if (!window.AndroidTTS.hasMaleVoice("pt-BR")){
-            toast("Não há voz masculina instalada neste aparelho. Ficando com a voz da Luna.");
-            personaSel.value = "luna"; return;
-          }
-        } catch(e){}
-      }
       state.voicePersona = v;
       saveProgressLocal();
       applyVoicePersona();
-      toast(v === "leo" ? "Pronto! Agora é o Léo quem fala com você." : "Pronto! Agora é a Luna quem fala com você.");
+      /* v3.4: o Léo fica selecionado mesmo sem voz masculina instalada —
+         ele fala com tom mais grave. Avisa uma vez por troca. */
+      if (v === "leo" && leoDeepKnown("pt-BR")){
+        if (!voiceState.maleWarned){ voiceState.maleWarned = true; toast(MALE_VOICE_MSG); }
+        else toast("Pronto! Agora é o Léo quem fala com você, com tom mais grave.");
+      } else {
+        toast(v === "leo" ? "Pronto! Agora é o Léo quem fala com você." : "Pronto! Agora é a Luna quem fala com você.");
+      }
     });
     applyVoicePersona();
     var testBtn = $("voiceTestBtn");
@@ -2446,12 +2599,32 @@
     var cb = nativeListenCb; nativeListenFinish();
     if (cb && cb.onResult) cb.onResult(txt || "");
   };
+  window.__onNativeSpeechPartial = function(txt){
+    var cb = nativeListenCb;
+    if (cb && cb.onPartial) cb.onPartial(txt || "");
+  };
+  window.__onNativeSpeechEnd = function(){ /* a pessoa parou de falar; o resultado final vem depois */ };
   window.__onNativeSpeechError = function(msg){
+    var cb = nativeListenCb;
+    /* Silêncio sem fala: reabre sozinho enquanto o turno estiver ativo
+       (v3.4) — sem mostrar erro e sem travar a tela. */
+    if ((msg === "nomatch" || msg === "timeout") && cb && cb.auto && cb.turn && !cb.turn.stopped && !cb.turn.delivered && cb.turn.silent < (cb.maxSilent || 3) && cb.turn.starts < 6){
+      cb.turn.silent++;
+      cb.turn.restartTimer = setTimeout(function(){
+        if (!cb.turn.stopped && !cb.turn.delivered && window.AndroidSpeech) window.AndroidSpeech.startListening(cb.lang || langMeta().rec);
+      }, 350);
+      return;
+    }
     nativeListenFinish();
     if (msg === "permission"){
-      toast("Microfone não autorizado. Ative em Configurações > Apps > FalaAí > Permissões > Microfone — ou digite a resposta.");
+      if (cb && cb.onBlocked) cb.onBlocked("permission");
+      else toast("Microfone não autorizado. Ative em Configurações > Apps > FalaAí > Permissões > Microfone — ou digite a resposta.");
     } else if (msg === "unavailable"){
-      toast("Reconhecimento de voz indisponível neste aparelho — digite a resposta.");
+      if (cb && cb.onBlocked) cb.onBlocked("unavailable");
+      else toast("Reconhecimento de voz indisponível neste aparelho — digite a resposta.");
+    } else if (msg === "nomatch" || msg === "timeout"){
+      if (cb && cb.auto && !cb.quiet) toast("Não ouvi nada — toque no microfone ou digite a resposta.");
+      else if (!cb || !cb.auto) toast("Não consegui ouvir. Tente de novo ou digite a resposta.");
     } else if (msg !== "cancelled"){
       toast("Não consegui ouvir. Tente de novo ou digite a resposta.");
     }
@@ -2459,29 +2632,136 @@
   window.__onMicPermissionDenied = function(){
     toast("Microfone não autorizado no app. Para falar, ative em Configurações > Apps > FalaAí > Permissões > Microfone. Sem ele, dá para digitar a resposta.");
   };
-  function listen(onResult, onState){
-    try {
-      if (window.AndroidSpeech && window.AndroidSpeech.isAvailable && window.AndroidSpeech.isAvailable()){
-        nativeListenCb = {onResult:onResult, onState:onState};
-        if (onState) onState(true);
-        window.AndroidSpeech.startListening(langMeta().rec);
-        return { stop:function(){ try { window.AndroidSpeech.stopListening(); } catch(e){} nativeListenFinish(); } };
-      }
-      if (window.AndroidSpeech && window.AndroidSpeech.hasPermission && !window.AndroidSpeech.hasPermission()){
-        window.AndroidSpeech.requestPermission();
-        toast("Preciso da permissão do microfone para ouvir você. Autorize e toque no microfone de novo — ou digite a resposta.");
-        return null;
-      }
-    } catch(e){ nativeListenCb = null; }
-    if (!Recog){ toast("Reconhecimento de voz não é suportado neste navegador — digite a resposta."); return null; }
-    var r = new Recog();
-    r.lang = langMeta().rec; r.interimResults = false; r.maxAlternatives = 1;
-    r.onresult = function(e){ onResult(e.results[0][0].transcript); };
-    r.onerror = function(){ if (onState) onState(false); toast("Não consegui ouvir. Tente de novo ou digite a resposta."); };
-    r.onend = function(){ if (onState) onState(false); };
-    if (onState) onState(true);
-    try { r.start(); } catch(e){ if (onState) onState(false); }
-    return r;
+  /* v3.4 — escuta contínua, sem travar e sem repetir.
+     O microfone fica aberto ENQUANTO a pessoa fala (resultados parciais
+     ao vivo no caminho nativo e no navegador), e só entrega cada resposta
+     UMA vez (mesmo que o reconhecedor devolva duas vezes).
+     - opts.onPartial(txt): texto parcial ao vivo, enquanto ela fala.
+     - opts.auto: reabre sozinho após silêncio (até maxSilent vezes).
+     - opts.quiet: não mostra aviso quando não ouve nada (escuta automática).
+     - opts.onBlocked(reason): sem permissão/indisponível/tempo esgotado —
+       quem chamou mostra como liberar e mantém a digitação.
+     Trava de segurança: UM turno por vez, e tempo limite total de 20 s —
+     se o reconhecimento falhar ou demorar, a escuta para sozinha e a
+     tela volta para a digitação, sem congelar. */
+  var MIC_HINT = "Microfone bloqueado — ative em Configurações > Apps > FalaAí > Permissões > Microfone, ou digite a resposta.";
+  var LISTEN_TIMEOUT_MS = 20000; /* tempo limite total de uma escuta */
+  var listenTurns = []; /* turnos ativos, para parar na troca de tela */
+  var lastHeard = { text:"", at:0 }; /* antiduplicata: mesma frase 2× seguidas */
+  function isDupHeard(txt){
+    var n = normalize(txt);
+    if (!n) return false;
+    if (n === lastHeard.text && Date.now() - lastHeard.at < 1500) return true;
+    lastHeard = { text:n, at:Date.now() };
+    return false;
+  }
+  function stopListenTurns(){
+    listenTurns.slice().forEach(function(h){ try { h.stop(); } catch(e){} });
+    listenTurns = [];
+  }
+  var rearmDone = {}; /* reabrir o microfone 1× por pergunta, quando não ouve nada */
+  function rearmMicOnce(key, clickFn, stillOkFn){
+    if (rearmDone[key]) return;
+    rearmDone[key] = true;
+    setTimeout(function(){ if (stillOkFn()) clickFn(); }, 900);
+  }
+  function listen(onResult, onState, opts){
+    opts = opts || {};
+    var onPartial = opts.onPartial || null, onBlocked = opts.onBlocked || null;
+    var auto = !!opts.auto, quiet = !!opts.quiet;
+    var maxSilent = (typeof opts.maxSilent === "number") ? opts.maxSilent : 3;
+    var turn = { stopped:false, delivered:false, silent:0, starts:0, restartTimer:null, timeoutTimer:null, webRec:null, lang:langMeta().rec };
+    function setState(on){ try { if (onState) onState(on); } catch(e){} }
+    function finish(){
+      if (turn.stopped) return;
+      turn.stopped = true;
+      if (turn.restartTimer) clearTimeout(turn.restartTimer);
+      if (turn.timeoutTimer) clearTimeout(turn.timeoutTimer);
+      if (nativeListenCb && nativeListenCb.turn === turn) nativeListenCb = null;
+      var ix = listenTurns.indexOf(handle); if (ix >= 0) listenTurns.splice(ix, 1);
+      setState(false);
+    }
+    function deliver(txt){
+      if (turn.stopped || turn.delivered) return;
+      if (isDupHeard(txt)){ finish(); return; }
+      turn.delivered = true;
+      finish();
+      if (onResult) onResult(txt || "");
+    }
+    function block(reason){
+      finish();
+      if (onBlocked) onBlocked(reason);
+      else if (reason === "timeout") toast("Demorou demais para ouvir — digite a resposta.");
+      else toast("Microfone não autorizado. Ative em Configurações > Apps > FalaAí > Permissões > Microfone — ou digite a resposta.");
+    }
+    function scheduleRestart(){
+      if (turn.stopped || turn.delivered) return;
+      if (!auto || turn.silent >= maxSilent || turn.starts >= 6){ finish(); if (auto && !quiet) toast("Não ouvi nada — toque no microfone ou digite a resposta."); return; }
+      turn.silent++;
+      turn.restartTimer = setTimeout(function(){ if (!turn.stopped && !turn.delivered) startOnce(); }, 350);
+    }
+    function armTimeout(){
+      if (turn.timeoutTimer) clearTimeout(turn.timeoutTimer);
+      turn.timeoutTimer = setTimeout(function(){
+        if (turn.stopped || turn.delivered) return;
+        try { if (window.AndroidSpeech) window.AndroidSpeech.stopListening(); } catch(e){}
+        try { if (turn.webRec) turn.webRec.stop(); } catch(e){}
+        block("timeout");
+      }, LISTEN_TIMEOUT_MS);
+    }
+    function startOnce(){
+      if (turn.stopped || turn.delivered) return;
+      turn.starts++;
+      armTimeout();
+      try {
+        if (window.AndroidSpeech && window.AndroidSpeech.isAvailable && window.AndroidSpeech.isAvailable()){
+          nativeListenCb = {onResult:function(t){ deliver(t); }, onState:onState, onPartial:onPartial, onBlocked:onBlocked, auto:auto, quiet:quiet, maxSilent:maxSilent, turn:turn, lang:turn.lang};
+          setState(true);
+          window.AndroidSpeech.startListening(turn.lang);
+          return;
+        }
+        if (window.AndroidSpeech && window.AndroidSpeech.hasPermission && !window.AndroidSpeech.hasPermission()){
+          window.AndroidSpeech.requestPermission();
+          block("permission");
+          return;
+        }
+      } catch(e){ nativeListenCb = null; }
+      if (!Recog){ block("unavailable"); return; }
+      var r = new Recog();
+      turn.webRec = r;
+      r.lang = turn.lang; r.interimResults = true; r.maxAlternatives = 1;
+      r.continuous = !!auto;
+      r.onresult = function(e){
+        for (var i = e.resultIndex; i < e.results.length; i++){
+          var res = e.results[i];
+          if (res.isFinal){ deliver(res[0].transcript || ""); return; }
+          if (onPartial) onPartial(res[0].transcript || "");
+        }
+      };
+      r.onerror = function(ev){
+        if (turn.stopped || turn.delivered) return;
+        var err = (ev && ev.error) || "";
+        if (err === "not-allowed" || err === "service-not-allowed"){ block("permission"); return; }
+        if ((err === "no-speech" || err === "aborted") && auto){ scheduleRestart(); return; }
+        finish();
+        if (!quiet) toast("Não consegui ouvir. Tente de novo ou digite a resposta.");
+      };
+      r.onend = function(){
+        if (turn.stopped || turn.delivered) return;
+        if (auto){ scheduleRestart(); return; }
+        finish();
+      };
+      setState(true);
+      try { r.start(); } catch(e){ finish(); }
+    }
+    var handle = { stop:function(){
+      var wasActive = !turn.stopped;
+      finish();
+      if (wasActive){ try { if (window.AndroidSpeech) window.AndroidSpeech.stopListening(); } catch(e){} try { if (turn.webRec) turn.webRec.stop(); } catch(e){} }
+    }};
+    listenTurns.push(handle);
+    startOnce();
+    return handle;
   }
 
   function normalize(s){
@@ -2633,8 +2913,108 @@
     { q:"___ you ever been to London?", hint:"Pergunta no present perfect — “alguma vez”.",
       opts:["Have","Has","Did","Are"], a:0, why:"Pergunta no present perfect com “you”: Have you ever been to London?" },
     { q:"She can ___ English very well.", hint:"Depois de “can”, o verbo fica na forma base.",
-      opts:["speaks","speak","speaking","spoke"], a:1, why:"Depois do modal “can”, o verbo vai sem -s e sem -ing: she can speak English." }
+      opts:["speaks","speak","speaking","spoke"], a:1, why:"Depois do modal “can”, o verbo vai sem -s e sem -ing: she can speak English." },
+    { q:"I ___ breakfast at 7 every morning.", hint:"Rotina — presente simples, primeira pessoa.",
+      opts:["have","has","having","had"], a:0, why:"Com “I” no presente simples, o verbo fica na forma base: I have breakfast." },
+    { q:"She ___ to work by bus.", hint:"Ela — terceira pessoa, presente simples.",
+      opts:["go","goes","going","went"], a:1, why:"Com “she”, o verbo ganha -s: she goes to work." },
+    { q:"They ___ football on Sundays.", hint:"Eles — presente simples.",
+      opts:["plays","play","playing","played"], a:1, why:"Com “they”, o verbo fica na forma base: they play football." },
+    { q:"We are ___ English now.", hint:"Ação acontecendo agora — present continuous.",
+      opts:["learn","learns","learning","learned"], a:2, why:"Present continuous: be + -ing — we are learning English now." },
+    { q:"He ___ a book at the moment.", hint:"Ele, agora — present continuous.",
+      opts:["reads","is reading","read","reading"], a:1, why:"“At the moment” pede present continuous: he is reading a book." },
+    { q:"Yesterday I ___ to the beach.", hint:"Ontem — passado simples de “go”.",
+      opts:["go","goes","went","gone"], a:2, why:"O passado de “go” é “went”: yesterday I went to the beach." },
+    { q:"She ___ her homework last night.", hint:"Ontem à noite — passado simples.",
+      opts:["do","does","did","doing"], a:2, why:"Passado simples de “do” é “did”: she did her homework last night." },
+    { q:"They ___ in São Paulo in 2019.", hint:"Em 2019 — passado de “live”.",
+      opts:["live","lives","lived","living"], a:2, why:"Ação terminada no passado: they lived in São Paulo in 2019." },
+    { q:"I have ___ seen this movie.", hint:"Present perfect — “já” vi este filme.",
+      opts:["ever","never","already","yet"], a:2, why:"“Already” (já) vai no present perfect afirmativo: I have already seen this movie." },
+    { q:"Have you ___ been to Paris?", hint:"Pergunta no present perfect — “alguma vez”.",
+      opts:["ever","never","already","still"], a:0, why:"Em perguntas no present perfect, usa-se “ever”: Have you ever been to Paris?" },
+    { q:"She hasn't finished her work ___.", hint:"Frase negativa no present perfect — “ainda”.",
+      opts:["already","ever","yet","still"], a:2, why:"“Yet” (ainda) vai no fim de frases negativas no present perfect: she hasn't finished yet." },
+    { q:"We ___ to London next week.", hint:"Plano para a semana que vem — futuro com “going to”.",
+      opts:["are going","go","went","going"], a:0, why:"Plano futuro usa “going to”: we are going to London next week." },
+    { q:"I think it ___ rain tomorrow.", hint:"Previsão — futuro com “will”.",
+      opts:["will","would","is","does"], a:0, why:"Previsão de futuro usa “will”: I think it will rain tomorrow." },
+    { q:"If I have time, I ___ you.", hint:"Condicional real — se eu tiver tempo…",
+      opts:["will help","would help","helped","help"], a:0, why:"Condicional real: if + presente, will + verbo — I will help you." },
+    { q:"If I were you, I ___ harder.", hint:"Conselho imaginário — segunda condicional.",
+      opts:["will study","would study","study","studied"], a:1, why:"Segunda condicional (situação imaginária): if I were you, I would study harder." },
+    { q:"You ___ wear a seatbelt. It's the law.", hint:"Obrigação — é lei.",
+      opts:["must","may","might","could"], a:0, why:"“Must” expressa obrigação forte: you must wear a seatbelt." },
+    { q:"You ___ smoke here. It's forbidden.", hint:"Proibição — é proibido.",
+      opts:["mustn't","don't have to","needn't","shouldn't"], a:0, why:"“Mustn't” expressa proibição: you mustn't smoke here." },
+    { q:"You don't ___ to come if you don't want to.", hint:"Falta de obrigação — não precisa.",
+      opts:["must","have","need","should"], a:1, why:"“Don't have to” significa não precisar: you don't have to come." },
+    { q:"She ___ speak three languages.", hint:"Habilidade — ela consegue falar três línguas.",
+      opts:["cans","can","could to","can to"], a:1, why:"“Can” expressa habilidade e não muda: she can speak three languages." },
+    { q:"You ___ see a doctor. You look sick.", hint:"Conselho — você deveria…",
+      opts:["should","must to","would to","shall"], a:0, why:"“Should” dá conselho: you should see a doctor." },
+    { q:"This exercise is ___ than the last one.", hint:"Comparativo de “easy”.",
+      opts:["easier","more easy","easiest","easy"], a:0, why:"Adjetivo curto forma o comparativo com -er: easier than." },
+    { q:"She is the ___ student in the class.", hint:"Superlativo de “good”.",
+      opts:["better","best","goodest","more good"], a:1, why:"Superlativo de “good” é “the best”: the best student in the class." },
+    { q:"My car is ___ expensive than yours.", hint:"Comparativo de adjetivo longo.",
+      opts:["more","most","much","very"], a:0, why:"Adjetivos longos usam “more”: more expensive than yours." },
+    { q:"He is ___ tallest boy in the school.", hint:"Superlativo — artigo antes.",
+      opts:["a","an","the","—"], a:2, why:"Superlativo sempre leva “the”: the tallest boy." },
+    { q:"I saw ___ interesting film yesterday.", hint:"Artigo — um filme interessante (primeira menção).",
+      opts:["a","an","the","some"], a:1, why:"Antes de som de vogal (interesting) usa-se “an”: an interesting film." },
+    { q:"___ sun rises in the east.", hint:"Artigo com coisa única — o sol.",
+      opts:["A","An","The","—"], a:2, why:"Coisas únicas levam “the”: the sun rises in the east." },
+    { q:"She is ___ doctor.", hint:"Profissão — artigo indefinido.",
+      opts:["a","an","the","some"], a:0, why:"Profissão usa “a/an”: she is a doctor." },
+    { q:"I go to school ___ bus every day.", hint:"Meio de transporte.",
+      opts:["by","with","in","on"], a:0, why:"Meio de transporte usa “by”: by bus, by car, by train." },
+    { q:"He was born ___ 1998.", hint:"Ano de nascimento — preposição.",
+      opts:["in","on","at","of"], a:0, why:"Para anos usa-se “in”: born in 1998." },
+    { q:"The meeting is ___ Monday morning.", hint:"Dia da semana — preposição.",
+      opts:["in","on","at","by"], a:1, why:"Para dias da semana usa-se “on”: on Monday morning." },
+    { q:"I will meet you ___ 3 o'clock.", hint:"Hora exata — preposição.",
+      opts:["in","on","at","by"], a:2, why:"Para horas exatas usa-se “at”: at 3 o'clock." },
+    { q:"There is ___ milk in the fridge.", hint:"Substantivo incontável — “algum” leite.",
+      opts:["some","any","many","few"], a:0, why:"Em frases afirmativas, usa-se “some”: there is some milk in the fridge." },
+    { q:"Are there ___ apples in the bag?", hint:"Pergunta — “alguma” maçã?",
+      opts:["some","any","much","many"], a:1, why:"Em perguntas, usa-se “any”: Are there any apples?" },
+    { q:"How ___ people were at the party?", hint:"Pergunta com substantivo contável.",
+      opts:["much","many","few","little"], a:1, why:"Com substantivo contável (people), usa-se “many”: How many people?" },
+    { q:"How ___ water do you drink a day?", hint:"Substantivo incontável — água.",
+      opts:["much","many","few","a few"], a:0, why:"Com incontável (water), usa-se “much”: How much water?" },
+    { q:"I have ___ friends in this city.", hint:"“Poucos” amigos — quase nenhum.",
+      opts:["few","a few","little","much"], a:0, why:"“Few” (poucos, quase nenhum) vai com contável: I have few friends." },
+    { q:"She has ___ time to finish the work.", hint:"“Pouco” tempo — quase nenhum.",
+      opts:["few","little","a few","many"], a:1, why:"“Little” (pouco) vai com incontável: she has little time." },
+    { q:"Please turn ___ the lights. It's dark.", hint:"Phrasal verb — ligar as luzes.",
+      opts:["on","off","up","out"], a:0, why:"“Turn on” é ligar: turn on the lights." },
+    { q:"Can you turn ___ the TV? I'm studying.", hint:"Phrasal verb — desligar a TV.",
+      opts:["on","off","up","down"], a:1, why:"“Turn off” é desligar: turn off the TV." },
+    { q:"I need to ___ up early tomorrow.", hint:"Phrasal verb — levantar, acordar.",
+      opts:["get","go","come","take"], a:0, why:"“Get up” é levantar-se da cama: I need to get up early." },
+    { q:"Don't give ___. You can do it!", hint:"Phrasal verb — desistir.",
+      opts:["up","in","out","away"], a:0, why:"“Give up” é desistir: don't give up!" },
+    { q:"I look ___ my little brother every day.", hint:"Phrasal verb — cuidar de alguém.",
+      opts:["after","for","at","into"], a:0, why:"“Look after” é cuidar de alguém: I look after my little brother." },
+    { q:"Como se diz “Estou com sede” em inglês?", hint:"Em inglês usa-se “to be” + adjetivo.",
+      opts:["I have thirst","I am thirsty","I am thirst","I have thirsty"], a:1, why:"“I am thirsty” — estar com sede é be + thirsty." },
+    { q:"O que significa “I'm broke”?", hint:"Gíria — sem dinheiro…",
+      opts:["Estou quebrado (sem dinheiro)","Estou machucado","Estou cansado","Estou com fome"], a:0, why:"“I'm broke” é gíria para “estou sem dinheiro”." },
+    { q:"Como se diz “De nada” em inglês?", hint:"Resposta ao “thank you”.",
+      opts:["You're welcome","You're good","No problem at all","Please"], a:0, why:"“You're welcome” é o “de nada” em inglês." },
+    { q:"What does “piece of cake” mean?", hint:"Expressão — algo muito fácil…",
+      opts:["Something very easy","A piece of cake to eat","Something delicious","A birthday cake"], a:0, why:"“Piece of cake” significa algo muito fácil." },
+    { q:"She ___ TV when I called her.", hint:"Ação em andamento no passado, interrompida.",
+      opts:["watched","was watching","watches","is watching"], a:1, why:"Passado contínuo (was watching) marca a ação em andamento quando algo aconteceu." },
+    { q:"While I was cooking, he ___ the table.", hint:"Duas ações no passado — uma em andamento, outra completa.",
+      opts:["set","was setting","sets","is setting"], a:0, why:"A ação completa no passado simples interrompe a contínua: while I was cooking, he set the table." }
   ];
+  /* v3.4: banco completo do quiz em inglês (96) — QUIZ vira o baralho da
+     tentativa (12) em buildQuizDeck() no carregamento, antes do LANGS
+     existir; sem este guarda, o LANGS.en.quiz ficava só com as 12. */
+  var QUIZ_BANK = QUIZ;
   var qi = 0, qHits = 0, qAnswered = false, qMissed = [];
 
   /* A Luna lê a pergunta em voz alta: pergunta e alternativas na voz certa
@@ -2797,7 +3177,10 @@
     { en:"Thank you very much!", pt:"Muito obrigado(a)!" }
   ];
   var pi = 0, phraseScores = [], phraseDone = [];
+  var phraseListenTurn = null, phraseAutoMicBlocked = false, phraseAutoMicTimer = null, phraseNextAuto = false, phraseMissStreak = 0;
   function renderPhrase(){
+    try { stopListenTurns(); } catch(e){}
+    rearmDone = {};
     $("pEn").textContent = PHRASES[pi].en;
     $("pPt").textContent = PHRASES[pi].pt;
     $("pHeard").textContent = "Toque no microfone e repita a frase em " + langMeta().lower + ".";
@@ -2828,16 +3211,30 @@
     if (res.pct >= 80){
       registerHit(); blip(true);
       sb.className = "score-box show good";
+      phraseMissStreak = 0;
       sb.innerHTML = "Pronúncia: " + res.pct + "% — excelente! " + (phraseDone[pi] ? "" : "+10 XP") + '<div class="word-diff">' + diff + "</div>";
       lunaCorrectPT("Excelente! Sua pronúncia foi de " + res.pct + " por cento. Mandou muito bem, continua assim!");
       if (!phraseDone[pi]){ phraseDone[pi] = true; addXp(10, 2, 1); }
     } else if (res.pct >= 50){
       sb.className = "score-box show mid";
+      phraseMissStreak = 0;
       sb.innerHTML = "Pronúncia: " + res.pct + "% — bom começo! A Luna corrige: ouça de novo e repita as palavras sublinhadas." + '<div class="word-diff">' + diff + "</div>";
       lunaCorrectPT("Bom começo! Sua pronúncia foi de " + res.pct + " por cento." + missedPT + " Ouve a frase de novo e repete só essas palavras, com calma.");
       if (!phraseDone[pi]){ phraseDone[pi] = true; addXp(5, 1, 1); }
     } else {
       registerMiss(); blip(false); shakeEl(document.querySelector(".phrase-card"));
+      phraseMissStreak++;
+      if (phraseMissStreak >= 3){
+        phraseMissStreak = 0;
+        sb.className = "score-box show good";
+        sb.innerHTML = "Vamos em frente! A frase certa é: “" + PHRASES[pi].en + "” — " + PHRASES[pi].pt;
+        lunaCorrectPT("Vamos em frente! A frase certa é: " + PHRASES[pi].en + ". " + PHRASES[pi].pt + " Você tenta de novo na próxima vez!");
+        if (!phraseDone[pi]){ phraseDone[pi] = true; addXp(5, 1, 1); }
+        $("pNext").disabled = false;
+        renderDotsOnly();
+        toast("Vamos em frente — você tenta essa frase de novo depois!");
+        return;
+      }
       var swearP = state.swear ? lunaSwear() + " " : "";
       sb.className = "score-box show mid";
       sb.innerHTML = swearP + "Pronúncia: " + res.pct + "% — a Luna corrige: sem pressa, ouça a frase devagar, repita palavra por palavra e tente de novo." + '<div class="word-diff">' + diff + "</div>";
@@ -2852,14 +3249,38 @@
       dots[i].className = phraseDone[i] ? "done" : (i === pi ? "on" : "");
     }
   }
-  $("pListen").addEventListener("click", function(){ speak(PHRASES[pi].en, false); });
-  $("pSlow").addEventListener("click", function(){ speak(PHRASES[pi].en, true); });
+  $("pListen").addEventListener("click", function(){ speak(PHRASES[pi].en, false); schedulePhraseAutoMic(); });
+  $("pSlow").addEventListener("click", function(){ speak(PHRASES[pi].en, true); schedulePhraseAutoMic(); });
   $("pMic").addEventListener("click", function(){
     var btn = $("pMic");
-    listen(function(txt){ checkPhrase(txt); }, function(on){ btn.classList.toggle("listening", on); });
+    var isAuto = phraseNextAuto; phraseNextAuto = false;
+    if (phraseListenTurn){ if (!isAuto){ phraseListenTurn.stop(); phraseListenTurn = null; } return; }
+    if (!isAuto) cancelSpeech(); /* a pessoa quer falar agora: a Luna para de falar para não ouvir a própria voz */
+    phraseListenTurn = listen(function(txt){
+      phraseListenTurn = null;
+      if (!normalize(txt)){ var h0 = $("pHeard"); if (h0) h0.textContent = "Não ouvi nada — fala de novo ou digite a frase."; rearmMicOnce("phrase-" + pi, function(){ var b = $("pMic"); if (b) b.click(); }, function(){ return !phraseDone[pi] && !phraseListenTurn; }); return; }
+      checkPhrase(txt);
+    }, function(on){ if (!on) phraseListenTurn = null; btn.classList.toggle("listening", on); }, { auto:true, maxSilent:2,
+      onPartial:function(txt){ var h = $("pHeard"); if (h){ h.innerHTML = "Você está dizendo: <b></b>"; h.querySelector("b").textContent = "“" + txt + "”"; } },
+      onBlocked:function(reason){ var h = $("pHeard"); if (h) h.textContent = reason === "timeout" ? "Demorou para ouvir — digite a frase." : MIC_HINT; phraseAutoMicBlocked = true; }
+    });
   });
-  $("pCheck").addEventListener("click", function(){ checkPhrase($("pType").value); });
-  $("pType").addEventListener("keydown", function(e){ if (e.key === "Enter") checkPhrase($("pType").value); });
+  var phraseAutoMicTimer2 = null;
+  function schedulePhraseAutoMic(){
+    if (phraseAutoMicBlocked) return;
+    clearTimeout(phraseAutoMicTimer);
+    var myPi = pi, txt = PHRASES[pi].en || "";
+    var waitMs = Math.min(7000, 900 + txt.length * 80);
+    phraseAutoMicTimer = setTimeout(function tryOpen(tries){
+      if (myPi !== pi || phraseDone[pi] || phraseListenTurn || phraseAutoMicBlocked) return;
+      var inp = $("pType"); if (inp && document.activeElement === inp) return;
+      if (!lunaQuiet()){ if ((tries||0) < 6){ phraseAutoMicTimer = setTimeout(function(){ tryOpen((tries||0)+1); }, 700); } return; }
+      phraseNextAuto = true;
+      var b = $("pMic"); if (b) b.click();
+    }, waitMs);
+  }
+  $("pCheck").addEventListener("click", function(){ if (phraseListenTurn){ phraseListenTurn.stop(); phraseListenTurn = null; } checkPhrase($("pType").value); });
+  $("pType").addEventListener("keydown", function(e){ if (e.key === "Enter"){ if (phraseListenTurn){ phraseListenTurn.stop(); phraseListenTurn = null; } checkPhrase($("pType").value); } });
   $("pPrev").addEventListener("click", function(){ if (pi > 0){ pi--; renderPhrase(); } });
   $("pNext").addEventListener("click", function(){
     if (pi < PHRASES.length - 1){ pi++; renderPhrase(); }
@@ -2911,7 +3332,10 @@
       gentle:"Opa, quase! “Iron care” é ferro cuidando. O certo é “I DON'T care” — “eu não me importo, não tô nem aí”. Repete: I don't care!" }
   ];
   var ti = 0, trapDone = [], trapsFinished = false;
+  var trapListenTurn = null, trapAutoMicBlocked = false, trapAutoMicTimer = null, trapNextAuto = false, trapMissStreak = 0;
   function renderTrap(){
+    try { stopListenTurns(); } catch(e){}
+    rearmDone = {};
     var t = TRAPS[ti];
     $("tEn").textContent = t.en;
     $("tPt").textContent = t.pt;
@@ -2940,6 +3364,18 @@
     var fell = t.wrong.some(function(w){ return n.indexOf(normalize(w)) >= 0; });
     if (fell){
       registerMiss(); blip(false); shakeEl(document.querySelector("#view-traps .phrase-card"));
+      trapMissStreak++;
+      if (trapMissStreak >= 3){
+        trapMissStreak = 0;
+        sb.className = "score-box show good";
+        sb.innerHTML = "Vamos em frente! A frase certa é: “" + t.en + "” — " + t.pt;
+        $("trapLunaStatus").textContent = "Vamos em frente — você tenta essa armadilha de novo depois!";
+        lunaCorrectPT("Vamos em frente! A frase certa é: " + t.en + ". " + t.pt + " Você tenta de novo na próxima vez!");
+        if (!trapDone[ti]){ trapDone[ti] = true; addXp(5, 1, 1); }
+        $("tNext").disabled = false;
+        toast("Vamos em frente — você tenta essa armadilha de novo depois!");
+        return;
+      }
       var reaction = state.swear ? t.harsh : t.gentle;
       sb.className = "score-box show mid";
       sb.innerHTML = reaction + '<div class="word-diff">Você disse ' + t.wrongWord + ' — repete a frase certa agora!</div>';
@@ -2955,10 +3391,23 @@
       sb.innerHTML = "Pronúncia: " + res.pct + "% — isso aí, você acertou! " + (trapDone[ti] ? "" : "+10 XP");
       $("trapLunaStatus").textContent = "A Luna está comemorando com você!";
       lunaCorrectPT(praise() + " Isso aí! Você falou certinho: " + t.en + "! Mandou muito bem!");
+      trapMissStreak = 0;
       if (!trapDone[ti]){ trapDone[ti] = true; addXp(10, 2, 1); }
       $("tNext").disabled = false;
     } else {
       registerMiss(); blip(false);
+      trapMissStreak++;
+      if (trapMissStreak >= 3){
+        trapMissStreak = 0;
+        sb.className = "score-box show good";
+        sb.innerHTML = "Vamos em frente! A frase certa é: “" + t.en + "” — " + t.pt;
+        $("trapLunaStatus").textContent = "Vamos em frente — você tenta essa armadilha de novo depois!";
+        lunaCorrectPT("Vamos em frente! A frase certa é: " + t.en + ". " + t.pt + " Você tenta de novo na próxima vez!");
+        if (!trapDone[ti]){ trapDone[ti] = true; addXp(5, 1, 1); }
+        $("tNext").disabled = false;
+        toast("Vamos em frente — você tenta essa armadilha de novo depois!");
+        return;
+      }
       sb.className = "score-box show mid";
       sb.innerHTML = "Pronúncia: " + res.pct + "% — quase! Ouve a frase de novo e repete palavra por palavra. A armadilha é o som — fala devagar.";
       $("trapLunaStatus").textContent = "Quase! Ouve de novo e repete com calma.";
@@ -2970,14 +3419,37 @@
   }
   /* As armadilhas são em inglês (igual ao vídeo) — lê sempre com voz en-US,
      mesmo que o idioma do app esteja em espanhol, francês ou italiano. */
-  $("tListen").addEventListener("click", function(){ if (hasNativeTTS()){ cancelSpeech(); queueChunks(TRAPS[ti].en, "en-US", 0.92); } else { speak(TRAPS[ti].en, false); } });
-  $("tSlow").addEventListener("click", function(){ if (hasNativeTTS()){ cancelSpeech(); queueChunks(TRAPS[ti].en, "en-US", 0.62); } else { speak(TRAPS[ti].en, true); } });
+  $("tListen").addEventListener("click", function(){ if (hasNativeTTS()){ cancelSpeech(); queueChunks(TRAPS[ti].en, "en-US", 0.92); } else { speak(TRAPS[ti].en, false); } scheduleTrapAutoMic(); });
+  $("tSlow").addEventListener("click", function(){ if (hasNativeTTS()){ cancelSpeech(); queueChunks(TRAPS[ti].en, "en-US", 0.62); } else { speak(TRAPS[ti].en, true); } scheduleTrapAutoMic(); });
   $("tMic").addEventListener("click", function(){
     var btn = $("tMic");
-    listen(function(txt){ checkTrap(txt); }, function(on){ btn.classList.toggle("listening", on); });
+    var isAuto = trapNextAuto; trapNextAuto = false;
+    if (trapListenTurn){ if (!isAuto){ trapListenTurn.stop(); trapListenTurn = null; } return; }
+    if (!isAuto) cancelSpeech();
+    trapListenTurn = listen(function(txt){
+      trapListenTurn = null;
+      if (!normalize(txt)){ var h0 = $("tHeard"); if (h0) h0.textContent = "Não ouvi nada — fala de novo ou digite a frase."; rearmMicOnce("trap-" + ti, function(){ var b = $("tMic"); if (b) b.click(); }, function(){ return !trapDone[ti] && !trapListenTurn; }); return; }
+      checkTrap(txt);
+    }, function(on){ if (!on) trapListenTurn = null; btn.classList.toggle("listening", on); }, { auto:true, maxSilent:2,
+      onPartial:function(txt){ var h = $("tHeard"); if (h){ h.innerHTML = "Você está dizendo: <b></b>"; h.querySelector("b").textContent = "“" + txt + "”"; } },
+      onBlocked:function(reason){ var h = $("tHeard"); if (h) h.textContent = reason === "timeout" ? "Demorou para ouvir — digite a frase." : MIC_HINT; trapAutoMicBlocked = true; }
+    });
   });
-  $("tCheck").addEventListener("click", function(){ checkTrap($("tType").value); });
-  $("tType").addEventListener("keydown", function(e){ if (e.key === "Enter") checkTrap($("tType").value); });
+  function scheduleTrapAutoMic(){
+    if (trapAutoMicBlocked) return;
+    clearTimeout(trapAutoMicTimer);
+    var myTi = ti, txt = TRAPS[ti].en || "";
+    var waitMs = Math.min(7000, 900 + txt.length * 80);
+    trapAutoMicTimer = setTimeout(function tryOpen(tries){
+      if (myTi !== ti || trapDone[ti] || trapListenTurn || trapAutoMicBlocked) return;
+      var inp = $("tType"); if (inp && document.activeElement === inp) return;
+      if (!lunaQuiet()){ if ((tries||0) < 6){ trapAutoMicTimer = setTimeout(function(){ tryOpen((tries||0)+1); }, 700); } return; }
+      trapNextAuto = true;
+      var b = $("tMic"); if (b) b.click();
+    }, waitMs);
+  }
+  $("tCheck").addEventListener("click", function(){ if (trapListenTurn){ trapListenTurn.stop(); trapListenTurn = null; } checkTrap($("tType").value); });
+  $("tType").addEventListener("keydown", function(e){ if (e.key === "Enter"){ if (trapListenTurn){ trapListenTurn.stop(); trapListenTurn = null; } checkTrap($("tType").value); } });
   $("tPrev").addEventListener("click", function(){ if (ti > 0){ ti--; renderTrap(); } });
   $("tNext").addEventListener("click", function(){
     if (ti < TRAPS.length - 1){ ti++; renderTrap(); }
@@ -2992,6 +3464,7 @@
 
 
   function setPhase(n){
+    try { stopListenTurns(); } catch(e){}
     [1,2,3].forEach(function(i){
       $("phase"+i).classList.toggle("on", i === n);
       var chip = $("chip"+i);
@@ -3054,7 +3527,23 @@
     if (chatStarted) return;
     chatStarted = true;
     addMsg("luna", CHAT[0].luna, CHAT[0].lunaPt, true);
+    scheduleChatAutoMic();
   }
+  function scheduleChatAutoMic(){
+    if (chatAutoMicBlocked) return;
+    clearTimeout(chatAutoMicTimer);
+    var myStep = chatStep;
+    var q = (CHAT[chatStep] && CHAT[chatStep].luna) || "", qp = (CHAT[chatStep] && CHAT[chatStep].lunaPt) || "";
+    var waitMs = Math.min(8000, 900 + q.length * 70 + qp.length * 50);
+    chatAutoMicTimer = setTimeout(function tryOpen(tries){
+      if (myStep !== chatStep || !chatStarted || chatBusy || chatStep >= CHAT.length || chatListenTurn || chatAutoMicBlocked) return;
+      var inp = $("chatType"); if (inp && document.activeElement === inp) return;
+      if (!lunaQuiet()){ if ((tries||0) < 6){ chatAutoMicTimer = setTimeout(function(){ tryOpen((tries||0)+1); }, 700); } return; }
+      chatNextAuto = true;
+      var b = $("chatMic"); if (b) b.click();
+    }, waitMs);
+  }
+  var chatListenTurn = null, chatAutoMicBlocked = false, chatAutoMicTimer = null, chatNextAuto = false, chatMissStreak = 0;
   function chatReply(said){
     if (!chatStarted || chatStep >= CHAT.length) return;
     if (chatBusy){ toast("Um instante — a Luna já vai responder."); return; }
@@ -3071,9 +3560,10 @@
       if (passed){
         chatLunaMood("happy", 2600);
         registerHit(); blip(true);
-        chatStep++;
+        chatStep++; chatMissStreak = 0;
         if (chatStep < CHAT.length){
           addMsg("luna", step.ok, CHAT[chatStep].lunaPt, true);
+          scheduleChatAutoMic();
         } else {
           addMsg("luna", step.ok, "Você conseguiu — uma conversa completa em " + langMeta().lower + "! Parabéns!", true);
           $("toGame").disabled = false;
@@ -3081,6 +3571,21 @@
         }
       } else {
         registerMiss(); blip(false);
+        chatMissStreak++;
+        if (chatMissStreak >= 3){
+          chatMissStreak = 0;
+          chatLunaMood("happy", 2600);
+          addMsg("luna", "Let's move on!", "Vamos em frente! " + step.noPt + " Você tenta de novo na próxima vez!", false);
+          lunaCorrectPT(step.noPt + " Vamos em frente!");
+          chatStep++;
+          if (chatStep < CHAT.length){ setTimeout(function(){ addMsg("luna", CHAT[chatStep].luna, CHAT[chatStep].lunaPt, true); scheduleChatAutoMic(); }, 1200); }
+          else {
+            addMsg("luna", step.ok, "Você conseguiu — uma conversa completa em " + langMeta().lower + "! Parabéns!", true);
+            $("toGame").disabled = false;
+            if (!chatXpGiven){ chatXpGiven = true; addXp(25, 10, 2); toast("+25 XP pela conversa com a Luna!"); }
+          }
+          return;
+        }
         chatLunaMood((state.consecutiveMisses || 0) >= 2 ? "angry" : "sad", 3000);
         var swearC = state.swear ? lunaSwear() + " " : "";
         addMsg("luna", step.no, "Luna corrige em português: " + step.noPt, false);
@@ -3089,15 +3594,23 @@
       }
     }, 300);
   }
-  $("chatSend").addEventListener("click", function(){ chatReply($("chatType").value); });
-  $("chatType").addEventListener("keydown", function(e){ if (e.key === "Enter") chatReply($("chatType").value); });
+  $("chatSend").addEventListener("click", function(){ if (chatListenTurn){ chatListenTurn.stop(); chatListenTurn = null; } chatReply($("chatType").value); });
+  $("chatType").addEventListener("keydown", function(e){ if (e.key === "Enter"){ if (chatListenTurn){ chatListenTurn.stop(); chatListenTurn = null; } chatReply($("chatType").value); } });
   $("chatMic").addEventListener("click", function(){
     var btn = $("chatMic");
-    listen(function(txt){
+    var isAutoChat = chatNextAuto; chatNextAuto = false;
+    if (chatListenTurn){ if (!isAutoChat){ chatListenTurn.stop(); chatListenTurn = null; } return; }
+    if (!isAutoChat) cancelSpeech();
+    chatListenTurn = listen(function(txt){
+      chatListenTurn = null;
+      if (!normalize(txt)){ var h0 = $("chatHeard"); if (h0) h0.textContent = "Não ouvi nada — fala de novo ou digite."; rearmMicOnce("chat-" + chatStep, function(){ var b = $("chatMic"); if (b) b.click(); }, function(){ return chatStarted && !chatBusy && chatStep < CHAT.length && !chatListenTurn; }); return; }
       $("chatHeard").innerHTML = "Você disse: <b></b>";
       $("chatHeard").querySelector("b").textContent = "“" + txt + "”";
       chatReply(txt);
-    }, function(on){ btn.classList.toggle("listening", on); });
+    }, function(on){ if (!on) chatListenTurn = null; btn.classList.toggle("listening", on); }, { auto:true, maxSilent:2,
+      onPartial:function(txt){ var h = $("chatHeard"); if (h){ h.innerHTML = "Você está dizendo: <b></b>"; h.querySelector("b").textContent = "“" + txt + "”"; } },
+      onBlocked:function(reason){ var h = $("chatHeard"); if (h) h.textContent = reason === "timeout" ? "Demorou para ouvir — digite a resposta." : MIC_HINT; chatAutoMicBlocked = true; }
+    });
   });
   $("toGame").addEventListener("click", function(){ setPhase(3); renderGame(); });
   $("gListen").addEventListener("click", function(){
@@ -3364,11 +3877,12 @@
     if (talkLastViaMic){
       var waitMs = 900 + (s.q + " " + s.qPt).length * 70;
       setTimeout(function(){
-        if (talkVideoMode && !talkBusy){ var b = $("talkMic"); if (b) b.click(); }
+        if (talkVideoMode && !talkBusy) autoOpenTalkMic();
       }, Math.min(waitMs, 9000));
     }
   }
   function startVideoTalk(){
+    if (typeof exitStressTalk === "function") exitStressTalk(true);
     talkVideoMode = true; talkVideoStep = 0; talkVideoStrikes = 0;
     talkStarted = true; talkBusy = false; talkMissStreak = 0;
     var box = $("talkBox"); if (box) box.innerHTML = "";
@@ -3382,6 +3896,21 @@
     if (ok) return "ok";
     var trap = (step.trapKeys || []).some(function(k){ return n.indexOf(normalize(k)) >= 0; });
     return trap ? "trap" : "wrong";
+  }
+  function videoFinish(){
+    talkVideoMode = false;
+    state.talkDone = (state.talkDone || 0) + 1;
+    addXp(20, 10, 2); saveProgressLocal();
+    talkLunaMood("happy", 4000);
+    var fin = "You did it! You talked with me just like in the video!";
+    var finPt = "Você conseguiu — conversou comigo igual ao vídeo, falando certo as " + VIDEO_TALK.length + " frases! +20 XP de bônus. Quer conversar de novo? Toque em “Conversar igual ao vídeo”.";
+    var bt2 = $("talkBubbleText"); if (bt2) bt2.textContent = fin;
+    var bp2 = $("talkBubblePt"); if (bp2) bp2.textContent = finPt;
+    updateTalkProgress();
+    addTalkMsg("luna", fin, finPt, false);
+    talkLunaSay(fin + " " + finPt);
+    videoSpeak(fin, finPt);
+    toast("Modo vídeo concluído! +20 XP de bônus. ⭐");
   }
   function videoReply(said){
     if (!talkStarted){ startVideoTalk(); return; }
@@ -3408,21 +3937,7 @@
         if (talkVideoStep < VIDEO_TALK.length - 1){
           talkVideoStep++;
           setTimeout(function(){ if (talkVideoMode) videoAsk(); }, 1600);
-        } else {
-          talkVideoMode = false;
-          state.talkDone = (state.talkDone || 0) + 1;
-          addXp(20, 10, 2); saveProgressLocal();
-          talkLunaMood("happy", 4000);
-          var fin = "You did it! You talked with me just like in the video!";
-          var finPt = "Você conseguiu — conversou comigo igual ao vídeo, falando certo as " + VIDEO_TALK.length + " frases! +20 XP de bônus. Quer conversar de novo? Toque em “Conversar igual ao vídeo”.";
-          var bt2 = $("talkBubbleText"); if (bt2) bt2.textContent = fin;
-          var bp2 = $("talkBubblePt"); if (bp2) bp2.textContent = finPt;
-          updateTalkProgress();
-          addTalkMsg("luna", fin, finPt, false);
-          talkLunaSay(fin + " " + finPt);
-          videoSpeak(fin, finPt);
-          toast("Modo vídeo concluído! +20 XP de bônus. ⭐");
-        }
+        } else { videoFinish(); }
         return;
       }
       /* Errou: NÃO avança — fica na mesma frase, como no vídeo. */
@@ -3439,8 +3954,324 @@
       /* Depois da bronca, a Luna repete a mesma pergunta — e, se a
          resposta veio por voz, o microfone reabre sozinho. */
       var waitMs = 1200 + reaction.length * 70;
-      setTimeout(function(){ if (talkVideoMode) videoAsk(); }, Math.min(waitMs, 12000));
+      /* v3.4 — nunca fica repetindo para sempre: depois de 3 tentativas na
+         mesma frase, a Luna fala a frase certa uma vez e avança para a
+         próxima, sem loop. */
+      if (talkVideoStrikes >= 3){
+        talkVideoStrikes = 0; talkMissStreak = 0;
+        setTimeout(function(){
+          if (!talkVideoMode) return;
+          addTalkMsg("luna", "Let's move on! " + s.model, "Vamos em frente! A frase certa é: “" + s.model + "” — " + s.modelPt + ". Você tenta de novo na próxima vez!", false);
+          talkLunaSay(s.model + " " + s.modelPt);
+          videoSpeak(s.model, s.modelPt);
+          toast("Vamos em frente — você tenta essa frase de novo depois!");
+          if (talkVideoStep < VIDEO_TALK.length - 1){ talkVideoStep++; setTimeout(function(){ if (talkVideoMode) videoAsk(); }, 1800); }
+          else { videoFinish(); }
+        }, Math.min(waitMs, 12000));
+      } else {
+        setTimeout(function(){ if (talkVideoMode) videoAsk(); }, Math.min(waitMs, 12000));
+      }
     }, 350);
+  }
+  /* ============ v3.4 — modo "Estressar a Luna" (igual ao vídeo da Oddi,
+     dia 101 estressando a IA): a pessoa fala UMA palavra de cada vez no
+     idioma, a Luna mostra cada palavra na tela em letras grandes, reage
+     na hora com expressão e cor (verde calma, amarelo, vermelho brava),
+     vai juntando a frase, corrige e elogia quando acerta — e quando erra
+     ou junta palavras sem sentido ela EXPLODE xingando pesado em
+     português, SÓ com a "Luna sem filtro" ligada. Sem filtro, a bronca
+     vira correção firme, sem palavrão. Nunca trava nem repete para
+     sempre: depois de 3 erros na mesma palavra, ela fala a palavra certa
+     e avança. ============ */
+  var STRESS_BANK = {
+    en: [
+      { t:"I want a coffee", pt:"Eu quero um café" },
+      { t:"Good morning my friend", pt:"Bom dia, meu amigo" },
+      { t:"I love my family", pt:"Eu amo minha família" },
+      { t:"Where is the bathroom", pt:"Onde fica o banheiro" },
+      { t:"Thank you very much", pt:"Muito obrigado" },
+      { t:"I am very happy today", pt:"Eu estou muito feliz hoje" },
+      { t:"See you tomorrow morning", pt:"Até amanhã de manhã" },
+      { t:"Please open the window", pt:"Por favor, abra a janela" }
+    ],
+    es: [
+      { t:"Yo quiero un café", pt:"Eu quero um café" },
+      { t:"Buenos días mi amigo", pt:"Bom dia, meu amigo" },
+      { t:"Yo amo a mi familia", pt:"Eu amo minha família" },
+      { t:"Dónde está el baño", pt:"Onde fica o banheiro" },
+      { t:"Muchas gracias", pt:"Muito obrigado" },
+      { t:"Estoy muy feliz hoy", pt:"Eu estou muito feliz hoje" },
+      { t:"Hasta mañana amigo mío", pt:"Até amanhã, meu amigo" },
+      { t:"Abre la ventana por favor", pt:"Abra a janela, por favor" }
+    ],
+    fr: [
+      { t:"Je veux un café", pt:"Eu quero um café" },
+      { t:"Bonjour mon ami", pt:"Bom dia, meu amigo" },
+      { t:"J'aime ma famille", pt:"Eu amo minha família" },
+      { t:"Où sont les toilettes", pt:"Onde fica o banheiro" },
+      { t:"Merci beaucoup", pt:"Muito obrigado" },
+      { t:"Je suis très content", pt:"Eu estou muito contente" },
+      { t:"À demain mon ami", pt:"Até amanhã, meu amigo" },
+      { t:"Ouvre la fenêtre", pt:"Abra a janela" }
+    ],
+    it: [
+      { t:"Voglio un caffè", pt:"Eu quero um café" },
+      { t:"Buongiorno amico mio", pt:"Bom dia, meu amigo" },
+      { t:"Amo la mia famiglia", pt:"Eu amo minha família" },
+      { t:"Dov'è il bagno", pt:"Onde fica o banheiro" },
+      { t:"Grazie mille", pt:"Muito obrigado" },
+      { t:"Sono molto felice oggi", pt:"Eu estou muito feliz hoje" },
+      { t:"A domani amico mio", pt:"Até amanhã, meu amigo" },
+      { t:"Apri la finestra per favore", pt:"Abra a janela, por favor" }
+    ]
+  };
+  var stressMode = false, stressList = [], stressPos = 0, stressWords = [], stressBuilt = [], stressStrikes = 0, stressWrongRun = 0, stressListenTurn = null, stressAutoMicBlocked = false, stressBusy = false, stressTypedRecently = false, stressRoundDone = 0;
+  function stressPhrases(){ return STRESS_BANK[curLang] || STRESS_BANK.en; }
+  function stressCur(){ return stressList[stressPos] || null; }
+  function stressSetPanel(mood){
+    var p = $("stressPanel"); if (!p) return;
+    p.classList.remove("warn","hot","boom");
+    if (mood) p.classList.add(mood);
+  }
+  function stressSetStatus(txt){ var s = $("talkLunaStatus"); if (s) s.textContent = txt; }
+  function stressRender(){
+    var p = stressCur(); if (!p) return;
+    var tg = $("stressTarget");
+    if (tg) tg.textContent = "Diga em " + langMeta().lower + ", palavra por palavra: “" + p.pt + "”";
+    var bw = $("stressBuilt"); if (bw){
+      bw.innerHTML = "";
+      /* Igual ao vídeo: a frase vai se juntando numa linha só, com as
+         palavras certas fluindo — sem caixas e sem marcar as próximas. */
+      stressBuilt.forEach(function(w){
+        var s = document.createElement("span");
+        s.className = "sw"; s.textContent = w;
+        bw.appendChild(s);
+      });
+      if (stressBuilt.length < stressWords.length){
+        var nx = document.createElement("span");
+        nx.className = "sw next"; nx.textContent = "___";
+        bw.appendChild(nx);
+      }
+    }
+    var pr = $("talkProgress");
+    if (pr) pr.textContent = "😤 Estressar a Luna · Frase " + (stressPos + 1) + " de " + stressList.length + " · palavra " + (stressBuilt.length + 1) + " de " + stressWords.length + " · " + (state.stressDone || 0) + " frase(s) estressada(s) — uma palavra de cada vez!";
+  }
+  function stressShowWord(word){ var w = $("stressWord"); if (w) w.textContent = word || "…"; }
+  function stressStopMic(){
+    if (stressListenTurn){ try { stressListenTurn.stop(); } catch(e){} stressListenTurn = null; }
+    var b = $("stressMic"); if (b) b.classList.remove("listening");
+    var tl = talkLunaEl(); if (tl) tl.classList.remove("listening");
+  }
+  /* v3.4 — o microfone do modo estresse só abre quando a Luna TERMINOU de
+     falar (senão ele ouve a voz dela e entra em loop). */
+  function stressAutoOpen(){
+    if (!stressMode || stressBusy || stressAutoMicBlocked || stressTypedRecently || stressListenTurn) return;
+    if (!lunaQuiet()){
+      var n = (stressAutoOpen._tries || 0) + 1; stressAutoOpen._tries = n;
+      if (n <= 6) setTimeout(stressAutoOpen, 700);
+      return;
+    }
+    stressAutoOpen._tries = 0;
+    var b = $("stressMic"); if (b) b.click();
+  }
+  function scheduleStressMic(fast){
+    if (!stressMode) return;
+    var p = stressCur(); if (!p) return;
+    var waitMs = fast ? 600 : Math.min(9000, 900 + (p.pt || "").length * 70);
+    clearTimeout(scheduleStressMic._t);
+    scheduleStressMic._t = setTimeout(stressAutoOpen, waitMs);
+  }
+  function stressOnPartial(txt){
+    var h = $("stressHeard"); if (h) h.textContent = "Você está dizendo: “" + txt + "”";
+    var words = normalize(txt).split(" ").filter(Boolean);
+    if (words.length) stressShowWord(words[words.length - 1]);
+  }
+  function stressOnState(on){
+    if (!on) stressListenTurn = null;
+    var b = $("stressMic"); if (b) b.classList.toggle("listening", !!on);
+    var tl = talkLunaEl(); if (tl) tl.classList.toggle("listening", !!on);
+    if (on) stressSetStatus("Ouvindo você… fala a próxima palavra!");
+  }
+  function stressOnBlocked(reason){
+    stressAutoMicBlocked = true;
+    var h = $("stressHeard"); if (h) h.textContent = MIC_HINT;
+    if (reason === "timeout") toast("Demorou demais para ouvir — digite a próxima palavra.");
+    else toast("Microfone não autorizado — ative em Configurações > Apps > FalaAí > Permissões > Microfone, ou digite a palavra.");
+  }
+  function stressListenToggle(){
+    if (stressBusy){ toast("Um instante — a Luna já vai responder."); return; }
+    if (stressListenTurn){ stressStopMic(); return; }
+    stressTypedRecently = false;
+    try { cancelSpeech(); } catch(e){}
+    stressListenTurn = listen(stressJudge, stressOnState, { auto:true, onPartial:stressOnPartial, onBlocked:stressOnBlocked, quiet:false });
+  }
+  function stressNextPhrase(){
+    var p = stressCur(); if (!p) return;
+    stressWords = p.t.split(" ");
+    stressBuilt = []; stressStrikes = 0; stressWrongRun = 0; stressBusy = false;
+    stressSetPanel(null); stressShowWord("…");
+    var bm0 = $("stressBoom"); if (bm0) bm0.hidden = true;
+    talkLunaMood(null);
+    stressRender();
+    var h = $("stressHeard"); if (h) h.textContent = "Fala uma palavra de cada vez em " + langMeta().lower + " — a Luna reage na hora!";
+    var bt = $("talkBubbleText"); if (bt) bt.textContent = "Diga em " + langMeta().lower + ": “" + p.pt + "” — uma palavra de cada vez!";
+    var bp = $("talkBubblePt"); if (bp) bp.textContent = "Eu vou reagindo a cada palavra. Se errar feio, eu explodo! (Só xingo pesado com a “Luna sem filtro” ligada.)";
+    talkLunaSay("Diga em " + langMeta().lower + ": " + p.pt + ". Uma palavra de cada vez!");
+    lunaCorrectPT("Diga em " + langMeta().lower + ", palavra por palavra: " + p.pt);
+    scheduleStressMic();
+  }
+  function stressPhraseDone(){
+    var p = stressCur(); if (!p) return;
+    stressBusy = true;
+    state.stressDone = (state.stressDone || 0) + 1;
+    addXp(20, 10, 2); saveProgressLocal();
+    talkLunaMood("happy", 4000); stressSetPanel(null);
+    var bm3 = $("stressBoom"); if (bm3) bm3.hidden = true;
+    stressSetStatus("Você conseguiu! 🎉");
+    var praise = "Isso aí! “" + p.t + "” — perfeito! +20 XP!";
+    var bt = $("talkBubbleText"); if (bt) bt.textContent = praise;
+    var bp = $("talkBubblePt"); if (bp) bp.textContent = p.pt + " Muito bem! +20 XP de bônus.";
+    talkLunaSay(praise + " " + p.pt);
+    speakBilingual(p.t, "Muito bem! " + p.pt);
+    toast("Frase completa! +20 XP de bônus. ⭐");
+    setTimeout(function(){
+      stressBusy = false;
+      if (!stressMode) return;
+      stressPos++;
+      if (stressPos >= stressList.length){
+        stressRoundDone++;
+        addXp(30, 15, 2); saveProgressLocal();
+        toast("Rodada completa! Você estressou a Luna nas " + stressList.length + " frases! +30 XP de bônus. Vamos de novo, misturado!");
+        stressList = shuffleCopy(stressPhrases());
+        stressPos = 0;
+      }
+      stressNextPhrase();
+    }, 3200);
+  }
+  function stressExplode(word){
+    var p = stressCur(); if (!p) return;
+    var next = stressWords[stressBuilt.length] || "";
+    var reaction;
+    if (state.swear){
+      var variants = [
+        "PORRA, MENINA CHATA DO CARALHO! VOCÊ NÃO TEM NADA PRA FAZER, SUA DESOCUPADA DE MERDA! É '" + next.toUpperCase() + "' — FALA DIREITO, PORRA!",
+        "PUTA QUE PARIU! VOCÊ TÁ ME ESTRESSANDO DE PROPÓSITO, SUA DESOCUPADA! É '" + next.toUpperCase() + "'! REPETE CERTO AGORA!",
+        "CARALHO! EU TÔ AQUI ENSINANDO E VOCÊ FALANDO ESSA MERDA TODA ERRADA! É '" + next.toUpperCase() + "'! FALA DIREITO!"
+      ];
+      reaction = variants[(stressRoundDone + stressStrikes) % variants.length];
+    } else {
+      reaction = "Calma, respira fundo! A palavra certa é '" + next + "'. Vamos com calma, uma palavra de cada vez, que você consegue!";
+    }
+    talkLunaMood("angry", 5000); stressSetPanel("boom"); stressSetStatus(state.swear ? "A LUNA EXPLODIU! 💥" : "Calma… respira!");
+    stressShowWord("💥");
+    /* Igual ao vídeo: o xingamento aparece EM LETRAS GRANDES na tela. */
+    var bm = $("stressBoom"); if (bm){ bm.textContent = reaction; bm.hidden = false; }
+    var bt = $("talkBubbleText"); if (bt) bt.textContent = reaction;
+    var bp = $("talkBubblePt"); if (bp) bp.textContent = "A palavra certa é: “" + next + "” — " + p.pt;
+    talkLunaSay(reaction);
+    lunaCorrectPT(reaction + " A palavra certa é: " + next + ".");
+    /* Explodiu: ela fala a palavra certa uma vez e avança — nunca trava. */
+    stressBuilt.push(next); stressStrikes = 0; stressWrongRun = 0;
+    stressRender();
+    stressBusy = true;
+    setTimeout(function(){
+      stressBusy = false;
+      if (!stressMode) return;
+      if (stressBuilt.length >= stressWords.length) stressPhraseDone();
+      else { var bm2 = $("stressBoom"); if (bm2) bm2.hidden = true; stressSetPanel(null); talkLunaMood(null); scheduleStressMic(); }
+    }, 3800);
+  }
+  function stressWrong(word){
+    var p = stressCur(); if (!p) return;
+    var next = stressWords[stressBuilt.length] || "";
+    stressStrikes++; stressWrongRun++;
+    registerMiss(); blip(false);
+    if (stressStrikes >= 3 || stressWrongRun >= 3){ stressExplode(word); return; }
+    var reaction;
+    if (stressStrikes === 1){
+      talkLunaMood("sad", 3000); stressSetPanel("warn"); stressSetStatus("Opa, essa não! 😬");
+      reaction = state.swear
+        ? "Que porra é essa?! Não é '" + word + "', é '" + next + "'! Presta atenção em mim!"
+        : "Opa, não é '" + word + "' — a palavra certa é '" + next + "'. Tenta de novo!";
+    } else {
+      talkLunaMood("angry", 3500); stressSetPanel("hot"); stressSetStatus("Última chance, hein?! 😡");
+      reaction = state.swear
+        ? "ÚLTIMA CHANCE, HEIN?! É '" + next + "'! Fala '" + next + "' agora ou eu vou explodir!"
+        : "Última chance, hein? A palavra é '" + next + "' — fala com calma!";
+    }
+    var bt = $("talkBubbleText"); if (bt) bt.textContent = reaction;
+    var bp = $("talkBubblePt"); if (bp) bp.textContent = "A palavra certa é: “" + next + "” — " + p.pt;
+    talkLunaSay(reaction);
+    lunaCorrectPT(reaction);
+    stressBusy = true;
+    setTimeout(function(){
+      stressBusy = false;
+      if (!stressMode) return;
+      stressSetPanel(null); talkLunaMood(null);
+      scheduleStressMic();
+    }, Math.min(9000, 1200 + reaction.length * 70));
+  }
+  function stressAccept(word){
+    stressBuilt.push(word);
+    stressStrikes = 0; stressWrongRun = 0;
+    registerHit(); blip(true); addXp(5, 1, 0); saveProgressLocal();
+    talkLunaMood("happy", 1800); stressSetPanel(null); stressSetStatus("Isso! Continua! 😊");
+    stressShowWord(word);
+    var h = $("stressHeard"); if (h) h.textContent = "Boa! “" + word + "” — próxima palavra!";
+    stressRender();
+    if (stressBuilt.length >= stressWords.length){ stressPhraseDone(); return; }
+    scheduleStressMic(true);
+  }
+  function stressJudge(said){
+    if (!stressMode) return;
+    if (stressBusy){ toast("Um instante — a Luna já vai responder."); return; }
+    if (!normalize(said)){ toast("Não ouvi nada — fala a próxima palavra ou digite."); scheduleStressMic(); return; }
+    var words = normalize(said).split(" ").filter(Boolean);
+    if (!words.length) return;
+    /* Processa as palavras na ordem: aceita as certas em sequência e para
+       no primeiro erro — falar a frase inteira de uma vez também funciona. */
+    for (var i = 0; i < words.length; i++){
+      if (stressBuilt.length >= stressWords.length) break;
+      var expected = normalize(stressWords[stressBuilt.length]);
+      if (words[i] === expected){
+        stressAccept(stressWords[stressBuilt.length]);
+        if (stressBusy) return; /* frase completa: stressPhraseDone assumiu */
+      } else {
+        stressWrong(words[i]);
+        return;
+      }
+    }
+  }
+  function startStressTalk(){
+    try { stopListenTurns(); } catch(e){}
+    try { clearTimeout(talkAutoMicTimer); } catch(e){}
+    try { cancelSpeech(); } catch(e){}
+    stressMode = true; talkVideoMode = false; talkStarted = true; talkBusy = false;
+    stressList = shuffleCopy(stressPhrases());
+    stressPos = 0; stressTypedRecently = false; stressAutoMicBlocked = false; stressBusy = false;
+    ["talkBox","talkChips"].forEach(function(id){ var e = $(id); if (e) e.hidden = true; });
+    var tt = $("talkType"); if (tt && tt.parentElement) tt.parentElement.hidden = true;
+    var tm = $("talkMic"); if (tm && tm.parentElement) tm.parentElement.hidden = true;
+    var sp = $("stressPanel"); if (sp) sp.hidden = false;
+    talkLunaMood(null);
+    toast("😤 Estressar a Luna: fala UMA palavra de cada vez — ela reage na hora a cada palavra!");
+    stressNextPhrase();
+  }
+  function exitStressTalk(silent){
+    if (!stressMode) return;
+    stressMode = false; stressBusy = false;
+    stressStopMic();
+    clearTimeout(scheduleStressMic._t);
+    ["talkBox","talkChips"].forEach(function(id){ var e = $(id); if (e) e.hidden = false; });
+    var tt = $("talkType"); if (tt && tt.parentElement) tt.parentElement.hidden = false;
+    var tm = $("talkMic"); if (tm && tm.parentElement) tm.parentElement.hidden = false;
+    var sp = $("stressPanel"); if (sp) sp.hidden = true;
+    var bm1 = $("stressBoom"); if (bm1) bm1.hidden = true;
+    stressSetPanel(null); talkLunaMood(null);
+    if (!silent){
+      toast("Você saiu do modo Estressar a Luna.");
+      if (typeof updateTalkProgress === "function") updateTalkProgress();
+    }
   }
   function talkSteps(){ var d = (typeof LANGS !== "undefined") ? LANGS[curLang] : null; return (d && d.talk) ? d.talk : TALK_EN; }
 
@@ -3449,6 +4280,7 @@
      window.__onTtsStart/__onTtsDone, ligadas no MainActivity); sem
      ponte nativa, o bico mexe por tempo estimado do texto. */
   var talkStep = 0, talkStarted = false, talkBusy = false, talkMissStreak = 0;
+  var talkListenTurn = null, talkAutoMicBlocked = false, talkAutoMicTimer = null, talkNextListenAuto = false, talkTypedRecently = false;
   var talkTtsActive = 0, talkTimerUntil = 0, talkMoodTimer = null;
 
   /* v2.4 — Luna da conversa guiada da lição (fase 2): mesma animação
@@ -3489,7 +4321,7 @@
       var srcEl = src === "chat" ? chatLunaEl() : talkLunaEl();
       if (srcEl) ["mood-happy","mood-sad","mood-angry"].forEach(function(m){ if (srcEl.classList.contains(m)) fl.classList.add(m); }); }
   }
-  function closeFullLuna(){ var f = $("lunaFull"); if (f) f.hidden = true; document.body.style.overflow = ""; var fl = fullLunaEl(); if (fl) fl.classList.remove("talking"); }
+  function closeFullLuna(){ try { stopListenTurns(); } catch(e){} var f = $("lunaFull"); if (f) f.hidden = true; document.body.style.overflow = ""; var fl = fullLunaEl(); if (fl) fl.classList.remove("talking"); }
   function fullTalk(ms){
     var el = fullLunaEl(); if (!el) return;
     el.classList.add("talking");
@@ -3544,6 +4376,7 @@
 
   function updateTalkProgress(){
     var p = $("talkProgress");
+    if (p && typeof stressMode !== "undefined" && stressMode){ stressRender(); return; }
     if (p && talkVideoMode){
       var vs = VIDEO_TALK[talkVideoStep];
       p.textContent = "🎬 Modo vídeo · Frase " + (talkVideoStep + 1) + " de " + VIDEO_TALK.length + " · tentativa " + (talkVideoStrikes + 1) + " · " + (state.talkDone || 0) + " conversa(s) concluída(s) — só avança falando certo!";
@@ -3562,7 +4395,7 @@
     (step.sugg || []).forEach(function(sg){
       var b = document.createElement("button");
       b.className = "talk-chip"; b.type = "button"; b.textContent = sg;
-      b.addEventListener("click", function(){ talkLastViaMic = false; talkReply(sg); });
+      b.addEventListener("click", function(){ talkLastViaMic = false; talkTypedRecently = true; if (talkListenTurn){ talkListenTurn.stop(); talkListenTurn = null; } talkReply(sg); });
       chips.appendChild(b);
     });
   }
@@ -3585,6 +4418,32 @@
     box.appendChild(div);
     div.scrollIntoView({ behavior:"smooth", block:"nearest" });
   }
+  /* v3.4 — a Luna só é ouvida quando ela TERMINOU de falar: o microfone
+     nunca abre enquanto ela fala (senão ele ouve a voz dela e a conversa
+     entra em loop, repetindo a mesma pergunta). */
+  function lunaQuiet(){ try { return talkTtsActive === 0 && Date.now() >= talkTimerUntil; } catch(e){ return true; } }
+  function autoOpenTalkMic(){
+    if (typeof stressMode !== "undefined" && stressMode) return;
+    if (!talkStarted || talkBusy || talkAutoMicBlocked || talkListenTurn) return;
+    if (talkTypedRecently) return;
+    if (!lunaQuiet()){
+      var n = (autoOpenTalkMic._tries || 0) + 1; autoOpenTalkMic._tries = n;
+      if (n <= 6) setTimeout(autoOpenTalkMic, 700);
+      return;
+    }
+    autoOpenTalkMic._tries = 0;
+    talkNextListenAuto = true;
+    var b = $("talkMic"); if (b) b.click();
+  }
+  /* Depois que a Luna pergunta na conversa normal, o microfone abre
+     sozinho para a pessoa responder falando, sem tocar em nada. */
+  function scheduleTalkAutoMic(){
+    if ((typeof stressMode !== "undefined" && stressMode) || talkVideoMode || talkAutoMicBlocked || talkTypedRecently) return;
+    clearTimeout(talkAutoMicTimer);
+    var step = talkSteps()[talkStep]; if (!step) return;
+    var waitMs = Math.min(9000, 900 + (step.q + " " + step.qPt).length * 70);
+    talkAutoMicTimer = setTimeout(autoOpenTalkMic, waitMs);
+  }
   function talkAsk(){
     var steps = talkSteps();
     if (talkStep >= steps.length) return;
@@ -3596,10 +4455,11 @@
     updateTalkProgress();
     talkRenderChips(s);
     addTalkMsg("luna", q, s.qPt, true);
+    scheduleTalkAutoMic();
   }
   function startTalk(){
     if (talkStarted) return;
-    talkStarted = true; talkStep = 0;
+    talkStarted = true; talkStep = 0; rearmDone = {};
     var box = $("talkBox"); if (box) box.innerHTML = "";
     talkLunaMood(null);
     talkAsk();
@@ -3647,6 +4507,7 @@
         if (state.lunaPT) queueChunks(ptText, "pt-BR", voiceState.ptRate);
         talkLunaSay(total);
         addTalkMsg("luna", enText, ptText, false);
+        scheduleTalkAutoMic();
       } else {
         talkStep = steps.length;
         state.talkDone = (state.talkDone || 0) + 1;
@@ -3674,7 +4535,34 @@
     speakBilingual(s.q, s.qPt);
   });
   $("talkVideoBtn").addEventListener("click", function(){ startVideoTalk(); });
+  $("stressBtn").addEventListener("click", function(){ startStressTalk(); });
+  var shBtn = $("stressHomeBtn"); if (shBtn) shBtn.addEventListener("click", function(){ go("talk"); startStressTalk(); });
+  $("stressMic").addEventListener("click", function(){ stressListenToggle(); });
+  $("stressSend").addEventListener("click", function(){
+    var inp = $("stressType"); if (!inp) return;
+    var v = inp.value; inp.value = "";
+    stressTypedRecently = true; stressStopMic(); stressJudge(v);
+  });
+  $("stressType").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){
+      var inp = $("stressType"); if (!inp) return;
+      var v = inp.value; inp.value = "";
+      stressTypedRecently = true; stressStopMic(); stressJudge(v);
+    }
+  });
+  $("stressHear").addEventListener("click", function(){
+    var p = stressCur(); if (!p) return;
+    talkLunaSay(p.t + " " + p.pt); speakBilingual(p.t, p.pt);
+  });
+  $("stressSkip").addEventListener("click", function(){
+    if (!stressMode) return;
+    stressStopMic(); stressPos++;
+    if (stressPos >= stressList.length){ stressList = shuffleCopy(stressPhrases()); stressPos = 0; toast("Rodada misturada de novo!"); }
+    stressNextPhrase();
+  });
+  $("stressExit").addEventListener("click", function(){ exitStressTalk(false); });
   $("talkRestart").addEventListener("click", function(){
+    if (typeof exitStressTalk === "function") exitStressTalk(true);
     talkVideoMode = false; talkVideoStep = 0; talkVideoStrikes = 0;
     talkStep = 0; talkStarted = false; talkBusy = false;
     talkMissStreak = 0;
@@ -3686,22 +4574,43 @@
   var fhBtn = $("fullHear"); if (fhBtn) fhBtn.addEventListener("click", function(){ if (!fullText) return; fullTalk(700 + (fullText + " " + fullPt).length * 70); speakBilingual(fullText, fullPt); });
   var fmBtn = $("fullMic"); if (fmBtn) fmBtn.addEventListener("click", function(){ var b = fullSource === "chat" ? $("chatMic") : $("talkMic"); if (b) b.click(); });
   var fcBtn = $("fullClose"); if (fcBtn) fcBtn.addEventListener("click", closeFullLuna);
-  $("talkSend").addEventListener("click", function(){ talkLastViaMic = false; talkReply($("talkType").value); });
-  $("talkType").addEventListener("keydown", function(e){ if (e.key === "Enter"){ talkLastViaMic = false; talkReply($("talkType").value); } });
+  $("talkSend").addEventListener("click", function(){ talkLastViaMic = false; talkTypedRecently = true; if (talkListenTurn){ talkListenTurn.stop(); talkListenTurn = null; } talkReply($("talkType").value); });
+  $("talkType").addEventListener("keydown", function(e){ if (e.key === "Enter"){ talkLastViaMic = false; talkTypedRecently = true; if (talkListenTurn){ talkListenTurn.stop(); talkListenTurn = null; } talkReply($("talkType").value); } });
   $("talkMic").addEventListener("click", function(){
     var btn = $("talkMic");
+    var isAuto = talkNextListenAuto; talkNextListenAuto = false;
+    if (talkListenTurn){ if (!isAuto){ talkListenTurn.stop(); talkListenTurn = null; } return; }
     var el = talkLunaEl(); if (el) el.classList.add("listening");
-    talkLastViaMic = true;
-    listen(function(txt){
+    talkLastViaMic = true; talkTypedRecently = false;
+    if (!isAuto) cancelSpeech(); /* toque manual: a Luna para de falar para não ouvir a própria voz */
+    talkListenTurn = listen(function(txt){
+      talkListenTurn = null;
+      if (!normalize(txt)){
+        var h0 = $("talkHeard"); if (h0) h0.textContent = "Não ouvi nada — fala de novo ou digite.";
+        var vh0 = $("vtHeard"); if (vh0 && vtActive) vh0.textContent = "Não ouvi nada — fala de novo ou digite.";
+        rearmMicOnce((talkVideoMode ? "video-" : "talk-") + (talkVideoMode ? talkVideoStep : talkStep), function(){ var b = $("talkMic"); if (b) b.click(); }, function(){ return talkStarted && !talkBusy && !talkListenTurn; });
+        return;
+      }
       $("talkHeard").innerHTML = "Você disse: <b></b>";
       $("talkHeard").querySelector("b").textContent = "“" + txt + "”";
       if (el) el.classList.remove("listening");
       talkRefreshLuna();
       if (talkVideoMode) videoReply(txt); else talkReply(txt);
     }, function(on){
+      if (!on) talkListenTurn = null;
       btn.classList.toggle("listening", on);
       if (el) el.classList.toggle("listening", on);
       talkRefreshLuna();
+    }, { auto:true, maxSilent:3, quiet:isAuto,
+      onPartial:function(txt){
+        var h = $("talkHeard"); if (h){ h.innerHTML = "Você está dizendo: <b></b>"; h.querySelector("b").textContent = "“" + txt + "”"; }
+        var vh = $("vtHeard"); if (vh && vtActive) vh.textContent = "Você está dizendo: “" + txt + "”";
+      },
+      onBlocked:function(reason){
+        var h = $("talkHeard"); if (h) h.textContent = reason === "timeout" ? "Demorou para ouvir — digite a resposta." : MIC_HINT;
+        var vh = $("vtHeard"); if (vh && vtActive) vh.textContent = reason === "timeout" ? "Demorou para ouvir — digite a resposta." : MIC_HINT;
+        talkAutoMicBlocked = true;
+      }
     });
   });
 
@@ -3763,7 +4672,7 @@
         clearTimeout(vtAutoMicTimer);
         vtAutoMicTimer = setTimeout(function(){
           if (vtActive && !talkBusy && talkStarted && !talkVideoMode && !vtIsListening()){
-            var b = $("talkMic"); if (b) b.click();
+            autoOpenTalkMic();
           }
         }, 900);
       }
@@ -3792,6 +4701,7 @@
     if (!vtPoll) vtPoll = setInterval(vtPollTick, 400);
   }
   function closeVoiceTalk(){
+    try { stopListenTurns(); } catch(e){}
     vtActive = false; vtWasTalking = false;
     clearTimeout(vtGreetTimer); clearTimeout(vtAutoMicTimer);
     try { cancelSpeech(); } catch(e){}
@@ -3821,7 +4731,7 @@
        descartada: ela espera 700 ms e tenta de novo sozinha. */
     function vtSendTyped(v){
       if (!normalize(v)) return;
-      talkLastViaMic = false;
+      talkLastViaMic = false; talkTypedRecently = true;
       if (talkBusy){ setTimeout(function(){ if (!talkBusy) talkReply(v); else toast("Um instante — a Luna já vai responder."); }, 700); return; }
       talkReply(v);
     }
@@ -3856,11 +4766,32 @@
     { before:"See you", blank:"later", after:"!", pt:"Até mais! / Até logo!",
       chips:["later","please","much"], tip:"“See you later!” é o jeito natural de dizer “até mais” em inglês." },
     { before:"I am", blank:"from", after:"Brazil.", pt:"Eu sou do Brasil.",
-      chips:["of","from","in"], tip:"Para dizer sua origem: “I am from Brazil” — eu sou do Brasil." }
+      chips:["of","from","in"], tip:"Para dizer sua origem: “I am from Brazil” — eu sou do Brasil." },
+    { before:"One", blank:"black", after:"coffee, please.", pt:"Um café preto, por favor.",
+      chips:["black","brown","white"], tip:"“Black coffee” é café preto, sem leite." },
+    { before:"Can I have the", blank:"menu", after:", please?", pt:"Posso ver o cardápio, por favor?",
+      chips:["menu","money","morning"], tip:"“Menu” é cardápio: Can I have the menu, please?" },
+    { before:"I would like a", blank:"sandwich", after:", please.", pt:"Eu gostaria de um sanduíche, por favor.",
+      chips:["sandwich","window","kitchen"], tip:"“Sandwich” é sanduíche." },
+    { before:"A cup of", blank:"tea", after:", please.", pt:"Uma xícara de chá, por favor.",
+      chips:["tea","time","tired"], tip:"“A cup of tea” é uma xícara de chá." },
+    { before:"How much is the", blank:"coffee", after:"?", pt:"Quanto custa o café?",
+      chips:["coffee","check","kitchen"], tip:"Para perguntar o preço do café: How much is the coffee?" },
+    { before:"Can I sit by the", blank:"window", after:"?", pt:"Posso sentar perto da janela?",
+      chips:["window","water","winter"], tip:"“Window” é janela: Can I sit by the window?" },
+    { before:"I need a", blank:"spoon", after:", please.", pt:"Eu preciso de uma colher, por favor.",
+      chips:["spoon","soon","school"], tip:"“Spoon” é colher." },
+    { before:"The coffee is very", blank:"hot", after:"!", pt:"O café está muito quente!",
+      chips:["hot","hat","hurt"], tip:"“Hot” é quente: The coffee is very hot!" },
+    { before:"See you", blank:"tomorrow", after:"!", pt:"Até amanhã!",
+      chips:["tomorrow","tooth","table"], tip:"“See you tomorrow!” é até amanhã em inglês." }
   ];
+  /* v3.4: banco completo do jogo em inglês (18) — mesmo motivo do QUIZ_BANK:
+     GAME vira o baralho da partida (9) no carregamento, antes do LANGS. */
+  var GAME_BANK = GAME;
   var gi = 0, gameXp = 0;
   /* Jogo também aleatório: rodadas e alternativas em ordem diferente a cada partida */
-  GAME = randomizeGameRounds(GAME);
+  GAME = buildGameDeck();
   function renderGame(){
     if (gi >= GAME.length){ finishLesson(); return; }
     var g = GAME[gi];
@@ -3881,6 +4812,7 @@
     var fb = $("gFeedback");
     if (c === g.blank){
       btn.classList.add("right");
+      markGameAnswered(g); /* guarda que esta frase já foi jogada — a próxima partida traz outras */
       $("gPhrase").innerHTML = g.before + ' <span class="blank">' + g.blank + "</span> " + g.after;
       speakBilingual(g.before + " " + g.blank + " " + g.after, "Isso aí, acertou! " + g.tip);
       registerHit(); blip(true);
@@ -3934,7 +4866,7 @@
     chatStep = 0; chatStarted = false; chatXpGiven = false;
     $("chatBox").innerHTML = ""; $("toGame").disabled = true;
     gi = 0; gameXp = 0;
-    GAME = randomizeGameRounds(GAME);
+    GAME = buildGameDeck();
     setPhase(1); renderPhrase();
   });
 
@@ -4015,7 +4947,7 @@
     return list.some(function(x){ return w.indexOf(x) >= 0; });
   }
   var LANGS = {
-    en: { quiz:QUIZ, phrases:PHRASES, chat:CHAT, game:GAME, alphabet:ALPHABET },
+    en: { quiz:QUIZ_BANK, phrases:PHRASES, chat:CHAT, game:GAME_BANK, alphabet:ALPHABET }, /* v3.4: bancos completos, não o baralho truncado */
     es: {
       quiz: [
         { q:"Yo ___ estudiante.", hint:"Verbo “ser” — eu, em espanhol.",
@@ -4066,7 +4998,55 @@
         { q:"Los niños ___ en el parque ahora.", hint:"Ação acontecendo agora — estar + gerúndio.",
           opts:["están jugando","es jugando","son jugando","está jugando"], a:0, why:"Para ação em andamento: “los niños están jugando” — as crianças estão brincando agora." },
         { q:"Ahora mismo, ella ___ hablando.", hint:"Ação acontecendo agora mesmo — estar + gerúndio.",
-          opts:["está","es","están","estoy"], a:0, why:"Para ação em andamento: “ella está hablando” — ela está falando agora." }
+          opts:["está","es","están","estoy"], a:0, why:"Para ação em andamento: “ella está hablando” — ela está falando agora." },
+        { q:"Yo ___ en una casa grande.", hint:"Verbo “vivir” — eu moro.",
+          opts:["vivo","vives","vive","vivimos"], a:0, why:"“Eu moro” é “yo vivo”: yo vivo en una casa grande." },
+        { q:"Ella ___ todos los días a las siete.", hint:"Verbo “levantarse” — ela se levanta.",
+          opts:["se levanta","me levanto","te levantas","nos levantamos"], a:0, why:"“Ela se levanta” é “ella se levanta”: ella se levanta todos los días." },
+        { q:"Nosotros ___ español en la escuela.", hint:"Verbo “estudiar” — nós estudamos.",
+          opts:["estudiamos","estudia","estudian","estudio"], a:0, why:"“Nós estudamos” é “nosotros estudiamos”." },
+        { q:"¿Dónde ___ tú?", hint:"Verbo “vivir” — onde você mora?",
+          opts:["vivo","vives","vive","vivimos"], a:1, why:"“Onde você mora?” é “¿Dónde vives tú?”" },
+        { q:"Ayer yo ___ una película muy buena.", hint:"Passado de “ver” — eu vi, ontem.",
+          opts:["veo","vi","veía","veré"], a:1, why:"O passado de “ver” para “yo” é “vi”: ayer yo vi una película." },
+        { q:"Mañana nosotros ___ a la playa.", hint:"Futuro com “ir a” — amanhã nós vamos.",
+          opts:["vamos a ir","vamos","fuimos","íbamos"], a:0, why:"Futuro próximo: “ir a” + infinitivo — mañana vamos a ir a la playa." },
+        { q:"Si tengo dinero, yo ___ un coche nuevo.", hint:"Condicional real — se eu tiver dinheiro…",
+          opts:["compraré","compraría","compré","compro"], a:0, why:"Condicional real: si + presente, futuro — si tengo dinero, compraré un coche." },
+        { q:"Si yo fuera rico, ___ por el mundo.", hint:"Situação imaginária — segunda condicional.",
+          opts:["viajaré","viajaría","viajo","viajé"], a:1, why:"Segunda condicional: si + imperfeito do subjuntivo, condicional — viajaría por el mundo." },
+        { q:"Tienes que ___ agua todos los días.", hint:"Verbo “beber” — você tem que beber.",
+          opts:["beber","bebes","bebo","bebiendo"], a:0, why:"Depois de “tener que”, o verbo fica no infinitivo: tienes que beber agua." },
+        { q:"Me gusta ___ al fútbol los domingos.", hint:"Verbo “jugar” — eu gosto de jogar.",
+          opts:["jugar","juego","jugando","juega"], a:0, why:"“Me gusta” + infinitivo: me gusta jugar al fútbol." },
+        { q:"El libro es ___ interesante que la película.", hint:"Comparativo — mais interessante que.",
+          opts:["más","muy","mucho","tan"], a:0, why:"Comparativo em espanhol: “más… que” — más interesante que la película." },
+        { q:"Ella es ___ alta de la clase.", hint:"Superlativo — a mais alta da turma.",
+          opts:["la más","más","el más","muy"], a:0, why:"Superlativo em espanhol: “la más alta de la clase”." },
+        { q:"¿Cuántos ___ tienes?", hint:"Pergunta de quantidade — “quantos livros?”",
+          opts:["libros","libro","libra","libras"], a:0, why:"“¿Cuántos libros tienes?” — “cuántos” pede plural: libros." },
+        { q:"No hay ___ leche en la nevera.", hint:"Negativa — “nenhum” leite.",
+          opts:["ninguna","alguna","mucha","poca"], a:0, why:"Em frases negativas, “ninguna”: no hay ninguna leche en la nevera." },
+        { q:"¿Hay ___ café?", hint:"Pergunta — “algum” café?",
+          opts:["algún","ningún","mucho","poco"], a:0, why:"Em perguntas, “algún”: ¿Hay algún café?" },
+        { q:"La reunión es ___ lunes.", hint:"Dia da semana — preposição.",
+          opts:["en","el","a","de"], a:1, why:"Em espanhol, dia da semana leva artigo: el lunes — la reunión es el lunes." },
+        { q:"Nací ___ 2001.", hint:"Ano de nascimento — preposição.",
+          opts:["en","a","de","el"], a:0, why:"Para anos usa-se “en”: nací en 2001." },
+        { q:"Nos vemos ___ las tres.", hint:"Hora marcada — “às três”.",
+          opts:["a","en","de","con"], a:0, why:"Horas em espanhol usam “a”: nos vemos a las tres." },
+        { q:"Por favor, ___ la puerta.", hint:"Imperativo educado — feche a porta.",
+          opts:["cierra","cierras","cerrar","cerrando"], a:0, why:"Imperativo de “cerrar” para “tú”: cierra la puerta." },
+        { q:"Como se diz “Boa noite” em espanhol?", hint:"Saudação da noite ao chegar.",
+          opts:["Buenas noches","Buenos días","Buenas tardes","Hasta luego"], a:0, why:"“Buenas noches” é “boa noite” em espanhol." },
+        { q:"O que significa “¡Qué guay!” na Espanha?", hint:"Gíria espanhola de “que legal”.",
+          opts:["Que legal!","Que feio!","Que triste!","Que medo!"], a:0, why:"Na Espanha, “¡Qué guay!” é gíria para “que legal!”." },
+        { q:"Él ___ trabajando ahora mismo.", hint:"Ação acontecendo agora — estar + gerúndio.",
+          opts:["está","es","están","estoy"], a:0, why:"Para ação em andamento: “él está trabajando” — ele está trabalhando agora." },
+        { q:"Mientras yo cocinaba, ella ___ la mesa.", hint:"Ação completa no passado, enquanto outra acontecia.",
+          opts:["puso","ponía","pone","poner"], a:0, why:"A ação completa vai no passado simples: mientras yo cocinaba, ella puso la mesa." },
+        { q:"No ___ fumar aquí.", hint:"Proibição — não se pode fumar.",
+          opts:["se puede","puedes","puedo","pueden"], a:0, why:"“No se puede fumar aquí” é “não se pode fumar aqui”." }
       ],
       phrases: [
         { en:"¡Hola! ¿Me traes un café, por favor?", pt:"Olá! Pode me trazer um café, por favor?" },
@@ -4111,7 +5091,19 @@
         { before:"¡Muchas", blank:"gracias", after:"!", pt:"Muito obrigado(a)!",
           chips:["gracias","buenas","cuentas"], tip:"A expressão completa é “¡Muchas gracias!”" },
         { before:"¡Buenos", blank:"días", after:"! Encantado.", pt:"Bom dia! Prazer em conhecê-lo(a).",
-          chips:["noches","días","tardes"], tip:"De manhã, a saudação é “¡Buenos días!” — “buenas noches” é boa noite." }
+          chips:["noches","días","tardes"], tip:"De manhã, a saudação é “¡Buenos días!” — “buenas noches” é boa noite." },
+        { before:"Quisiera una", blank:"taza", after:"de té, por favor.", pt:"Eu gostaria de uma xícara de chá, por favor.",
+          chips:["taza","mesa","tarde"], tip:"“Taza” é xícara em espanhol: Quisiera una taza de té." },
+        { before:"¿Me traes la", blank:"carta", after:", por favor?", pt:"Você me traz o cardápio, por favor?",
+          chips:["carta","casa","cuenta"], tip:"“La carta” é o cardápio em espanhol." },
+        { before:"Un café con", blank:"leche", after:", por favor.", pt:"Um café com leite, por favor.",
+          chips:["leche","lunes","mesa"], tip:"“Leche” é leite: un café con leche." },
+        { before:"¿Dónde está el", blank:"baño", after:"?", pt:"Onde fica o banheiro?",
+          chips:["baño","barco","bueno"], tip:"“Baño” é banheiro em espanhol." },
+        { before:"Hasta", blank:"mañana", after:"!", pt:"Até amanhã!",
+          chips:["mañana","mesa","mucho"], tip:"“Hasta mañana” é até amanhã em espanhol." },
+        { before:"El café está muy", blank:"caliente", after:"!", pt:"O café está muito quente!",
+          chips:["caliente","cuenta","carta"], tip:"“Caliente” é quente em espanhol." }
       ],
       alphabet: [
         { l:"A", sound:"á", ipa:"/a/", word:"Agua", pt:"água" },
@@ -4193,7 +5185,55 @@
         { q:"Les enfants ___ dans le parc en ce moment.", hint:"Ação acontecendo agora — eles brincam.",
           opts:["jouent","joue","jouons","jouer"], a:0, why:"Com “les enfants”, o verbo jouer fica “jouent”: les enfants jouent dans le parc." },
         { q:"En ce moment, elle ___ au téléphone.", hint:"Ação acontecendo agora — verbo parler, ela.",
-          opts:["parle","parles","parlent","parlons"], a:0, why:"Com “elle”, o verbo parler fica “parle”: elle parle au téléphone." }
+          opts:["parle","parles","parlent","parlons"], a:0, why:"Com “elle”, o verbo parler fica “parle”: elle parle au téléphone." },
+        { q:"J'___ dans une grande maison.", hint:"Verbo “habiter” (morar) — eu moro.",
+          opts:["habite","habites","habitent","habitons"], a:0, why:"“Eu moro” é “j'habite”: j'habite dans une grande maison." },
+        { q:"Elle ___ tous les jours à sept heures.", hint:"Verbo “se lever” — ela se levanta.",
+          opts:["se lève","me lève","te lèves","nous levons"], a:0, why:"“Ela se levanta” é “elle se lève”." },
+        { q:"Nous ___ le français à l'école.", hint:"Verbo “étudier” — nós estudamos.",
+          opts:["étudions","étudie","étudient","étudies"], a:0, why:"“Nós estudamos” é “nous étudions le français”." },
+        { q:"Où ___ -tu ?", hint:"Verbo “habiter” — onde você mora?",
+          opts:["habite","habites","habitons","habitent"], a:1, why:"“Onde você mora?” é “Où habites-tu ?”" },
+        { q:"Hier, j'___ un très bon film.", hint:"Passado de “voir” — eu vi, ontem.",
+          opts:["vois","ai vu","voyais","verrai"], a:1, why:"O passado composto de “voir” é “j'ai vu”: hier, j'ai vu un très bon film." },
+        { q:"Demain, nous ___ à la plage.", hint:"Futuro próximo — amanhã nós vamos.",
+          opts:["allons aller","allons","sommes allés","allions"], a:0, why:"Futuro próximo: “aller” + infinitivo — demain, nous allons aller à la plage." },
+        { q:"Si j'ai de l'argent, j'___ une nouvelle voiture.", hint:"Condicional real — se eu tiver dinheiro…",
+          opts:["achèterai","achèterais","achetais","achète"], a:0, why:"Condicional real: si + presente, futuro — j'achèterai une voiture." },
+        { q:"Si j'étais riche, je ___ autour du monde.", hint:"Situação imaginária — segunda condicional.",
+          opts:["voyagerai","voyagerais","voyage","voyageais"], a:1, why:"Segunda condicional: si + imperfeito, condicional — je voyagerais autour du monde." },
+        { q:"Tu dois ___ de l'eau tous les jours.", hint:"Verbo “boire” — você deve beber.",
+          opts:["boire","bois","buvant","boivent"], a:0, why:"Depois de “devoir”, o verbo fica no infinitivo: tu dois boire de l'eau." },
+        { q:"J'aime ___ au football le dimanche.", hint:"Verbo “jouer” — eu gosto de jogar.",
+          opts:["jouer","joue","jouant","jouent"], a:0, why:"“Aimer” + infinitivo: j'aime jouer au football." },
+        { q:"Ce livre est ___ intéressant que le film.", hint:"Comparativo — mais interessante que.",
+          opts:["plus","très","beaucoup","aussi"], a:0, why:"Comparativo em francês: “plus… que” — plus intéressant que le film." },
+        { q:"Elle est ___ grande de la classe.", hint:"Superlativo — a mais alta da turma.",
+          opts:["la plus","plus","le plus","très"], a:0, why:"Superlativo em francês: “la plus grande de la classe”." },
+        { q:"Combien de ___ as-tu ?", hint:"Pergunta de quantidade — “quantos livros?”",
+          opts:["livres","livre","librairie","livret"], a:0, why:"“Combien de livres as-tu ?” — “combien de” pede plural: livres." },
+        { q:"Il n'y a ___ lait dans le frigo.", hint:"Negativa — “nenhum” leite.",
+          opts:["pas de","du","de la","un peu de"], a:0, why:"Em frases negativas, “pas de”: il n'y a pas de lait dans le frigo." },
+        { q:"Y a-t-il ___ café ?", hint:"Pergunta — “algum” café?",
+          opts:["du","pas de","de la","un"], a:0, why:"Em perguntas, usa-se o partitivo “du”: Y a-t-il du café ?" },
+        { q:"La réunion est ___ lundi.", hint:"Dia da semana — preposição.",
+          opts:["le","en","à","de"], a:0, why:"Em francês, dia da semana leva artigo: la réunion est le lundi." },
+        { q:"Je suis né ___ 2001.", hint:"Ano de nascimento — preposição.",
+          opts:["en","à","de","le"], a:0, why:"Para anos usa-se “en”: je suis né en 2001." },
+        { q:"On se voit ___ trois heures.", hint:"Hora marcada — “às três”.",
+          opts:["à","en","de","dans"], a:0, why:"Horas em francês usam “à”: on se voit à trois heures." },
+        { q:"S'il vous plaît, ___ la porte.", hint:"Imperativo educado — feche a porta.",
+          opts:["fermez","ferme","fermer","fermant"], a:0, why:"Imperativo de “fermer” para “vous”: fermez la porte." },
+        { q:"Como se diz “Boa noite” em francês?", hint:"Saudação da noite ao chegar.",
+          opts:["Bonsoir","Bonjour","Bonne nuit","À bientôt"], a:0, why:"“Bonsoir” é “boa noite” em francês — “bonne nuit” é o “boa noite” de ir dormir." },
+        { q:"O que significa “C'est génial !”?", hint:"Expressão de entusiasmo em francês.",
+          opts:["É demais! / Que legal!","É feio!","É triste!","É assustador!"], a:0, why:"“C'est génial !” significa “é demais!”, “que legal!” em francês." },
+        { q:"Il ___ en train de travailler.", hint:"Ação acontecendo agora — “estar a” trabalhar.",
+          opts:["est","es","sont","suis"], a:0, why:"Para ação em andamento: “il est en train de travailler”." },
+        { q:"Pendant que je cuisinais, elle ___ la table.", hint:"Ação completa no passado, enquanto outra acontecia.",
+          opts:["a mis","mettait","met","mettre"], a:0, why:"A ação completa vai no passado composto: pendant que je cuisinais, elle a mis la table." },
+        { q:"Il est ___ de fumer ici.", hint:"Proibição — é proibido fumar.",
+          opts:["interdit","possible","permis","facile"], a:0, why:"“Il est interdit de fumer ici” é “é proibido fumar aqui”." }
       ],
       phrases: [
         { en:"Bonjour ! Je voudrais un café, s'il vous plaît.", pt:"Bom dia! Eu gostaria de um café, por favor." },
@@ -4238,7 +5278,19 @@
         { before:"Merci", blank:"beaucoup", after:"!", pt:"Muito obrigado(a)!",
           chips:["beaucoup","bonjour","beau"], tip:"A expressão completa é “Merci beaucoup !”" },
         { before:"", blank:"Bonjour", after:"! Enchanté.", pt:"Bom dia! Prazer em conhecê-lo(a).",
-          chips:["Bonsoir","Bonjour","Merci"], tip:"A saudação do dia é “Bonjour !” — “bonsoir” é boa noite (ao chegar, à noite)." }
+          chips:["Bonsoir","Bonjour","Merci"], tip:"A saudação do dia é “Bonjour !” — “bonsoir” é boa noite (ao chegar, à noite)." },
+        { before:"Je voudrais une", blank:"tasse", after:"de thé, s'il vous plaît.", pt:"Eu gostaria de uma xícara de chá, por favor.",
+          chips:["tasse","table","tard"], tip:"“Tasse” é xícara em francês: Je voudrais une tasse de thé." },
+        { before:"Je peux voir le", blank:"menu", after:", s'il vous plaît?", pt:"Posso ver o cardápio, por favor?",
+          chips:["menu","matin","merci"], tip:"“Menu” é cardápio: Je peux voir le menu, s'il vous plaît ?" },
+        { before:"Un café avec du", blank:"lait", after:", s'il vous plaît.", pt:"Um café com leite, por favor.",
+          chips:["lait","lit","lune"], tip:"“Lait” é leite em francês: un café avec du lait." },
+        { before:"Où sont les", blank:"toilettes", after:"?", pt:"Onde fica o banheiro?",
+          chips:["toilettes","tables","tartes"], tip:"“Toilettes” é banheiro em francês." },
+        { before:"À", blank:"demain", after:"!", pt:"Até amanhã!",
+          chips:["demain","matin","merci"], tip:"“À demain !” é até amanhã em francês." },
+        { before:"Le café est très", blank:"chaud", after:"!", pt:"O café está muito quente!",
+          chips:["chaud","compte","carte"], tip:"“Chaud” é quente em francês — “froid” é frio." }
       ],
       alphabet: [
         { l:"A", sound:"á", ipa:"/a/", word:"Ami", pt:"amigo" },
@@ -4319,7 +5371,55 @@
         { q:"I bambini ___ nel parco adesso.", hint:"Ação acontecendo agora — stare + gerúndio.",
           opts:["stanno giocando","è giocando","sono giocando","sta giocando"], a:0, why:"Para ação em andamento: “i bambini stanno giocando” — as crianças estão brincando agora." },
         { q:"Adesso lei ___ parlando.", hint:"Ação acontecendo agora — stare + gerúndio.",
-          opts:["sta","è sempre","stanno","sto"], a:0, why:"Para ação em andamento: “lei sta parlando” — ela está falando agora." }
+          opts:["sta","è sempre","stanno","sto"], a:0, why:"Para ação em andamento: “lei sta parlando” — ela está falando agora." },
+        { q:"Io ___ in una casa grande.", hint:"Verbo “vivere” (morar) — eu moro.",
+          opts:["vivo","vivi","vive","viviamo"], a:0, why:"“Eu moro” é “io vivo”: io vivo in una casa grande." },
+        { q:"Lei ___ tutti i giorni alle sette.", hint:"Verbo “alzarsi” — ela se levanta.",
+          opts:["si alza","mi alzo","ti alzi","ci alziamo"], a:0, why:"“Ela se levanta” é “lei si alza”." },
+        { q:"Noi ___ l'italiano a scuola.", hint:"Verbo “studiare” — nós estudamos.",
+          opts:["studiamo","studia","studiano","studi"], a:0, why:"“Nós estudamos” é “noi studiamo l'italiano”." },
+        { q:"Dove ___ ?", hint:"Verbo “vivere” — onde você mora?",
+          opts:["vivi","vivo","vive","viviamo"], a:0, why:"“Onde você mora?” é “Dove vivi?” — “tu” está implícito em italiano." },
+        { q:"Ieri io ___ un film molto bello.", hint:"Passado de “vedere” — eu vi, ontem.",
+          opts:["vedo","ho visto","vedevo","vedrò"], a:1, why:"O passado próximo de “vedere” é “ho visto”: ieri io ho visto un film." },
+        { q:"Domani noi ___ al mare.", hint:"Futuro próximo — amanhã nós vamos.",
+          opts:["andiamo","andremo","siamo andati","andavamo"], a:0, why:"Em italiano, o presente pode falar do futuro próximo: domani andiamo al mare." },
+        { q:"Se ho soldi, io ___ una macchina nuova.", hint:"Condicional real — se eu tiver dinheiro…",
+          opts:["comprerò","comprerei","compravo","compro"], a:0, why:"Condicional real: se + presente, futuro — se ho soldi, comprerò una macchina." },
+        { q:"Se fossi ricco, ___ per il mondo.", hint:"Situação imaginária — segunda condicional.",
+          opts:["viaggerò","viaggerei","viaggio","viaggiavo"], a:1, why:"Segunda condicional: se + imperfeito do subjuntivo, condicional — viaggerei per il mondo." },
+        { q:"Devi ___ acqua tutti i giorni.", hint:"Verbo “bere” — você deve beber.",
+          opts:["bere","bevi","bevendo","bevono"], a:0, why:"Depois de “dovere”, o verbo fica no infinitivo: devi bere acqua." },
+        { q:"Mi piace ___ a calcio la domenica.", hint:"Verbo “giocare” — eu gosto de jogar.",
+          opts:["giocare","gioco","giocando","gioca"], a:0, why:"“Mi piace” + infinitivo: mi piace giocare a calcio." },
+        { q:"Questo libro è ___ interessante di quel film.", hint:"Comparativo — mais interessante que.",
+          opts:["più","molto","tanto","così"], a:0, why:"Comparativo em italiano: “più… di” — più interessante di quel film." },
+        { q:"Lei è ___ alta della classe.", hint:"Superlativo — a mais alta da turma.",
+          opts:["la più","più","il più","molto"], a:0, why:"Superlativo em italiano: “la più alta della classe”." },
+        { q:"Quanti ___ hai?", hint:"Pergunta de quantidade — “quantos livros?”",
+          opts:["libri","libro","libreria","libretto"], a:0, why:"“Quanti libri hai?” — “quanti” pede plural: libri." },
+        { q:"Quanti libri ___ sul tavolo?", hint:"Pergunta — “quantos livros há?”",
+          opts:["ci sono","c'è","sono","è"], a:0, why:"“Quanti libri ci sono sul tavolo?” — plural pede “ci sono”." },
+        { q:"C'è ___ caffè?", hint:"Pergunta — “algum” café?",
+          opts:["del","il","un","lo"], a:0, why:"Em perguntas, usa-se o partitivo “del”: C'è del caffè?" },
+        { q:"La riunione è ___ lunedì.", hint:"Dia da semana — preposição.",
+          opts:["il","in","a","di"], a:0, why:"Em italiano, dia da semana leva artigo: la riunione è il lunedì." },
+        { q:"Sono nato ___ 2001.", hint:"Ano de nascimento — preposição.",
+          opts:["nel","a","di","il"], a:0, why:"Para anos usa-se “nel”: sono nato nel 2001." },
+        { q:"Ci vediamo ___ tre.", hint:"Hora marcada — “às três”.",
+          opts:["alle","in","di","con"], a:0, why:"Horas em italiano usam “alle”: ci vediamo alle tre." },
+        { q:"Per favore, ___ la porta.", hint:"Imperativo educado — feche a porta.",
+          opts:["chiudi","chiude","chiudere","chiudendo"], a:0, why:"Imperativo de “chiudere” para “tu”: chiudi la porta." },
+        { q:"Como se diz “Boa noite” em italiano?", hint:"Saudação da noite ao chegar.",
+          opts:["Buonasera","Buongiorno","Buonanotte","A presto"], a:0, why:"“Buonasera” é “boa noite” em italiano — “buonanotte” é o “boa noite” de ir dormir." },
+        { q:"O que significa “Che figata!”?", hint:"Gíria italiana de “que legal”.",
+          opts:["Que legal!","Que feio!","Que triste!","Que medo!"], a:0, why:"“Che figata!” é gíria para “que legal!” em italiano." },
+        { q:"Lei ___ parlando adesso.", hint:"Ação acontecendo agora — stare + gerúndio.",
+          opts:["sta","è","stanno","sto"], a:0, why:"Para ação em andamento: “lei sta parlando” — ela está falando agora." },
+        { q:"Mentre io cucinavo, lei ___ la tavola.", hint:"Ação completa no passado, enquanto outra acontecia.",
+          opts:["ha apparecchiato","apparecchiava","apparecchia","apparecchiare"], a:0, why:"A ação completa vai no passado próximo: mentre io cucinavo, lei ha apparecchiato la tavola." },
+        { q:"È ___ fumare qui.", hint:"Proibição — é proibido fumar.",
+          opts:["vietato","possibile","permesso","facile"], a:0, why:"“È vietato fumare qui” é “é proibido fumar aqui”." }
       ],
       phrases: [
         { en:"Buongiorno! Vorrei un caffè, per favore.", pt:"Bom dia! Eu gostaria de um café, por favor." },
@@ -4364,7 +5464,19 @@
         { before:"Grazie", blank:"mille", after:"!", pt:"Muito obrigado(a)!",
           chips:["mille","buono","conto"], tip:"A expressão completa é “Grazie mille!” — mil vezes obrigado." },
         { before:"", blank:"Buongiorno", after:"! Piacere.", pt:"Bom dia! Prazer em conhecê-lo(a).",
-          chips:["Buonanotte","Buongiorno","Grazie"], tip:"A saudação do dia é “Buongiorno!” — “buonanotte” é boa noite (ao se despedir)." }
+          chips:["Buonanotte","Buongiorno","Grazie"], tip:"A saudação do dia é “Buongiorno!” — “buonanotte” é boa noite (ao se despedir)." },
+        { before:"Vorrei una", blank:"tazza", after:"di tè, per favore.", pt:"Eu gostaria de uma xícara de chá, por favor.",
+          chips:["tazza","tavolo","tardi"], tip:"“Tazza” é xícara em italiano: Vorrei una tazza di tè." },
+        { before:"Posso vedere il", blank:"menu", after:", per favore?", pt:"Posso ver o cardápio, por favor?",
+          chips:["menu","mattina","mille"], tip:"“Menu” é cardápio: Posso vedere il menu, per favore?" },
+        { before:"Un caffè con il", blank:"latte", after:", per favore.", pt:"Um café com leite, por favor.",
+          chips:["latte","letto","luna"], tip:"“Latte” é leite em italiano: un caffè con il latte." },
+        { before:"Dov'è il", blank:"bagno", after:"?", pt:"Onde fica o banheiro?",
+          chips:["bagno","bar","buono"], tip:"“Bagno” é banheiro em italiano." },
+        { before:"A", blank:"domani", after:"!", pt:"Até amanhã!",
+          chips:["domani","mattina","mille"], tip:"“A domani!” é até amanhã em italiano." },
+        { before:"Il caffè è molto", blank:"caldo", after:"!", pt:"O café está muito quente!",
+          chips:["caldo","conto","carta"], tip:"“Caldo” é quente em italiano — “freddo” é frio." }
       ],
       alphabet: [
         { l:"A", sound:"á", ipa:"/a/", word:"Amico", pt:"amigo" },
@@ -4431,6 +5543,7 @@
   }
 
   function setLanguage(code, announce){
+    try { stopListenTurns(); } catch(e){}
     if (!LANGS[code] || !LANG_META[code]) return;
     var changed = code !== curLang;
     curLang = code;
@@ -4442,13 +5555,14 @@
     pi = 0; phraseScores = []; phraseDone = [];
     chatStep = 0; chatStarted = false; chatXpGiven = false;
     talkStep = 0; talkStarted = false; talkBusy = false;
+    if (typeof exitStressTalk === "function") exitStressTalk(true);
     var tb2 = $("talkBox"); if (tb2) tb2.innerHTML = "";
     var tc2 = $("talkChips"); if (tc2) tc2.innerHTML = "";
     if (typeof updateTalkProgress === "function") updateTalkProgress();
     var cb = $("chatBox"); if (cb) cb.innerHTML = "";
     var tg = $("toGame"); if (tg) tg.disabled = true;
     gi = 0; gameXp = 0;
-    GAME = randomizeGameRounds(GAME);
+    GAME = buildGameDeck();
     setPhase(1); renderPhrase();
     var grid = $("alphaGrid"); if (grid) grid.innerHTML = "";
     renderAlphabet();
