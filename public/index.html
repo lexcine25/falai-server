@@ -2467,7 +2467,14 @@
       } catch(e){}
     }
     try {
-      if (window.AndroidTTS.speakGender){ window.AndroidTTS.speakGender(cleanForSpeech(text), lang, (typeof rate === "number") ? rate : 0.95, gender); return true; }
+      if (window.AndroidTTS.speakGender){
+        /* v3.5 — speakGender devolve false quando o TTS não está pronto;
+           tenta o speak simples e, se falhar também, devolve false (a
+           legenda escrita já está na tela, então nada some no silêncio). */
+        var ok = window.AndroidTTS.speakGender(cleanForSpeech(text), lang, (typeof rate === "number") ? rate : 0.95, gender);
+        if (ok === false && window.AndroidTTS.speak) ok = window.AndroidTTS.speak(cleanForSpeech(text), lang, (typeof rate === "number") ? rate : 0.95);
+        return ok !== false;
+      }
       window.AndroidTTS.speak(cleanForSpeech(text), lang, (typeof rate === "number") ? rate : 0.95); return true;
     } catch(e){ return false; }
   }
@@ -2606,27 +2613,29 @@
   window.__onNativeSpeechEnd = function(){ /* a pessoa parou de falar; o resultado final vem depois */ };
   window.__onNativeSpeechError = function(msg){
     var cb = nativeListenCb;
-    /* Silêncio sem fala: reabre sozinho enquanto o turno estiver ativo
-       (v3.4) — sem mostrar erro e sem travar a tela. */
-    if ((msg === "nomatch" || msg === "timeout") && cb && cb.auto && cb.turn && !cb.turn.stopped && !cb.turn.delivered && cb.turn.silent < (cb.maxSilent || 3) && cb.turn.starts < 6){
+    /* Silêncio sem fala OU erro do reconhecedor (rede, servidor, áudio,
+       microfone ocupado): tenta de novo sozinho enquanto o turno estiver
+       ativo (v3.4 fazia isso só para nomatch/timeout; v3.5 inclui os
+       erros — sem mostrar erro e sem travar a tela). */
+    if ((msg === "nomatch" || msg === "timeout" || msg === "error" || msg === "network" || msg === "server" || msg === "audio" || msg === "busy") && cb && cb.auto && cb.turn && !cb.turn.stopped && !cb.turn.delivered && cb.turn.silent < (cb.maxSilent || 3) && cb.turn.starts < 6){
       cb.turn.silent++;
+      try { lunaListenStatus("listening", "Tentando ouvir de novo…"); } catch(e){}
       cb.turn.restartTimer = setTimeout(function(){
         if (!cb.turn.stopped && !cb.turn.delivered && window.AndroidSpeech) window.AndroidSpeech.startListening(cb.lang || langMeta().rec);
       }, 350);
       return;
     }
     nativeListenFinish();
-    if (msg === "permission"){
-      if (cb && cb.onBlocked) cb.onBlocked("permission");
-      else toast("Microfone não autorizado. Ative em Configurações > Apps > FalaAí > Permissões > Microfone — ou digite a resposta.");
-    } else if (msg === "unavailable"){
-      if (cb && cb.onBlocked) cb.onBlocked("unavailable");
-      else toast("Reconhecimento de voz indisponível neste aparelho — digite a resposta.");
-    } else if (msg === "nomatch" || msg === "timeout"){
-      if (cb && cb.auto && !cb.quiet) toast("Não ouvi nada — toque no microfone ou digite a resposta.");
-      else if (!cb || !cb.auto) toast("Não consegui ouvir. Tente de novo ou digite a resposta.");
+    /* v3.5 — qualquer falha que chegue aqui vira onBlocked, e quem chamou
+       faz a Luna responder explicando o motivo (nunca só um toast). */
+    if (msg === "permission" || msg === "unavailable" || msg === "nomatch" || msg === "timeout" || msg === "error" || msg === "network" || msg === "server" || msg === "audio" || msg === "busy"){
+      if (cb && cb.onBlocked) cb.onBlocked(msg);
+      else if (msg === "permission") toast("Microfone não autorizado. Ative em Configurações > Apps > FalaAí > Permissões > Microfone — ou digite a resposta.");
+      else if (msg === "unavailable") toast("Reconhecimento de voz indisponível neste aparelho — digite a resposta.");
+      else toast(listenReasonPt(msg));
     } else if (msg !== "cancelled"){
-      toast("Não consegui ouvir. Tente de novo ou digite a resposta.");
+      if (cb && cb.onBlocked) cb.onBlocked("error");
+      else toast("Não consegui ouvir. Tente de novo ou digite a resposta.");
     }
   };
   window.__onMicPermissionDenied = function(){
@@ -2742,9 +2751,12 @@
         if (turn.stopped || turn.delivered) return;
         var err = (ev && ev.error) || "";
         if (err === "not-allowed" || err === "service-not-allowed"){ block("permission"); return; }
-        if ((err === "no-speech" || err === "aborted") && auto){ scheduleRestart(); return; }
+        /* v3.5 — erro de rede também tenta de novo (auto); se esgotar, a
+           falha chega ao onBlocked com o motivo, e a Luna responde. */
+        if ((err === "no-speech" || err === "aborted" || err === "network") && auto){ scheduleRestart(); return; }
         finish();
-        if (!quiet) toast("Não consegui ouvir. Tente de novo ou digite a resposta.");
+        if (onBlocked) onBlocked(err === "network" ? "network" : "error");
+        else if (!quiet) toast("Não consegui ouvir. Tente de novo ou digite a resposta.");
       };
       r.onend = function(){
         if (turn.stopped || turn.delivered) return;
@@ -2762,6 +2774,124 @@
     listenTurns.push(handle);
     startOnce();
     return handle;
+  }
+
+  /* ---------- v3.5 — a Luna SEMPRE responde depois que você fala ----------
+     Causa do "falo e ela não me responde": quando o reconhecimento
+     voltava vazio, dava erro ou acabava o tempo, o fluxo morria num
+     toast e a Luna ficava em silêncio — sem voz e sem texto. Agora
+     TODO fim de escuta (entendeu, não entendeu, erro, tempo esgotado)
+     vira uma resposta da Luna, em voz alta E escrita na tela, e a
+     tela mostra o status: "Ouvindo…", "Entendi: …", "Respondendo…".
+     O motivo da falha aparece em português, e a digitação fica aberta. */
+  var LISTEN_REASON_PT = {
+    permission: "Microfone sem permissão — ative em Configurações > Apps > FalaAí > Permissões > Microfone.",
+    unavailable: "Reconhecimento de voz indisponível neste aparelho — precisa do reconhecimento de voz do Google.",
+    timeout: "Demorei demais para ouvir — o microfone fechou sozinho.",
+    nomatch: "Não consegui entender o que foi dito.",
+    network: "Sem conexão com o reconhecimento de voz — confira a internet e tente de novo.",
+    server: "O serviço de voz do Google não respondeu — tente de novo.",
+    audio: "Não consegui captar o áudio do microfone.",
+    busy: "O microfone estava ocupado por outro app — tente de novo.",
+    error: "O reconhecimento de voz falhou — tente de novo."
+  };
+  function listenReasonPt(reason){ return LISTEN_REASON_PT[reason] || LISTEN_REASON_PT.error; }
+  /* Escreve o status da escuta em todas as linhas "você disse" visíveis. */
+  function lunaListenStatus(stage, text){
+    var msg = "";
+    if (stage === "listening") msg = "🎤 Ouvindo… fala agora!";
+    else if (stage === "heard") msg = "Entendi: “" + (text || "") + "”";
+    else if (stage === "answering") msg = "💬 Respondendo…";
+    else if (stage === "failed") msg = "⚠️ " + (text || "Não consegui ouvir.");
+    else msg = text || "";
+    ["talkHeard","vtHeard","stressHeard","pHeard","chatHeard","tHeard"].forEach(function(id){
+      var el = $(id); if (!el) return;
+      if (stage === "heard"){ el.innerHTML = "Entendi: <b></b>"; var b = el.querySelector("b"); if (b) b.textContent = "“" + (text || "") + "”"; }
+      else el.textContent = msg;
+    });
+    var st = $("talkLunaStatus"); if (st) st.textContent = msg;
+  }
+  /* "Não ouvi": até 3 vezes por pergunta a Luna pede para repetir (voz +
+     escrito) e o microfone pode reabrir; depois ela pede para digitar. */
+  var noHearCount = {};
+  function lunaNoHear(key, flow){
+    var n = (noHearCount[key] || 0) + 1; noHearCount[key] = n;
+    var again = n < 3;
+    var sayPt = again
+      ? "Não entendi direito, pode falar de novo? Estou te ouvindo!"
+      : "Não estou conseguindo te ouvir. Digita pra mim, por favor, que eu respondo na hora!";
+    var sayEn = again ? "I didn't quite catch that — can you say it again?" : "I can't hear you well — please type it for me!";
+    lunaListenStatus("failed", "Não entendi — " + (again ? "fala de novo, por favor." : "digita pra mim, por favor."));
+    /* A resposta da Luna: escrita E falada, em todos os fluxos. */
+    if (flow === "talk" || flow === "video"){
+      speakBilingual(sayEn, sayPt);
+      talkLunaSay(sayEn + " " + sayPt);
+      var bt = $("talkBubbleText"); if (bt) bt.textContent = sayEn;
+      var bp = $("talkBubblePt"); if (bp) bp.textContent = sayPt;
+      addTalkMsg("luna", sayEn, sayPt, false);
+    } else if (flow === "chat"){
+      addMsg("luna", sayEn, sayPt, false);
+      chatLunaTalk(700 + (sayEn + " " + sayPt).length * 70);
+      lunaCorrectPT(sayPt);
+    } else if (flow === "phrase"){
+      var sb = $("pScore");
+      if (sb){ sb.className = "score-box show mid"; sb.textContent = sayPt; }
+      lunaCorrectPT(sayPt);
+    } else if (flow === "trap"){
+      var sbT = $("tScore");
+      if (sbT){ sbT.className = "score-box show mid"; sbT.textContent = sayPt; }
+      lunaCorrectPT(sayPt);
+    } else if (flow === "stress"){
+      talkLunaSay(sayPt);
+      var bt2 = $("talkBubbleText"); if (bt2) bt2.textContent = sayPt;
+      var bp2 = $("talkBubblePt"); if (bp2) bp2.textContent = "Fala a próxima palavra de novo, com calma!";
+      lunaCorrectPT(sayPt);
+    }
+    return again;
+  }
+  /* Falha de reconhecimento: a Luna explica o motivo (voz + escrito) e
+     abre a digitação — nunca fica em silêncio. */
+  function lunaBlockedReply(flow, reason){
+    var why = listenReasonPt(reason);
+    lunaListenStatus("failed", why);
+    var sayPt = "Não consegui te ouvir: " + why + " Pode digitar, que eu respondo!";
+    if (flow === "talk" || flow === "video"){
+      speakPT(sayPt);
+      talkLunaSay(sayPt);
+      var bt = $("talkBubbleText"); if (bt) bt.textContent = "I couldn't hear you — please type it!";
+      var bp = $("talkBubblePt"); if (bp) bp.textContent = sayPt;
+      addTalkMsg("luna", "I couldn't hear you — please type it!", sayPt, false);
+    } else if (flow === "chat"){
+      addMsg("luna", "I couldn't hear you — please type it!", sayPt, false);
+      chatLunaTalk(700 + sayPt.length * 70);
+      lunaCorrectPT(sayPt);
+    } else if (flow === "phrase"){
+      var sb = $("pScore");
+      if (sb){ sb.className = "score-box show mid"; sb.textContent = sayPt; }
+      lunaCorrectPT(sayPt);
+    } else if (flow === "trap"){
+      var sbT = $("tScore");
+      if (sbT){ sbT.className = "score-box show mid"; sbT.textContent = sayPt; }
+      lunaCorrectPT(sayPt);
+    } else if (flow === "stress"){
+      talkLunaSay(sayPt);
+      var bt2 = $("talkBubbleText"); if (bt2) bt2.textContent = sayPt;
+      lunaCorrectPT(sayPt);
+    }
+    try {
+      var inp = flow === "phrase" ? $("pType") : flow === "chat" ? $("chatType") : flow === "stress" ? $("stressType") : flow === "trap" ? $("tType") : $("talkType");
+      if (inp) inp.focus();
+    } catch(e){}
+  }
+  /* Reabre o microfone só quando a Luna terminou de falar a resposta do
+     "não entendi" — sem cortar a voz dela no meio da frase. */
+  function rearmMicWhenQuiet(key, clickFn, stillOkFn){
+    var tries = 0;
+    (function poll(){
+      if (!stillOkFn()) return;
+      if (lunaQuiet()){ rearmMicOnce(key, clickFn, stillOkFn); return; }
+      if (++tries < 8) setTimeout(poll, 700);
+    })();
   }
 
   function normalize(s){
@@ -3197,7 +3327,7 @@
     });
   }
   function checkPhrase(said){
-    if (!said || !normalize(said)){ toast("Não ouvi nada — tente de novo."); return; }
+    if (!said || !normalize(said)){ lunaNoHear("phrase-" + pi, "phrase"); return; }
     $("pHeard").innerHTML = "Você disse: <b></b>";
     $("pHeard").querySelector("b").textContent = "“" + said + "”";
     var res = scoreSpeech(PHRASES[pi].en, said);
@@ -3258,11 +3388,20 @@
     if (!isAuto) cancelSpeech(); /* a pessoa quer falar agora: a Luna para de falar para não ouvir a própria voz */
     phraseListenTurn = listen(function(txt){
       phraseListenTurn = null;
-      if (!normalize(txt)){ var h0 = $("pHeard"); if (h0) h0.textContent = "Não ouvi nada — fala de novo ou digite a frase."; rearmMicOnce("phrase-" + pi, function(){ var b = $("pMic"); if (b) b.click(); }, function(){ return !phraseDone[pi] && !phraseListenTurn; }); return; }
+      if (!normalize(txt)){
+        /* v3.5 — a Luna SEMPRE responde: pede para repetir em voz e por escrito. */
+        if (lunaNoHear("phrase-" + pi, "phrase")){
+          delete rearmDone["phrase-" + pi];
+          rearmMicWhenQuiet("phrase-" + pi, function(){ var b = $("pMic"); if (b) b.click(); }, function(){ return !phraseDone[pi] && !phraseListenTurn; });
+        }
+        return;
+      }
+      lunaListenStatus("heard", txt);
+      lunaListenStatus("answering");
       checkPhrase(txt);
-    }, function(on){ if (!on) phraseListenTurn = null; btn.classList.toggle("listening", on); }, { auto:true, maxSilent:2,
+    }, function(on){ if (!on) phraseListenTurn = null; btn.classList.toggle("listening", on); if (on) lunaListenStatus("listening"); }, { auto:true, maxSilent:2,
       onPartial:function(txt){ var h = $("pHeard"); if (h){ h.innerHTML = "Você está dizendo: <b></b>"; h.querySelector("b").textContent = "“" + txt + "”"; } },
-      onBlocked:function(reason){ var h = $("pHeard"); if (h) h.textContent = reason === "timeout" ? "Demorou para ouvir — digite a frase." : MIC_HINT; phraseAutoMicBlocked = true; }
+      onBlocked:function(reason){ lunaBlockedReply("phrase", reason); if (reason === "permission" || reason === "unavailable") phraseAutoMicBlocked = true; }
     });
   });
   var phraseAutoMicTimer2 = null;
@@ -3274,7 +3413,7 @@
     phraseAutoMicTimer = setTimeout(function tryOpen(tries){
       if (myPi !== pi || phraseDone[pi] || phraseListenTurn || phraseAutoMicBlocked) return;
       var inp = $("pType"); if (inp && document.activeElement === inp) return;
-      if (!lunaQuiet()){ if ((tries||0) < 6){ phraseAutoMicTimer = setTimeout(function(){ tryOpen((tries||0)+1); }, 700); } return; }
+      if (!lunaQuiet()){ if ((tries||0) < 14){ phraseAutoMicTimer = setTimeout(function(){ tryOpen((tries||0)+1); }, 700); } return; } /* v3.5: espera até ~10 s a Luna terminar de falar */
       phraseNextAuto = true;
       var b = $("pMic"); if (b) b.click();
     }, waitMs);
@@ -3354,7 +3493,7 @@
     });
   }
   function checkTrap(said){
-    if (!said || !normalize(said)){ toast("Não ouvi nada — tente de novo."); return; }
+    if (!said || !normalize(said)){ lunaNoHear("trap-" + ti, "trap"); return; }
     var t = TRAPS[ti], n = normalize(said);
     $("tHeard").innerHTML = "Você disse: <b></b>";
     $("tHeard").querySelector("b").textContent = "“" + said + "”";
@@ -3428,11 +3567,20 @@
     if (!isAuto) cancelSpeech();
     trapListenTurn = listen(function(txt){
       trapListenTurn = null;
-      if (!normalize(txt)){ var h0 = $("tHeard"); if (h0) h0.textContent = "Não ouvi nada — fala de novo ou digite a frase."; rearmMicOnce("trap-" + ti, function(){ var b = $("tMic"); if (b) b.click(); }, function(){ return !trapDone[ti] && !trapListenTurn; }); return; }
+      if (!normalize(txt)){
+        /* v3.5 — a Luna SEMPRE responde: pede para repetir em voz e por escrito. */
+        if (lunaNoHear("trap-" + ti, "trap")){
+          delete rearmDone["trap-" + ti];
+          rearmMicWhenQuiet("trap-" + ti, function(){ var b = $("tMic"); if (b) b.click(); }, function(){ return !trapDone[ti] && !trapListenTurn; });
+        }
+        return;
+      }
+      lunaListenStatus("heard", txt);
+      lunaListenStatus("answering");
       checkTrap(txt);
-    }, function(on){ if (!on) trapListenTurn = null; btn.classList.toggle("listening", on); }, { auto:true, maxSilent:2,
+    }, function(on){ if (!on) trapListenTurn = null; btn.classList.toggle("listening", on); if (on) lunaListenStatus("listening"); }, { auto:true, maxSilent:2,
       onPartial:function(txt){ var h = $("tHeard"); if (h){ h.innerHTML = "Você está dizendo: <b></b>"; h.querySelector("b").textContent = "“" + txt + "”"; } },
-      onBlocked:function(reason){ var h = $("tHeard"); if (h) h.textContent = reason === "timeout" ? "Demorou para ouvir — digite a frase." : MIC_HINT; trapAutoMicBlocked = true; }
+      onBlocked:function(reason){ lunaBlockedReply("trap", reason); if (reason === "permission" || reason === "unavailable") trapAutoMicBlocked = true; }
     });
   });
   function scheduleTrapAutoMic(){
@@ -3443,7 +3591,7 @@
     trapAutoMicTimer = setTimeout(function tryOpen(tries){
       if (myTi !== ti || trapDone[ti] || trapListenTurn || trapAutoMicBlocked) return;
       var inp = $("tType"); if (inp && document.activeElement === inp) return;
-      if (!lunaQuiet()){ if ((tries||0) < 6){ trapAutoMicTimer = setTimeout(function(){ tryOpen((tries||0)+1); }, 700); } return; }
+      if (!lunaQuiet()){ if ((tries||0) < 14){ trapAutoMicTimer = setTimeout(function(){ tryOpen((tries||0)+1); }, 700); } return; } /* v3.5: espera até ~10 s */
       trapNextAuto = true;
       var b = $("tMic"); if (b) b.click();
     }, waitMs);
@@ -3538,16 +3686,18 @@
     chatAutoMicTimer = setTimeout(function tryOpen(tries){
       if (myStep !== chatStep || !chatStarted || chatBusy || chatStep >= CHAT.length || chatListenTurn || chatAutoMicBlocked) return;
       var inp = $("chatType"); if (inp && document.activeElement === inp) return;
-      if (!lunaQuiet()){ if ((tries||0) < 6){ chatAutoMicTimer = setTimeout(function(){ tryOpen((tries||0)+1); }, 700); } return; }
+      if (!lunaQuiet()){ if ((tries||0) < 14){ chatAutoMicTimer = setTimeout(function(){ tryOpen((tries||0)+1); }, 700); } return; } /* v3.5: espera até ~10 s */
       chatNextAuto = true;
       var b = $("chatMic"); if (b) b.click();
     }, waitMs);
   }
   var chatListenTurn = null, chatAutoMicBlocked = false, chatAutoMicTimer = null, chatNextAuto = false, chatMissStreak = 0;
   function chatReply(said){
-    if (!chatStarted || chatStep >= CHAT.length) return;
+    /* v3.5 — fala antes da conversa começar não é descartada. */
+    if (!chatStarted){ startChat(); var saidC = said; setTimeout(function(){ if (chatStarted && !chatBusy) chatReply(saidC); }, 800); return; }
+    if (chatStep >= CHAT.length) return;
     if (chatBusy){ toast("Um instante — a Luna já vai responder."); return; }
-    if (!normalize(said)){ toast("Não ouvi nada — tente de novo."); return; }
+    if (!normalize(said)){ lunaNoHear("chat-" + chatStep, "chat"); return; }
     addMsg("me", said, null, false);
     $("chatType").value = "";
     chatBusy = true;
@@ -3603,13 +3753,20 @@
     if (!isAutoChat) cancelSpeech();
     chatListenTurn = listen(function(txt){
       chatListenTurn = null;
-      if (!normalize(txt)){ var h0 = $("chatHeard"); if (h0) h0.textContent = "Não ouvi nada — fala de novo ou digite."; rearmMicOnce("chat-" + chatStep, function(){ var b = $("chatMic"); if (b) b.click(); }, function(){ return chatStarted && !chatBusy && chatStep < CHAT.length && !chatListenTurn; }); return; }
-      $("chatHeard").innerHTML = "Você disse: <b></b>";
-      $("chatHeard").querySelector("b").textContent = "“" + txt + "”";
+      if (!normalize(txt)){
+        /* v3.5 — a Luna SEMPRE responde: pede para repetir em voz e por escrito. */
+        if (lunaNoHear("chat-" + chatStep, "chat")){
+          delete rearmDone["chat-" + chatStep];
+          rearmMicWhenQuiet("chat-" + chatStep, function(){ var b = $("chatMic"); if (b) b.click(); }, function(){ return chatStarted && !chatBusy && chatStep < CHAT.length && !chatListenTurn; });
+        }
+        return;
+      }
+      lunaListenStatus("heard", txt);
+      lunaListenStatus("answering");
       chatReply(txt);
-    }, function(on){ if (!on) chatListenTurn = null; btn.classList.toggle("listening", on); }, { auto:true, maxSilent:2,
+    }, function(on){ if (!on) chatListenTurn = null; btn.classList.toggle("listening", on); if (on) lunaListenStatus("listening"); }, { auto:true, maxSilent:2,
       onPartial:function(txt){ var h = $("chatHeard"); if (h){ h.innerHTML = "Você está dizendo: <b></b>"; h.querySelector("b").textContent = "“" + txt + "”"; } },
-      onBlocked:function(reason){ var h = $("chatHeard"); if (h) h.textContent = reason === "timeout" ? "Demorou para ouvir — digite a resposta." : MIC_HINT; chatAutoMicBlocked = true; }
+      onBlocked:function(reason){ lunaBlockedReply("chat", reason); if (reason === "permission" || reason === "unavailable") chatAutoMicBlocked = true; }
     });
   });
   $("toGame").addEventListener("click", function(){ setPhase(3); renderGame(); });
@@ -3913,9 +4070,10 @@
     toast("Modo vídeo concluído! +20 XP de bônus. ⭐");
   }
   function videoReply(said){
-    if (!talkStarted){ startVideoTalk(); return; }
+    /* v3.5 — fala antes do modo vídeo começar não é descartada. */
+    if (!talkStarted){ startVideoTalk(); var saidV = said; setTimeout(function(){ if (talkStarted && !talkBusy) videoReply(saidV); }, 800); return; }
     if (talkBusy){ toast("Um instante — a Luna já vai responder."); return; }
-    if (!normalize(said)){ toast("Não ouvi nada — tente de novo."); return; }
+    if (!normalize(said)){ lunaNoHear("video-" + talkVideoStep, "video"); return; }
     var s = VIDEO_TALK[talkVideoStep]; if (!s) return;
     addTalkMsg("me", said, null, false);
     var inp = $("talkType"); if (inp) inp.value = "";
@@ -4068,7 +4226,7 @@
     if (!stressMode || stressBusy || stressAutoMicBlocked || stressTypedRecently || stressListenTurn) return;
     if (!lunaQuiet()){
       var n = (stressAutoOpen._tries || 0) + 1; stressAutoOpen._tries = n;
-      if (n <= 6) setTimeout(stressAutoOpen, 700);
+      if (n <= 14) setTimeout(stressAutoOpen, 700); /* v3.5: espera até ~10 s a Luna terminar de falar */
       return;
     }
     stressAutoOpen._tries = 0;
@@ -4090,13 +4248,12 @@
     if (!on) stressListenTurn = null;
     var b = $("stressMic"); if (b) b.classList.toggle("listening", !!on);
     var tl = talkLunaEl(); if (tl) tl.classList.toggle("listening", !!on);
-    if (on) stressSetStatus("Ouvindo você… fala a próxima palavra!");
+    if (on){ stressSetStatus("Ouvindo você… fala a próxima palavra!"); lunaListenStatus("listening"); }
   }
   function stressOnBlocked(reason){
-    stressAutoMicBlocked = true;
-    var h = $("stressHeard"); if (h) h.textContent = MIC_HINT;
-    if (reason === "timeout") toast("Demorou demais para ouvir — digite a próxima palavra.");
-    else toast("Microfone não autorizado — ative em Configurações > Apps > FalaAí > Permissões > Microfone, ou digite a palavra.");
+    /* v3.5 — a Luna responde explicando o motivo, em voz e por escrito. */
+    lunaBlockedReply("stress", reason);
+    if (reason === "permission" || reason === "unavailable") stressAutoMicBlocked = true;
   }
   function stressListenToggle(){
     if (stressBusy){ toast("Um instante — a Luna já vai responder."); return; }
@@ -4225,7 +4382,7 @@
   function stressJudge(said){
     if (!stressMode) return;
     if (stressBusy){ toast("Um instante — a Luna já vai responder."); return; }
-    if (!normalize(said)){ toast("Não ouvi nada — fala a próxima palavra ou digite."); scheduleStressMic(); return; }
+    if (!normalize(said)){ lunaNoHear("stress-" + stressPos, "stress"); scheduleStressMic(); return; }
     var words = normalize(said).split(" ").filter(Boolean);
     if (!words.length) return;
     /* Processa as palavras na ordem: aceita as certas em sequência e para
@@ -4428,7 +4585,7 @@
     if (talkTypedRecently) return;
     if (!lunaQuiet()){
       var n = (autoOpenTalkMic._tries || 0) + 1; autoOpenTalkMic._tries = n;
-      if (n <= 6) setTimeout(autoOpenTalkMic, 700);
+      if (n <= 14) setTimeout(autoOpenTalkMic, 700); /* v3.5: espera até ~10 s a Luna terminar de falar */
       return;
     }
     autoOpenTalkMic._tries = 0;
@@ -4466,11 +4623,14 @@
   }
   function talkReply(said){
     if (talkVideoMode){ videoReply(said); return; }
-    if (!talkStarted){ startTalk(); return; }
+    /* v3.5 — se a pessoa falou antes da conversa começar (ex.: durante
+       a saudação do modo de voz), a resposta NÃO é descartada: começa
+       a conversa e entrega a fala como resposta da 1ª pergunta. */
+    if (!talkStarted){ startTalk(); var said0 = said; setTimeout(function(){ if (talkStarted && !talkBusy) talkReply(said0); }, 800); return; }
     var steps = talkSteps();
     if (talkStep >= steps.length) return;
     if (talkBusy){ toast("Um instante — a Luna já vai responder."); return; }
-    if (!normalize(said)){ toast("Não ouvi nada — tente de novo."); return; }
+    if (!normalize(said)){ lunaNoHear("talk-" + talkStep, "talk"); return; }
     var step = steps[talkStep];
     addTalkMsg("me", said, null, false);
     var inp = $("talkType"); if (inp) inp.value = "";
@@ -4586,20 +4746,25 @@
     talkListenTurn = listen(function(txt){
       talkListenTurn = null;
       if (!normalize(txt)){
-        var h0 = $("talkHeard"); if (h0) h0.textContent = "Não ouvi nada — fala de novo ou digite.";
-        var vh0 = $("vtHeard"); if (vh0 && vtActive) vh0.textContent = "Não ouvi nada — fala de novo ou digite.";
-        rearmMicOnce((talkVideoMode ? "video-" : "talk-") + (talkVideoMode ? talkVideoStep : talkStep), function(){ var b = $("talkMic"); if (b) b.click(); }, function(){ return talkStarted && !talkBusy && !talkListenTurn; });
+        /* v3.5 — a Luna SEMPRE responde: pede para repetir em voz e por
+           escrito, e o microfone reabre quando ela termina de falar. */
+        var key = (talkVideoMode ? "video-" : "talk-") + (talkVideoMode ? talkVideoStep : talkStep);
+        if (lunaNoHear(key, talkVideoMode ? "video" : "talk")){
+          delete rearmDone[key];
+          rearmMicWhenQuiet(key, function(){ var b = $("talkMic"); if (b) b.click(); }, function(){ return talkStarted && !talkBusy && !talkListenTurn; });
+        }
         return;
       }
-      $("talkHeard").innerHTML = "Você disse: <b></b>";
-      $("talkHeard").querySelector("b").textContent = "“" + txt + "”";
+      lunaListenStatus("heard", txt);
       if (el) el.classList.remove("listening");
       talkRefreshLuna();
+      lunaListenStatus("answering");
       if (talkVideoMode) videoReply(txt); else talkReply(txt);
     }, function(on){
       if (!on) talkListenTurn = null;
       btn.classList.toggle("listening", on);
       if (el) el.classList.toggle("listening", on);
+      if (on) lunaListenStatus("listening");
       talkRefreshLuna();
     }, { auto:true, maxSilent:3, quiet:isAuto,
       onPartial:function(txt){
@@ -4607,9 +4772,12 @@
         var vh = $("vtHeard"); if (vh && vtActive) vh.textContent = "Você está dizendo: “" + txt + "”";
       },
       onBlocked:function(reason){
-        var h = $("talkHeard"); if (h) h.textContent = reason === "timeout" ? "Demorou para ouvir — digite a resposta." : MIC_HINT;
-        var vh = $("vtHeard"); if (vh && vtActive) vh.textContent = reason === "timeout" ? "Demorou para ouvir — digite a resposta." : MIC_HINT;
-        talkAutoMicBlocked = true;
+        /* v3.5 — a Luna responde explicando o motivo, em voz e por
+           escrito, e a digitação fica aberta. Só bloqueia o microfone
+           automático de vez quando é falta de permissão ou
+           reconhecimento indisponível; erro de rede/tempo volta a tentar. */
+        lunaBlockedReply(talkVideoMode ? "video" : "talk", reason);
+        if (reason === "permission" || reason === "unavailable") talkAutoMicBlocked = true;
       }
     });
   });
@@ -4642,7 +4810,7 @@
     var mic = $("vtMic"), tm = $("talkMic");
     if (mic && tm) mic.classList.toggle("listening", tm.classList.contains("listening"));
     var heard = $("vtHeard"), th = $("talkHeard");
-    if (heard && th && th.textContent && th.textContent.indexOf("Você disse") === 0) heard.innerHTML = th.innerHTML;
+    if (heard && th && th.textContent) heard.innerHTML = th.innerHTML; /* v3.5: copia também "Ouvindo…", "Entendi: …" e "Respondendo…" */
   }
   /* Com TTS nativo vale o sinal real de início/fim (o timer estimado
      atrasa o microfone: ele superestima a fala em ~3 s). Sem ponte
