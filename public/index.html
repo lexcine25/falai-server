@@ -2494,7 +2494,13 @@
     var u = new SpeechSynthesisUtterance(cleanForSpeech(text));
     u.onstart = function(){ try { talkTtsActive++; talkRefreshLuna(); } catch(e){} };
     u.onend = function(){ try { lastTalkSpeechEnd = Date.now(); if (talkTtsActive>0) talkTtsActive--; talkRefreshLuna(); } catch(e){} };
-    u.onerror = u.onend;
+    u.onerror = function(ev){
+      var e = ev && ev.error;
+      u.onend();
+      /* Erro de verdade (não cancelamento): a voz falhou — mostra a
+         resposta escrita grande e avisa, em vez de sumir no silêncio. */
+      if (e !== "canceled" && e !== "interrupted") voiceFailedNotice(text);
+    };
     u.lang = lang;
     u.rate = (typeof rate === "number") ? rate : (isPT ? voiceState.ptRate : 0.92);
     if (isPT && (rate===0.98 || rate===undefined)) u.rate = voiceState.ptRate;
@@ -2607,6 +2613,16 @@
     clearTimeout(lunaCaptionTimer);
     var el = $("lunaCaption"); if (el) el.hidden = true;
   }
+  /* v3.7 — a voz falhou? A resposta NÃO some: ela aparece escrita grande
+     na tela (legenda, 15 s) e avisa em português, no máximo 1 aviso a
+     cada 15 s para não ficar repetindo o aviso a cada frase. */
+  var voiceWarnAt = 0;
+  function voiceFailedNotice(text){
+    if (text) showLunaCaption(text);
+    var el = $("lunaCaption");
+    if (el){ clearTimeout(lunaCaptionTimer); lunaCaptionTimer = setTimeout(hideLunaCaption, 15000); }
+    if (Date.now() - voiceWarnAt > 15000){ voiceWarnAt = Date.now(); toast("A voz da Luna não saiu — a resposta está escrita na tela. Confira o volume e a voz do Google em Configurações > Idioma > Texto para fala."); }
+  }
   function nativeSpeak(text, lang, rate){
     showLunaCaption(text);
     var gender = personaGender();
@@ -2634,16 +2650,23 @@
   }
   function speakOne(text, lang, rate){
     try { talkTimerUntil = Date.now() + Math.min(12000, 700 + (text||"").length * 70); talkRefreshLuna(); } catch(e){}
-    if (hasNativeTTS()) return nativeSpeak(text, lang, rate);
+    if (hasNativeTTS()){ var okN = nativeSpeak(text, lang, rate); if (!okN) voiceFailedNotice(text); return okN; }
     showLunaCaption(text);
     if (hasWebTTS()){ window.speechSynthesis.speak(makeUtter(text, lang, rate)); return true; }
+    voiceFailedNotice(text);
     return false;
   }
   function queueChunks(text, lang, rate){
-    if (hasNativeTTS()){ nativeSpeak(text, lang, rate); return; }
+    if (hasNativeTTS()){ if (!nativeSpeak(text, lang, rate)) voiceFailedNotice(text); return; }
     showLunaCaption(text);
+    /* v3.7 — sem voz no navegador, ou se o speak falhar, a resposta NÃO
+       some e NÃO mata o resto do fluxo (o texto da Luna vem depois desta
+       chamada): mostra escrito grande e avisa em português. */
+    if (!hasWebTTS()){ voiceFailedNotice(text); return; }
     var chunks = splitForSpeech(text);
-    chunks.forEach(function(c){ window.speechSynthesis.speak(makeUtter(c, lang, rate)); });
+    try {
+      chunks.forEach(function(c){ window.speechSynthesis.speak(makeUtter(c, lang, rate)); });
+    } catch(e){ voiceFailedNotice(text); }
   }
   var lastSpoken = { text:"", at:0 };
   function speakOnceGuard(text){
@@ -2656,7 +2679,7 @@
   function speak(text, slow){
     if (speakOnceGuard(text)) return;
     if (hasNativeTTS()){ cancelSpeech(); queueChunks(text, langMeta().tts, slow ? 0.62 : 0.92); return; }
-    if (!hasWebTTS()){ toast(NATIVE_TTS_MSG); return; }
+    if (!hasWebTTS()){ toast(NATIVE_TTS_MSG); voiceFailedNotice(text); return; }
     window.speechSynthesis.cancel();
     queueChunks(text, langMeta().tts, slow ? 0.62 : 0.92);
   }
@@ -2664,7 +2687,7 @@
     text = genderize(text);
     if (speakOnceGuard("pt:" + text)) return;
     if (hasNativeTTS()){ cancelSpeech(); queueChunks(text, "pt-BR", voiceState.ptRate); return; }
-    if (!hasWebTTS()) return;
+    if (!hasWebTTS()){ voiceFailedNotice(text); return; }
     window.speechSynthesis.cancel();
     queueChunks(text, "pt-BR", voiceState.ptRate);
   }
@@ -2676,7 +2699,7 @@
     ptText = genderize(ptText);
     if (speakOnceGuard(targetText + " " + (ptText || ""))) return;
     if (hasNativeTTS()){ cancelSpeech(); queueChunks(targetText, langMeta().tts, 0.92); if (state.lunaPT && ptText) queueChunks(ptText, "pt-BR", voiceState.ptRate); return; }
-    if (!hasWebTTS()){ toast(NATIVE_TTS_MSG); return; }
+    if (!hasWebTTS()){ toast(NATIVE_TTS_MSG); voiceFailedNotice(ptText || targetText); return; }
     window.speechSynthesis.cancel();
     queueChunks(targetText, langMeta().tts, 0.92);
     if (state.lunaPT && ptText) queueChunks(ptText, "pt-BR", voiceState.ptRate);
@@ -2865,7 +2888,7 @@
     }
     function scheduleRestart(){
       if (turn.stopped || turn.delivered) return;
-      if (!auto || turn.silent >= maxSilent || turn.starts >= 6){ finish(); if (onSilent) onSilent(); else if (auto && !quiet) toast("Não ouvi nada — toque no microfone ou digite a resposta."); return; }
+      if (!auto || turn.silent >= maxSilent || turn.starts >= 6){ finish(); if (onSilent) onSilent(); else if (onBlocked) onBlocked("nomatch"); else if (auto && !quiet) toast("Não ouvi nada — toque no microfone ou digite a resposta."); return; }
       turn.silent++;
       turn.restartTimer = setTimeout(function(){ if (!turn.stopped && !turn.delivered) startOnce(); }, 350);
     }
@@ -2922,6 +2945,10 @@
         if (turn.stopped || turn.delivered) return;
         if (auto){ scheduleRestart(); return; }
         finish();
+        /* v3.7 — a escuta terminou sem resultado: quem chamou responde
+           (não entendi / tenta de novo), nunca morre em silêncio. */
+        if (onSilent) onSilent();
+        else if (onBlocked) onBlocked("nomatch");
       };
       setState(true);
       try { r.start(); } catch(e){ finish(); }
@@ -3605,6 +3632,7 @@
       lunaListenStatus("answering");
       checkPhrase(txt);
     }, function(on){ if (!on) phraseListenTurn = null; btn.classList.toggle("listening", on); if (on) lunaListenStatus("listening"); }, { auto:true, maxSilent:2,
+      onSilent:function(){ if (lunaNoHear("phrase-" + pi, "phrase")){ delete rearmDone["phrase-" + pi]; rearmMicWhenQuiet("phrase-" + pi, function(){ var b = $("pMic"); if (b) b.click(); }, function(){ return !phraseDone[pi] && !phraseListenTurn; }); } },
       onPartial:function(txt){ var h = $("pHeard"); if (h){ h.innerHTML = "Você está dizendo: <b></b>"; h.querySelector("b").textContent = "“" + txt + "”"; } },
       onBlocked:function(reason){ lunaBlockedReply("phrase", reason); if (reason === "permission" || reason === "unavailable") phraseAutoMicBlocked = true; }
     });
@@ -3784,6 +3812,7 @@
       lunaListenStatus("answering");
       checkTrap(txt);
     }, function(on){ if (!on) trapListenTurn = null; btn.classList.toggle("listening", on); if (on) lunaListenStatus("listening"); }, { auto:true, maxSilent:2,
+      onSilent:function(){ if (lunaNoHear("trap-" + ti, "trap")){ delete rearmDone["trap-" + ti]; rearmMicWhenQuiet("trap-" + ti, function(){ var b = $("tMic"); if (b) b.click(); }, function(){ return !trapDone[ti] && !trapListenTurn; }); } },
       onPartial:function(txt){ var h = $("tHeard"); if (h){ h.innerHTML = "Você está dizendo: <b></b>"; h.querySelector("b").textContent = "“" + txt + "”"; } },
       onBlocked:function(reason){ lunaBlockedReply("trap", reason); if (reason === "permission" || reason === "unavailable") trapAutoMicBlocked = true; }
     });
@@ -3853,6 +3882,20 @@
       noPt:"Pra terminar, agradece em inglês. Tente dizer: Thank you very much, que significa muito obrigado." }
   ];
   var chatStep = 0, chatStarted = false, chatXpGiven = false, chatBusy = false;
+  var chatPendingSaid = null, chatFinishTold = false;
+  /* v3.7 — fala que chegou enquanto a Luna respondia (inclusive esperando
+     a IA) NÃO é descartada: fica na fila e é processada quando ela termina. */
+  function drainChatPending(){
+    if (!chatPendingSaid || chatBusy) return;
+    var p = chatPendingSaid; chatPendingSaid = null;
+    setTimeout(function(){ chatReply(p); }, 400);
+  }
+  function chatFinishedReply(){
+    if (chatFinishTold) return; chatFinishTold = true;
+    var msg = "A conversa já terminou! Toque em “Conversar de novo” ou avance para o jogo!";
+    addMsg("luna", "Conversation finished! Let's talk again!", msg, true);
+    lunaCorrectPT(msg);
+  }
 
   function lunaAvatar(){
     return '<span class="avatar" aria-hidden="true"><svg viewBox="0 0 200 190"><ellipse cx="100" cy="104" rx="58" ry="66" fill="#fff"/><circle cx="78" cy="92" r="15" fill="#efeaff"/><circle cx="122" cy="92" r="15" fill="#efeaff"/><circle cx="79" cy="94" r="7" fill="#171736"/><circle cx="121" cy="94" r="7" fill="#171736"/><path class="tl-beak tl-beak-upper" d="M92 108 Q100 116 108 108 L100 115 Z" fill="#ffb020"/><path class="tl-beak-lower" d="M93 114 L107 114 L100 123 Z" fill="#e8960a"/></svg></span>';
@@ -3878,7 +3921,7 @@
   }
   function startChat(){
     if (chatStarted) return;
-    chatStarted = true;
+    chatStarted = true; chatFinishTold = false;
     addMsg("luna", CHAT[0].luna, CHAT[0].lunaPt, true);
     scheduleChatAutoMic();
   }
@@ -3900,8 +3943,8 @@
   function chatReply(said){
     /* v3.5 — fala antes da conversa começar não é descartada. */
     if (!chatStarted){ startChat(); var saidC = said; setTimeout(function(){ if (chatStarted && !chatBusy) chatReply(saidC); }, 800); return; }
-    if (chatStep >= CHAT.length) return;
-    if (chatBusy){ toast("Um instante — a Luna já vai responder."); return; }
+    if (chatStep >= CHAT.length){ chatFinishedReply(); return; }
+    if (chatBusy){ chatPendingSaid = said; toast("Um instante — a Luna já vai responder, não vou esquecer o que você disse!"); return; }
     if (!normalize(said)){ lunaNoHear("chat-" + chatStep, "chat"); return; }
     addMsg("me", said, null, false);
     $("chatType").value = "";
@@ -3924,6 +3967,7 @@
           $("toGame").disabled = false;
           if (!chatXpGiven){ chatXpGiven = true; addXp(25, 10, 2); toast("+25 XP pela conversa com a Luna!"); }
         }
+        drainChatPending();
       } else {
         registerMiss(); blip(false);
         chatMissStreak++;
@@ -3939,6 +3983,7 @@
             $("toGame").disabled = false;
             if (!chatXpGiven){ chatXpGiven = true; addXp(25, 10, 2); toast("+25 XP pela conversa com a Luna!"); }
           }
+          drainChatPending();
           return;
         }
         /* IA da Luna: resposta fora do roteiro -> a IA responde livremente
@@ -3950,6 +3995,7 @@
             chatLunaMood("happy", 2600);
             addMsg("luna", ai.reply_lang, ai.reply_pt, true);
             scheduleChatAutoMic();
+            drainChatPending();
             return;
           }
           chatLunaMood((state.consecutiveMisses || 0) >= 2 ? "angry" : "sad", 3000);
@@ -3957,6 +4003,7 @@
           addMsg("luna", step.no, "Luna corrige em português: " + step.noPt, false);
           chatLunaTalk(700 + (swearC + step.noPt).length * 70);
           lunaCorrectPT(swearC + step.noPt + " Tenta de novo, você consegue!");
+          drainChatPending();
         });
       }
     }, 300);
@@ -3982,6 +4029,7 @@
       lunaListenStatus("answering");
       chatReply(txt);
     }, function(on){ if (!on) chatListenTurn = null; btn.classList.toggle("listening", on); if (on) lunaListenStatus("listening"); }, { auto:true, maxSilent:2,
+      onSilent:function(){ if (lunaNoHear("chat-" + chatStep, "chat")){ delete rearmDone["chat-" + chatStep]; rearmMicWhenQuiet("chat-" + chatStep, function(){ var b = $("chatMic"); if (b) b.click(); }, function(){ return chatStarted && !chatBusy && chatStep < CHAT.length && !chatListenTurn; }); } },
       onPartial:function(txt){ var h = $("chatHeard"); if (h){ h.innerHTML = "Você está dizendo: <b></b>"; h.querySelector("b").textContent = "“" + txt + "”"; } },
       onBlocked:function(reason){ lunaBlockedReply("chat", reason); if (reason === "permission" || reason === "unavailable") chatAutoMicBlocked = true; }
     });
@@ -4291,9 +4339,9 @@
   function videoReply(said){
     /* v3.5 — fala antes do modo vídeo começar não é descartada. */
     if (!talkStarted){ startVideoTalk(); var saidV = said; setTimeout(function(){ if (talkStarted && !talkBusy) videoReply(saidV); }, 800); return; }
-    if (talkBusy){ toast("Um instante — a Luna já vai responder."); return; }
+    if (talkBusy){ talkPendingSaid = said; talkPendingVideo = true; toast("Um instante — a Luna já vai responder, não vou esquecer o que você disse!"); return; }
     if (!normalize(said)){ lunaNoHear("video-" + talkVideoStep, "video"); return; }
-    var s = VIDEO_TALK[talkVideoStep]; if (!s) return;
+    var s = VIDEO_TALK[talkVideoStep]; if (!s){ talkFinishedReply(); return; }
     addTalkMsg("me", said, null, false);
     var inp = $("talkType"); if (inp) inp.value = "";
     var chips = $("talkChips"); if (chips) chips.innerHTML = "";
@@ -4348,6 +4396,7 @@
       } else {
         setTimeout(function(){ if (talkVideoMode) videoAsk(); }, Math.min(waitMs, 12000));
       }
+      drainTalkPending();
     }, 350);
   }
   /* ============ v3.4 — modo "Estressar a Luna" (igual ao vídeo da Oddi,
@@ -4403,6 +4452,18 @@
     ]
   };
   var stressMode = false, stressList = [], stressPos = 0, stressWords = [], stressBuilt = [], stressStrikes = 0, stressWrongRun = 0, stressListenTurn = null, stressAutoMicBlocked = false, stressBusy = false, stressTypedRecently = false, stressRoundDone = 0;
+  var stressPendingSaid = null, stressPendingExpected = null;
+  /* v3.7 — palavra falada enquanto a Luna reagia NÃO é descartada: fica na
+     fila e só é julgada se ainda for a palavra esperada da vez (se a
+     frase já avançou, a palavra ficou velha e é descartada). */
+  function drainStressPending(){
+    if (!stressPendingSaid || stressBusy || !stressMode) return false;
+    var expected = stressWords[stressBuilt.length] || null;
+    var p = stressPendingSaid; stressPendingSaid = null;
+    if (!expected || normalize(expected) !== stressPendingExpected) return false;
+    setTimeout(function(){ stressJudge(p); }, 400);
+    return true;
+  }
   function stressPhrases(){ return STRESS_BANK[curLang] || STRESS_BANK.en; }
   function stressCur(){ return stressList[stressPos] || null; }
   function stressSetPanel(mood){
@@ -4479,7 +4540,7 @@
     if (stressListenTurn){ stressStopMic(); return; }
     stressTypedRecently = false;
     try { cancelSpeech(); } catch(e){}
-    stressListenTurn = listen(stressJudge, stressOnState, { auto:true, onPartial:stressOnPartial, onBlocked:stressOnBlocked, quiet:false });
+    stressListenTurn = listen(stressJudge, stressOnState, { auto:true, onPartial:stressOnPartial, onBlocked:stressOnBlocked, quiet:false, onSilent:function(){ lunaNoHear("stress-" + stressPos, "stress"); scheduleStressMic(); } });
   }
   function stressNextPhrase(){
     var p = stressCur(); if (!p) return;
@@ -4555,7 +4616,7 @@
       stressBusy = false;
       if (!stressMode) return;
       if (stressBuilt.length >= stressWords.length) stressPhraseDone();
-      else { var bm2 = $("stressBoom"); if (bm2) bm2.hidden = true; stressSetPanel(null); talkLunaMood(null); scheduleStressMic(); }
+      else { var bm2 = $("stressBoom"); if (bm2) bm2.hidden = true; stressSetPanel(null); talkLunaMood(null); if (!drainStressPending()) scheduleStressMic(); }
     }, 3800);
   }
   function stressWrong(word){
@@ -4585,7 +4646,7 @@
       stressBusy = false;
       if (!stressMode) return;
       stressSetPanel(null); talkLunaMood(null);
-      scheduleStressMic();
+      if (!drainStressPending()) scheduleStressMic();
     }, Math.min(9000, 1200 + reaction.length * 70));
   }
   function stressAccept(word){
@@ -4601,7 +4662,7 @@
   }
   function stressJudge(said){
     if (!stressMode) return;
-    if (stressBusy){ toast("Um instante — a Luna já vai responder."); return; }
+    if (stressBusy){ stressPendingSaid = said; stressPendingExpected = normalize((stressWords[stressBuilt.length] || "")); toast("Um instante — a Luna já vai responder, não vou esquecer o que você disse!"); return; }
     if (!normalize(said)){ lunaNoHear("stress-" + stressPos, "stress"); scheduleStressMic(); return; }
     var words = normalize(said).split(" ").filter(Boolean);
     if (!words.length) return;
@@ -4657,6 +4718,23 @@
      window.__onTtsStart/__onTtsDone, ligadas no MainActivity); sem
      ponte nativa, o bico mexe por tempo estimado do texto. */
   var talkStep = 0, talkStarted = false, talkBusy = false, talkMissStreak = 0;
+  var talkPendingSaid = null, talkPendingVideo = false, talkFinishTold = false;
+  /* v3.7 — fala que chegou enquanto a Luna respondia NÃO é descartada:
+     fica na fila e é processada assim que ela termina de responder. */
+  function drainTalkPending(){
+    if (!talkPendingSaid || talkBusy) return;
+    var p = talkPendingSaid, pv = talkPendingVideo; talkPendingSaid = null; talkPendingVideo = false;
+    setTimeout(function(){ if (pv) videoReply(p); else talkReply(p); }, 400);
+  }
+  function talkFinishedReply(){
+    if (talkFinishTold) return; talkFinishTold = true;
+    var msg = "A conversa já terminou! Toque em “Recomeçar a conversa” para falar de novo comigo!";
+    lunaListenStatus("answering");
+    addTalkMsg("luna", "Conversation finished! Tap restart to talk again.", msg, false);
+    var bt = $("talkBubbleText"); if (bt) bt.textContent = "Conversation finished!";
+    var bp = $("talkBubblePt"); if (bp) bp.textContent = msg;
+    talkLunaSay(msg); speakPT(msg);
+  }
   var talkListenTurn = null, talkAutoMicBlocked = false, talkAutoMicTimer = null, talkNextListenAuto = false, talkTypedRecently = false;
   var talkTtsActive = 0, talkTimerUntil = 0, talkMoodTimer = null;
   var lastTalkSpeechEnd = 0; /* v3.6: instante em que a voz da Luna terminou de fato (onend do TTS) */
@@ -4846,7 +4924,7 @@
   }
   function startTalk(){
     if (talkStarted) return;
-    talkStarted = true; talkStep = 0; rearmDone = {};
+    talkStarted = true; talkStep = 0; rearmDone = {}; talkFinishTold = false;
     var box = $("talkBox"); if (box) box.innerHTML = "";
     talkLunaMood(null);
     talkAsk();
@@ -4858,8 +4936,8 @@
        a conversa e entrega a fala como resposta da 1ª pergunta. */
     if (!talkStarted){ startTalk(); var said0 = said; setTimeout(function(){ if (talkStarted && !talkBusy) talkReply(said0); }, 800); return; }
     var steps = talkSteps();
-    if (talkStep >= steps.length) return;
-    if (talkBusy){ toast("Um instante — a Luna já vai responder."); return; }
+    if (talkStep >= steps.length){ talkFinishedReply(); return; }
+    if (talkBusy){ talkPendingSaid = said; talkPendingVideo = false; toast("Um instante — a Luna já vai responder, não vou esquecer o que você disse!"); return; }
     if (!normalize(said)){ lunaNoHear("talk-" + talkStep, "talk"); return; }
     var step = steps[talkStep];
     addTalkMsg("me", said, null, false);
@@ -4909,6 +4987,7 @@
           talkLunaSay(total);
           addTalkMsg("luna", enText, ptText, false);
           scheduleTalkAutoMic();
+          drainTalkPending();
         } else {
           talkStep = steps.length;
           state.talkDone = (state.talkDone || 0) + 1;
@@ -4921,6 +5000,7 @@
           updateTalkProgress();
           addTalkMsg("luna", fin, donePt, true);
           toast("Conversa concluída! +20 XP de bônus. ⭐");
+          drainTalkPending();
         }
       });
     }, 350);
