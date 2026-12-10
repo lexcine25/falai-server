@@ -1,0 +1,11 @@
+<?php
+// Copia este ficheiro para config.php NA HOSPEDAGEM (não no git) SÓ se
+// quiseres usar MySQL em vez de SQLite. Sem config.php, o api.php usa
+// SQLite sozinho (data/falaai.sqlite) e não precisas de criar base nenhuma.
+// Preenche com os dados do banco criado no painel da Oba Rádios.
+$GLOBALS['FALAAI_CONFIG'] = [
+    'DB_HOST' => 'localhost',        // host do MySQL no painel
+    'DB_NAME' => 'usuario_falaai',  // nome da base de dados criada
+    'DB_USER' => 'usuario_falaai',  // utilizador do MySQL
+    'DB_PASS' => 'COLOCA_A_SENHA_DO_BANCO_AQUI',
+];
