@@ -2,7 +2,10 @@
  * FalaAí — backend único para web e APK (conta única).
  *
  * Zero dependências externas: só módulos nativos do Node (>= 18).
- * - POST /api/register {name, email, password}  -> 201 {token, user}
+ * - POST /api/register {name, email, password, gender} -> 201 {token, user}
+ *   gender: "male" (menino) ou "female" (menina) — a Luna fala com a
+ *   pessoa no gênero certo. O formulário exige, mas o servidor aceita
+ *   ausente (null) para não quebrar clientes antigos.
  * - POST /api/login    {email, password}        -> 200 {token, user}
  * - POST /api/logout   (Bearer)                 -> 200 {ok:true}
  * - GET  /api/me       (Bearer)                 -> 200 {user, progress}
@@ -65,11 +68,17 @@ function chatRateOk(ip) {
   return true;
 }
 const LANG_NAMES = { en: "inglês", es: "espanhol", fr: "francês", it: "italiano" };
-function lunaSystemPrompt(lang, userName, heavy) {
+function lunaSystemPrompt(lang, userName, heavy, gender) {
   const langName = LANG_NAMES[lang] || "inglês";
+  const genderLine = gender === "female"
+    ? "O usuário é mulher — trate-a sempre no feminino quando falar dela (ex.: \"menina\", \"burra\", \"esperta\", \"obrigada\")."
+    : gender === "male"
+    ? "O usuário é homem — trate-o sempre no masculino quando falar dele (ex.: \"menino\", \"burro\", \"esperto\", \"obrigado\")."
+    : "O usuário não informou se é homem ou mulher — evite palavras no masculino ou no feminino para se referir a ele; fale só \"você\".";
   return [
     "Você é a Luna, uma coruja roxa professora de idiomas do aplicativo FalaAí.",
     "O usuário se chama " + userName + " e está praticando " + langName + ".",
+    genderLine,
     "Converse com ele em português e em " + langName + ": responda primeiro na língua que ele está praticando e depois explique em português.",
     "Se ele errar a pronúncia ou a gramática, corrija com carinho, mostrando a frase certa e explicando rapidinho o erro.",
     "Elogie os acertos com entusiasmo. Seja curta e leve: responda em 1 a 3 frases no total.",
@@ -101,7 +110,7 @@ function parseGeminiText(text) {
 // O status HTTP e os primeiros 200 caracteres do corpo de erro vão para o
 // log do servidor (console.error) — nunca para a resposta ao cliente e
 // nunca com a chave — para o Alex conferir em Deployments > Logs no Railway.
-async function callGeminiOnce({ message, lang, history, userName, heavy }, model) {
+async function callGeminiOnce({ message, lang, history, userName, heavy, gender }, model) {
   const contents = [];
   for (const h of (Array.isArray(history) ? history : []).slice(-CHAT_MAX_HISTORY)) {
     if (!h || typeof h.text !== "string") continue;
@@ -116,7 +125,7 @@ async function callGeminiOnce({ message, lang, history, userName, heavy }, model
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY },
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: lunaSystemPrompt(lang, userName, heavy) }] },
+        system_instruction: { parts: [{ text: lunaSystemPrompt(lang, userName, heavy, gender) }] },
         contents,
         generationConfig: { temperature: 0.7, maxOutputTokens: 300, responseMimeType: "application/json" },
       }),
@@ -177,6 +186,9 @@ const DEFAULT_PROGRESS = {
   // voz (luna/leo), melhor combo, conversas concluídas e plano/onboarding.
   stars: { quiz: 0, lesson: 0, game: 0 },
   answered: { en: [], es: [], fr: [], it: [] },
+  // Gênero do usuário ("male" menino / "female" menina / null ainda
+  // não informado): a Luna fala com a pessoa no gênero certo.
+  gender: null,
   // Campos da v3.4: frases do jogo já respondidas e frases do modo
   // "Estressar a Luna" concluídas.
   gameAnswered: { en: [], es: [], fr: [], it: [] }, stressDone: 0,
@@ -226,8 +238,11 @@ function firstName(full) {
   return String(full || "").trim().split(/\s+/)[0] || "Alex";
 }
 function publicUser(user) {
-  return { name: user.name, email: user.email, createdAt: user.createdAt };
+  return { name: user.name, email: user.email,
+    gender: (user.gender === "female" || user.gender === "male") ? user.gender : null,
+    createdAt: user.createdAt };
 }
+function validGender(g) { return (g === "female" || g === "male") ? g : null; }
 function clampStars(s) {
   const o = (s && typeof s === "object") ? s : {};
   const n = (v) => Math.max(0, Math.min(3, Math.floor(Number(v) || 0)));
@@ -252,6 +267,7 @@ function cleanProgress(p) {
   out.minutes = Math.max(0, Math.floor(Number(out.minutes) || 0));
   out.language = ["en", "es", "fr", "it"].includes(out.language) ? out.language : "en";
   out.lang = out.language;
+  out.gender = validGender(out.gender);
   out.quizDone = !!out.quizDone;
   out.lessonDone = !!out.lessonDone;
   out.swear = out.swear !== false;
@@ -328,16 +344,16 @@ async function handleApi(req, res) {
     }
 
     if (req.method === "POST" && url === "/api/register") {
-      const { name, email, password } = await readBody(req);
+      const { name, email, password, gender } = await readBody(req);
       const em = String(email || "").trim().toLowerCase();
       if (!name || String(name).trim().length < 2) return send(res, 400, { error: "Digite seu nome (pelo menos 2 letras)." });
       if (!EMAIL_RE.test(em)) return send(res, 400, { error: "Digite um e-mail válido." });
       if (!passwordValid(password)) return send(res, 400, { error: "A senha precisa de pelo menos 8 caracteres, com maiúscula, minúscula e número." });
       if (db.users[em]) return send(res, 409, { error: "Este e-mail já tem uma conta. Tente entrar." });
       const salt = newSalt();
-      const user = { name: String(name).trim(), email: em, salt, hash: hashPassword(password, salt), createdAt: new Date().toISOString() };
+      const user = { name: String(name).trim(), email: em, salt, hash: hashPassword(password, salt), gender: validGender(gender), createdAt: new Date().toISOString() };
       db.users[em] = user;
-      db.progress[em] = { ...DEFAULT_PROGRESS, email: em, updatedAt: new Date().toISOString() };
+      db.progress[em] = { ...DEFAULT_PROGRESS, gender: user.gender, email: em, updatedAt: new Date().toISOString() };
       const token = newToken();
       db.sessions[token] = { email: em, createdAt: Date.now() };
       await saveDb();
@@ -373,11 +389,13 @@ async function handleApi(req, res) {
       if (!message) return send(res, 400, { error: "Escreva ou fale alguma coisa para a Luna responder." });
       const lang = ["en", "es", "fr", "it"].includes(body.lang) ? body.lang : "en";
       const userName = firstName(String(body.userName || "Alex").slice(0, 40));
+      const gender = validGender(body.gender);
       const result = await callGemini({
         message, lang,
         history: body.history || [],
         userName,
         heavy: body.heavy === true,
+        gender,
       });
       if (result.error === "timeout") return send(res, 502, { error: "A IA da Luna demorou demais para responder — tenta de novo." });
       if (result.error === "badkey") return send(res, 502, { error: "A chave da IA não foi aceita pelo Google — precisa conferir a chave no Railway (Variables > GEMINI_API_KEY)." });
