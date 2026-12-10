@@ -2339,7 +2339,7 @@
     var isPT = (lang||"").toLowerCase().indexOf("pt")===0;
     var u = new SpeechSynthesisUtterance(cleanForSpeech(text));
     u.onstart = function(){ try { talkTtsActive++; talkRefreshLuna(); } catch(e){} };
-    u.onend = function(){ try { if (talkTtsActive>0) talkTtsActive--; talkRefreshLuna(); } catch(e){} };
+    u.onend = function(){ try { lastTalkSpeechEnd = Date.now(); if (talkTtsActive>0) talkTtsActive--; talkRefreshLuna(); } catch(e){} };
     u.onerror = u.onend;
     u.lang = lang;
     u.rate = (typeof rate === "number") ? rate : (isPT ? voiceState.ptRate : 0.92);
@@ -2364,7 +2364,7 @@
   }
   function hasWebTTS(){ return ("speechSynthesis" in window); }
   function cancelSpeech(){
-    try { talkTtsActive = 0; talkTimerUntil = 0; } catch(e){}
+    try { talkTtsActive = 0; talkTimerUntil = 0; lastTalkSpeechEnd = Date.now(); } catch(e){}
     try { hideLunaCaption(); } catch(e){}
     try { talkRefreshLuna(); } catch(e){}
     try { if (window.AndroidTTS) window.AndroidTTS.stop(); } catch(e){}
@@ -2677,6 +2677,7 @@
   function listen(onResult, onState, opts){
     opts = opts || {};
     var onPartial = opts.onPartial || null, onBlocked = opts.onBlocked || null;
+    var onSilent = opts.onSilent || null, onDup = opts.onDup || null;
     var auto = !!opts.auto, quiet = !!opts.quiet;
     var maxSilent = (typeof opts.maxSilent === "number") ? opts.maxSilent : 3;
     var turn = { stopped:false, delivered:false, silent:0, starts:0, restartTimer:null, timeoutTimer:null, webRec:null, lang:langMeta().rec };
@@ -2692,20 +2693,23 @@
     }
     function deliver(txt){
       if (turn.stopped || turn.delivered) return;
-      if (isDupHeard(txt)){ finish(); return; }
+      if (isDupHeard(txt)){ finish(); if (onDup) onDup(txt); return; }
       turn.delivered = true;
       finish();
       if (onResult) onResult(txt || "");
     }
     function block(reason){
       finish();
+      /* v3.6: tempo esgotado sem fala é silêncio, não erro — quem chamou
+         decide se espera mais ou pergunta de novo, sem a Luna responder sozinha. */
+      if (reason === "timeout" && onSilent){ onSilent(); return; }
       if (onBlocked) onBlocked(reason);
       else if (reason === "timeout") toast("Demorou demais para ouvir — digite a resposta.");
       else toast("Microfone não autorizado. Ative em Configurações > Apps > FalaAí > Permissões > Microfone — ou digite a resposta.");
     }
     function scheduleRestart(){
       if (turn.stopped || turn.delivered) return;
-      if (!auto || turn.silent >= maxSilent || turn.starts >= 6){ finish(); if (auto && !quiet) toast("Não ouvi nada — toque no microfone ou digite a resposta."); return; }
+      if (!auto || turn.silent >= maxSilent || turn.starts >= 6){ finish(); if (onSilent) onSilent(); else if (auto && !quiet) toast("Não ouvi nada — toque no microfone ou digite a resposta."); return; }
       turn.silent++;
       turn.restartTimer = setTimeout(function(){ if (!turn.stopped && !turn.delivered) startOnce(); }, 350);
     }
@@ -2800,6 +2804,7 @@
   function lunaListenStatus(stage, text){
     var msg = "";
     if (stage === "listening") msg = "🎤 Ouvindo… fala agora!";
+    else if (stage === "waiting") msg = "🎤 Sua vez — estou te ouvindo";
     else if (stage === "heard") msg = "Entendi: “" + (text || "") + "”";
     else if (stage === "answering") msg = "💬 Respondendo…";
     else if (stage === "failed") msg = "⚠️ " + (text || "Não consegui ouvir.");
@@ -2890,7 +2895,7 @@
     (function poll(){
       if (!stillOkFn()) return;
       if (lunaQuiet()){ rearmMicOnce(key, clickFn, stillOkFn); return; }
-      if (++tries < 8) setTimeout(poll, 700);
+      if (++tries < 20) setTimeout(poll, 700); /* v3.6: espera até ~14 s a Luna terminar de falar */
     })();
   }
 
@@ -4079,6 +4084,7 @@
   }
   function videoAsk(){
     var s = VIDEO_TALK[talkVideoStep]; if (!s) return;
+    talkStepAskedAt = Date.now(); talkWaitPromptedStep = -1;
     var bt = $("talkBubbleText"); if (bt) bt.textContent = s.q;
     var bp = $("talkBubblePt"); if (bp) bp.textContent = s.qPt;
     updateTalkProgress();
@@ -4496,6 +4502,7 @@
   var talkStep = 0, talkStarted = false, talkBusy = false, talkMissStreak = 0;
   var talkListenTurn = null, talkAutoMicBlocked = false, talkAutoMicTimer = null, talkNextListenAuto = false, talkTypedRecently = false;
   var talkTtsActive = 0, talkTimerUntil = 0, talkMoodTimer = null;
+  var lastTalkSpeechEnd = 0; /* v3.6: instante em que a voz da Luna terminou de fato (onend do TTS) */
 
   /* v2.4 — Luna da conversa guiada da lição (fase 2): mesma animação
      da aba Conversar — bico se mexendo enquanto fala, feliz no acerto,
@@ -4565,10 +4572,11 @@
     var talking = talkTtsActive > 0 || Date.now() < talkTimerUntil;
     applyLunaTalking(talking);
     var st = $("talkLunaStatus");
-    if (st) st.textContent = talking ? (personaName() + " está falando…") : (el.classList.contains("listening") ? "Ouvindo você…" : "Pronta para conversar");
+    if (st) st.textContent = talking ? (personaName() + " está falando…") : (talkListenTurn ? "Sua vez — estou te ouvindo" : (el.classList.contains("listening") ? "Ouvindo você…" : "Pronta para conversar"));
     var fs = $("fullLunaStatus"); if (fs) fs.textContent = talking ? (personaName() + " está falando…") : "Pronta para conversar";
   }
   function talkLunaSay(text){
+    noteLunaSaid(text);
     showLunaCaption(text);
     var ms = Math.min(12000, 700 + (text||"").length * 70);
     talkTimerUntil = Date.now() + ms;
@@ -4635,14 +4643,20 @@
   /* v3.4 — a Luna só é ouvida quando ela TERMINOU de falar: o microfone
      nunca abre enquanto ela fala (senão ele ouve a voz dela e a conversa
      entra em loop, repetindo a mesma pergunta). */
-  function lunaQuiet(){ try { return talkTtsActive === 0 && Date.now() >= talkTimerUntil; } catch(e){ return true; } }
+  function webTtsSpeaking(){ try { return !!(window.speechSynthesis && window.speechSynthesis.speaking); } catch(e){ return false; } }
+  /* v3.6 — a Luna só é considerada quieta quando terminou de falar DE
+     FATO: antes valia só a estimativa de tempo (talkTimerUntil), que
+     subestimava falas longas — o microfone abria no meio da fala dela,
+     ouvia a própria voz como resposta e ela "respondia sozinha". Agora
+     exige também TTS parado e 500 ms de silêncio após o fim real. */
+  function lunaQuiet(){ try { return talkTtsActive === 0 && Date.now() >= talkTimerUntil && !webTtsSpeaking() && (Date.now() - lastTalkSpeechEnd >= 500); } catch(e){ return true; } }
   function autoOpenTalkMic(){
     if (typeof stressMode !== "undefined" && stressMode) return;
     if (!talkStarted || talkBusy || talkAutoMicBlocked || talkListenTurn) return;
     if (talkTypedRecently) return;
     if (!lunaQuiet()){
       var n = (autoOpenTalkMic._tries || 0) + 1; autoOpenTalkMic._tries = n;
-      if (n <= 14) setTimeout(autoOpenTalkMic, 700); /* v3.5: espera até ~10 s a Luna terminar de falar */
+      if (n <= 24) setTimeout(autoOpenTalkMic, 700); /* v3.6: espera até ~17 s a Luna terminar de falar */
       return;
     }
     autoOpenTalkMic._tries = 0;
@@ -4661,6 +4675,7 @@
   function talkAsk(){
     var steps = talkSteps();
     if (talkStep >= steps.length) return;
+    talkStepAskedAt = Date.now(); talkWaitPromptedStep = -1;
     var s = steps[talkStep];
     var nm = (typeof currentUser !== "undefined" && currentUser && currentUser.name) ? firstNameOf(currentUser.name) : "Alex";
     var q = s.q.replace("{name}", nm);
@@ -4805,6 +4820,98 @@
   var fcBtn = $("fullClose"); if (fcBtn) fcBtn.addEventListener("click", closeFullLuna);
   $("talkSend").addEventListener("click", function(){ talkLastViaMic = false; talkTypedRecently = true; if (talkListenTurn){ talkListenTurn.stop(); talkListenTurn = null; } talkReply($("talkType").value); });
   $("talkType").addEventListener("keydown", function(e){ if (e.key === "Enter"){ talkLastViaMic = false; talkTypedRecently = true; if (talkListenTurn){ talkListenTurn.stop(); talkListenTurn = null; } talkReply($("talkType").value); } });
+  /* ---------- v3.6 — a Luna espera você falar (não responde sozinha) ----------
+     Causa do bug: o microfone abria no meio da fala da Luna (a estimativa
+     de tempo subestimava falas longas), ouvia a voz dela pelo alto-falante
+     e entregava a própria pergunta como se fosse a resposta do usuário —
+     ela perguntava e respondia sozinha. Agora: (1) o microfone só abre
+     quando ela terminou de falar de fato (lunaQuiet com TTS real);
+     (2) o que ela acabou de dizer, ouvido de volta, é descartado como
+     eco — exceto quando é a resposta certa esperada (no modo vídeo e na
+     conversa guiada o usuário repete a frase-modelo, e isso VALE);
+     (3) silêncio não dispara resposta nem avanço: ela espera e, só
+     depois de 15 s sem fala, pergunta de novo "estou te esperando". */
+  var talkWaitPromptedStep = -1, talkStepAskedAt = 0;
+  function talkReopenMic(key){
+    delete rearmDone[key];
+    rearmMicWhenQuiet(key, function(){ var b = $("talkMic"); if (b) b.click(); }, function(){ return talkStarted && !talkBusy && !talkListenTurn; });
+  }
+  function talkWaiting(){
+    lunaListenStatus("waiting");
+    talkRefreshLuna();
+  }
+  function talkSilence(){
+    /* Silêncio: NÃO responde e NÃO avança. Espera quieto; só depois de
+       15 s sem fala ela pergunta de novo — e continua esperando. */
+    var elapsed = Date.now() - (talkStepAskedAt || Date.now());
+    if (elapsed < 15000){
+      talkWaiting();
+      talkReopenMic("wait-" + talkStep);
+      return;
+    }
+    if (talkWaitPromptedStep !== talkStep){
+      talkWaitPromptedStep = talkStep;
+      var sayPt = "Estou te esperando, pode falar quando quiser.";
+      talkLunaSay(sayPt);
+      speakPT(sayPt);
+      talkReopenMic("wait2-" + talkStep);
+      return;
+    }
+    talkWaiting();
+    talkReopenMic("wait-" + talkStep);
+  }
+  function talkEcho(){
+    /* A Luna ouviu a própria voz de volta: descarta, sem contar erro,
+       sem avançar e sem responder — só espera a vez do usuário. */
+    lunaListenStatus("failed", "Ouvi só a minha própria voz — agora é a sua vez, pode falar!");
+    talkReopenMic("echo-" + talkStep);
+  }
+  var lunaSaidRecent = [];
+  function noteLunaSaid(text){
+    var n = normalize(text || "");
+    if (!n) return;
+    lunaSaidRecent.push({ n: n, at: Date.now() });
+    if (lunaSaidRecent.length > 4) lunaSaidRecent.shift();
+  }
+  /* Expande contrações só para comparar eco/resposta esperada: "what's"
+     e "what is" são a mesma fala — sem isso o eco escapava quando o
+     reconhecedor devolvia a forma expandida (e vice-versa). */
+  var ECHO_CONTRACTIONS = { "what's":"what is", "i'm":"i am", "don't":"do not", "dont":"do not", "it's":"it is", "that's":"that is", "you're":"you are", "we're":"we are", "they're":"they are", "he's":"he is", "she's":"she is", "can't":"can not", "won't":"will not", "isn't":"is not", "aren't":"are not", "wasn't":"was not", "weren't":"were not", "haven't":"have not", "hasn't":"has not", "didn't":"did not", "doesn't":"does not", "wouldn't":"would not", "couldn't":"could not", "shouldn't":"should not", "let's":"let us", "i've":"i have", "you've":"you have", "we've":"we have", "they've":"they have", "i'll":"i will", "you'll":"you will", "he'll":"he will", "she'll":"she will", "we'll":"we will", "they'll":"they will", "i'd":"i would", "you'd":"you would", "he'd":"he would", "she'd":"she would", "we'd":"we would", "they'd":"they would" };
+  function expandContractions(s){
+    return (s || "").split(" ").map(function(w){ return ECHO_CONTRACTIONS[w] || w; }).join(" ");
+  }
+  function heardMatchesExpected(txt){
+    var n = expandContractions(normalize(txt || ""));
+    if (!n) return false;
+    if (talkVideoMode){
+      var s = VIDEO_TALK[talkVideoStep];
+      if (s && (s.correctKeys || []).some(function(k){ return n.indexOf(expandContractions(normalize(k))) >= 0; })) return true;
+      return false;
+    }
+    var steps = talkSteps();
+    var st = steps[talkStep];
+    if (st && (st.keys || []).some(function(k){ return n.indexOf(expandContractions(normalize(k))) >= 0; })) return true;
+    return !!(st && st.any);
+  }
+  function heardIsEcho(txt){
+    var n = expandContractions(normalize(txt || ""));
+    if (!n) return false;
+    if (heardMatchesExpected(txt)) return false;
+    var words = n.split(" ").filter(Boolean);
+    if (!words.length) return false;
+    var now = Date.now();
+    for (var i = 0; i < lunaSaidRecent.length; i++){
+      var r = lunaSaidRecent[i];
+      if (now - r.at > 30000) continue;
+      var rn = expandContractions(r.n);
+      if (rn.indexOf(n) >= 0 || n.indexOf(rn) >= 0) return true;
+      var rw = rn.split(" ").filter(Boolean);
+      var hits = 0;
+      words.forEach(function(w){ if (rw.indexOf(w) >= 0) hits++; });
+      if (words.length >= 2 && hits / words.length >= 0.6) return true;
+    }
+    return false;
+  }
   $("talkMic").addEventListener("click", function(){
     var btn = $("talkMic");
     var isAuto = talkNextListenAuto; talkNextListenAuto = false;
@@ -4814,16 +4921,10 @@
     if (!isAuto) cancelSpeech(); /* toque manual: a Luna para de falar para não ouvir a própria voz */
     talkListenTurn = listen(function(txt){
       talkListenTurn = null;
-      if (!normalize(txt)){
-        /* v3.5 — a Luna SEMPRE responde: pede para repetir em voz e por
-           escrito, e o microfone reabre quando ela termina de falar. */
-        var key = (talkVideoMode ? "video-" : "talk-") + (talkVideoMode ? talkVideoStep : talkStep);
-        if (lunaNoHear(key, talkVideoMode ? "video" : "talk")){
-          delete rearmDone[key];
-          rearmMicWhenQuiet(key, function(){ var b = $("talkMic"); if (b) b.click(); }, function(){ return talkStarted && !talkBusy && !talkListenTurn; });
-        }
-        return;
-      }
+      /* v3.6 — vazio é silêncio (espera, não responde); o que a Luna
+         acabou de dizer, ouvido de volta, é eco (descarta, não avança). */
+      if (!normalize(txt)){ talkSilence(); return; }
+      if (heardIsEcho(txt)){ talkEcho(); return; }
       lunaListenStatus("heard", txt);
       if (el) el.classList.remove("listening");
       talkRefreshLuna();
@@ -4833,18 +4934,18 @@
       if (!on) talkListenTurn = null;
       btn.classList.toggle("listening", on);
       if (el) el.classList.toggle("listening", on);
-      if (on) lunaListenStatus("listening");
+      if (on) lunaListenStatus("waiting");
       talkRefreshLuna();
-    }, { auto:true, maxSilent:3, quiet:isAuto,
+    }, { auto:true, maxSilent:3, quiet:isAuto, onSilent:talkSilence, onDup:talkEcho,
       onPartial:function(txt){
         var h = $("talkHeard"); if (h){ h.innerHTML = "Você está dizendo: <b></b>"; h.querySelector("b").textContent = "“" + txt + "”"; }
         var vh = $("vtHeard"); if (vh && vtActive) vh.textContent = "Você está dizendo: “" + txt + "”";
       },
       onBlocked:function(reason){
-        /* v3.5 — a Luna responde explicando o motivo, em voz e por
-           escrito, e a digitação fica aberta. Só bloqueia o microfone
-           automático de vez quando é falta de permissão ou
-           reconhecimento indisponível; erro de rede/tempo volta a tentar. */
+        /* v3.6 — tempo esgotado / nada entendido é silêncio: espera, sem
+           a Luna responder sozinha. Erro de verdade (permissão, rede,
+           indisponível) continua com a explicação em voz e por escrito. */
+        if (reason === "timeout" || reason === "nomatch"){ talkSilence(); return; }
         lunaBlockedReply(talkVideoMode ? "video" : "talk", reason);
         if (reason === "permission" || reason === "unavailable") talkAutoMicBlocked = true;
       }
@@ -4884,7 +4985,7 @@
   /* Com TTS nativo vale o sinal real de início/fim (o timer estimado
      atrasa o microfone: ele superestima a fala em ~3 s). Sem ponte
      nativa, o timer estimado é o único sinal que existe. */
-  function vtIsTalking(){ try { if (hasNativeTTS()) return talkTtsActive > 0; return talkTtsActive > 0 || Date.now() < talkTimerUntil; } catch(e){ return false; } }
+  function vtIsTalking(){ try { return !lunaQuiet(); } catch(e){ return false; } }
   var vtQuietPolls = 0;
   function vtIsListening(){
     var tl = talkLunaEl(); return !!(tl && tl.classList.contains("listening"));
