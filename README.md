@@ -36,6 +36,42 @@ localmente (ver “Correr localmente”).
   principal abaixo usa **PHP** (o que quase toda a hospedagem partilhada
   tem) e o Node fica como alternativa.
 
+## IA da Luna (Google Gemini) — ela responde livremente
+
+Sem IA, a Luna só entende as respostas já programadas (conversa guiada,
+armadilhas, quiz): se o Alex falar qualquer outra coisa, ela não sabe o
+que responder. Com a IA ligada, quando a resposta foge do roteiro, o
+frontend chama `POST /api/chat` e a Luna responde livremente, corrige a
+pronúncia/gramática com carinho e continua a conversa — em voz alta e por
+escrito, com a legenda ao vivo e o fluxo Ouvindo/Entendi/Respondendo.
+Sem a chave configurada, o servidor devolve 503 e a Luna continua no
+modo guiado, sem travar e sem silêncio.
+
+**Como ligar (o Alex cria a chave — ninguém criou por ele):**
+1. Entra em https://aistudio.google.com com a conta Google dele e clica
+   em **“Get API key” → “Create API key”** (o plano gratuito do Google AI
+   Studio chega para testar; se o uso crescer, o Google cobra por uso —
+   o modelo `gemini-2.0-flash` é o mais barato/rápido).
+2. Copia a chave (começa por `AIza...`). **Não manda a chave no chat nem
+   a publica no GitHub** — ela fica só nas variáveis do Railway.
+3. No Railway, abre o serviço **web → Variables → “+ New Variable”**,
+   nome `GEMINI_API_KEY`, valor a chave, e clica em **Deploy** (o serviço
+   reinicia sozinho com a chave).
+4. Testa: `curl -s -X POST <url-do-railway>/api/chat -H 'Content-Type: application/json' -d '{"message":"Hi Luna, I am learning English","lang":"en"}'` — deve devolver `{"reply_pt":...,"reply_lang":...,"correction":...}`.
+   Sem a chave, o mesmo comando devolve 503 com a mensagem em português.
+5. Localmente, copia `.env.example` para `.env` e preenche
+   `GEMINI_API_KEY=` (o `.env` nunca vai para o GitHub — está no
+   `.gitignore`).
+
+Detalhes técnicos: `POST /api/chat {message, lang, history?, userName?, heavy?}`
+não exige login; limita a mensagem a 500 caracteres, o histórico às
+últimas 8 trocas e 20 chamadas por minuto por IP. O prompt do sistema
+está em `server.js` (`lunaSystemPrompt`): Luna, coruja professora,
+responde na língua praticada + português, corrige com carinho, elogia,
+resposta curta (1 a 3 frases), palavrão só no modo pesado. A chave é
+enviada ao Google no cabeçalho `x-goog-api-key` e **nunca** aparece em
+log, ficheiro ou resposta do servidor.
+
 ## Antes de subir: confirmar no painel (central.obaradios.com.br)
 
 Entra no painel e confirma estes 4 pontos — sem credenciais não dá para
@@ -196,9 +232,10 @@ hospedagem com os comandos do Plano A, passo 5, antes de apontar o APK**.
 
 - **Backend Node** (`server.js`, zero dependências): `POST /api/register`,
   `/api/login`, `/api/logout`, `GET /api/me`, `POST /api/progress`,
-  `GET /api/ranking`, `GET /health`. Senha com `scrypt` + salt; token de
-  sessão aleatório (30 dias); banco JSON em `data/falaai.json` com escrita
-  atómica.
+  `GET /api/ranking`, `GET /health` e `POST /api/chat` (IA da Luna via
+  Gemini — ver “IA da Luna (Google Gemini)” acima). Senha com
+  `scrypt` + salt; token de sessão aleatório (30 dias); banco JSON em
+  `data/falaai.json` com escrita atómica.
 - **Backend PHP** (`public/api.php`): a mesma API, senha com
   `password_hash()` (bcrypt); MySQL se houver `config.php`/variáveis de
   ambiente, senão SQLite (`data/falaai.sqlite`, tabelas criadas sozinhas).

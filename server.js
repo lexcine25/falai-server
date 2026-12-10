@@ -8,6 +8,10 @@
  * - GET  /api/me       (Bearer)                 -> 200 {user, progress}
  * - POST /api/progress (Bearer) {progress}      -> 200 {progress}
  * - GET  /api/ranking                           -> 200 {ranking:[{name,xp,level}]}
+ * - POST /api/chat     {message, lang, history?, userName?, heavy?}
+ *                                              -> 200 {reply_pt, reply_lang, correction}
+ *   (IA da Luna via Google Gemini, chave em GEMINI_API_KEY. Sem chave
+ *    devolve 503 e o app continua no modo guiado, sem travar.)
  * - GET  /health                                -> 200 {ok:true}
  *
  * Senhas: scrypt com salt aleatório (nunca em texto puro).
@@ -31,6 +35,104 @@ const DATA_FILE = path.join(DATA_DIR, "falaai.json");
 const PUBLIC_DIR = path.join(__dirname, "public");
 const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 dias
 
+// ---------- IA da Luna (Google Gemini) ----------
+// Chave NUNCA em código, log ou resposta: só na variável de ambiente
+// GEMINI_API_KEY (no Railway: Variables). Sem ela, /api/chat devolve
+// 503 e o app continua no modo guiado.
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" +
+  encodeURIComponent(GEMINI_MODEL) + ":generateContent";
+const CHAT_MAX_MSG = 500;
+const CHAT_MAX_HISTORY = 8;
+// Anti-abuso simples: 20 chamadas de /api/chat por minuto por IP.
+const chatRate = new Map();
+function chatRateOk(ip) {
+  const now = Date.now();
+  const arr = (chatRate.get(ip) || []).filter((t) => now - t < 60000);
+  if (arr.length >= 20) { chatRate.set(ip, arr); return false; }
+  arr.push(now);
+  chatRate.set(ip, arr);
+  return true;
+}
+const LANG_NAMES = { en: "inglês", es: "espanhol", fr: "francês", it: "italiano" };
+function lunaSystemPrompt(lang, userName, heavy) {
+  const langName = LANG_NAMES[lang] || "inglês";
+  return [
+    "Você é a Luna, uma coruja roxa professora de idiomas do aplicativo FalaAí.",
+    "O usuário se chama " + userName + " e está praticando " + langName + ".",
+    "Converse com ele em português e em " + langName + ": responda primeiro na língua que ele está praticando e depois explique em português.",
+    "Se ele errar a pronúncia ou a gramática, corrija com carinho, mostrando a frase certa e explicando rapidinho o erro.",
+    "Elogie os acertos com entusiasmo. Seja curta e leve: responda em 1 a 3 frases no total.",
+    heavy
+      ? "O usuário ligou o modo pesado ('Luna sem filtro'): pode xingar de brincadeira, em português, como uma amiga brava e engraçada — sem ofensa real, sem humilhação, sempre com carinho no fim."
+      : "Não use palavrão nenhum.",
+    "Nunca diga que você é uma IA do Google ou de outra empresa: você é a Luna, a coruja do FalaAí.",
+    "Responda SOMENTE com um JSON válido, sem nenhum texto fora dele, neste formato exato:",
+    "{\"reply_lang\": \"sua resposta na língua praticada\", \"reply_pt\": \"a mesma resposta explicada em português\", \"correction\": \"a frase certa do usuário, ou null se ele não errou nada\"}",
+  ].join("\n");
+}
+function parseGeminiText(text) {
+  const clean = String(text || "").replace(/```json|```/g, "").trim();
+  const start = clean.indexOf("{");
+  const end = clean.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    const j = JSON.parse(clean.slice(start, end + 1));
+    if (typeof j.reply_pt !== "string" && typeof j.reply_lang !== "string") return null;
+    return {
+      reply_pt: String(j.reply_pt || j.reply_lang || "").slice(0, 600),
+      reply_lang: String(j.reply_lang || j.reply_pt || "").slice(0, 600),
+      correction: (typeof j.correction === "string" && j.correction) ? j.correction.slice(0, 300) : null,
+    };
+  } catch (e) { return null; }
+}
+async function callGemini({ message, lang, history, userName, heavy }) {
+  const contents = [];
+  for (const h of (Array.isArray(history) ? history : []).slice(-CHAT_MAX_HISTORY)) {
+    if (!h || typeof h.text !== "string") continue;
+    contents.push({ role: h.role === "luna" ? "model" : "user", parts: [{ text: h.text.slice(0, CHAT_MAX_MSG) }] });
+  }
+  contents.push({ role: "user", parts: [{ text: message }] });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
+  let res;
+  try {
+    res = await fetch(GEMINI_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: lunaSystemPrompt(lang, userName, heavy) }] },
+        contents,
+        generationConfig: { temperature: 0.7, maxOutputTokens: 300, responseMimeType: "application/json" },
+      }),
+      signal: ctrl.signal,
+    });
+  } catch (e) {
+    clearTimeout(timer);
+    return { error: "timeout" };
+  }
+  clearTimeout(timer);
+  if (!res.ok) {
+    if (res.status === 400 || res.status === 403) return { error: "badkey" };
+    if (res.status === 429) return { error: "busy" };
+    return { error: "upstream" };
+  }
+  let data;
+  try { data = await res.json(); } catch (e) { return { error: "upstream" }; }
+  const text = data && data.candidates && data.candidates[0] && data.candidates[0].content &&
+    data.candidates[0].content.parts && data.candidates[0].content.parts.map((p) => p.text || "").join("");
+  const parsed = parseGeminiText(text);
+  if (!parsed) {
+    // A IA respondeu, mas fora do JSON esperado: usa o texto cru como
+    // resposta em português, sem quebrar o app.
+    const raw = String(text || "").replace(/```/g, "").trim().slice(0, 600);
+    if (!raw) return { error: "upstream" };
+    return { reply_pt: raw, reply_lang: raw, correction: null };
+  }
+  return parsed;
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DEFAULT_PROGRESS = {
   xp: 0, coins: 0, level: null, language: "en", minutes: 0,
@@ -39,6 +141,9 @@ const DEFAULT_PROGRESS = {
   // voz (luna/leo), melhor combo, conversas concluídas e plano/onboarding.
   stars: { quiz: 0, lesson: 0, game: 0 },
   answered: { en: [], es: [], fr: [], it: [] },
+  // Campos da v3.4: frases do jogo já respondidas e frases do modo
+  // "Estressar a Luna" concluídas.
+  gameAnswered: { en: [], es: [], fr: [], it: [] }, stressDone: 0,
   voicePersona: "luna", bestCombo: 0, talkDone: 0, onboarding: null,
 };
 
@@ -118,6 +223,8 @@ function cleanProgress(p) {
   out.level = out.level || null;
   out.stars = clampStars(out.stars);
   out.answered = clampAnswered(out.answered);
+  out.gameAnswered = clampAnswered(out.gameAnswered);
+  out.stressDone = Math.max(0, Math.floor(Number(out.stressDone) || 0));
   out.voicePersona = out.voicePersona === "leo" ? "leo" : "luna";
   out.bestCombo = Math.max(0, Math.floor(Number(out.bestCombo) || 0));
   out.talkDone = Math.max(0, Math.floor(Number(out.talkDone) || 0));
@@ -214,6 +321,33 @@ async function handleApi(req, res) {
       db.sessions[token] = { email: em, createdAt: Date.now() };
       await saveDb();
       return send(res, 200, { token, user: publicUser(user), progress: cleanProgress(db.progress[em]) });
+    }
+
+    // ---------- IA da Luna (não exige login; a conversa é do app) ----------
+    if (req.method === "POST" && url === "/api/chat") {
+      if (!GEMINI_API_KEY) {
+        return send(res, 503, { aiConfigured: false, error: "A IA da Luna ainda não foi configurada. Peça ao Alex para colocar a chave do Gemini no Railway (Variables > GEMINI_API_KEY) — enquanto isso, a Luna continua no modo guiado." });
+      }
+      const ip = (req.socket && req.socket.remoteAddress) || "unknown";
+      if (!chatRateOk(ip)) {
+        return send(res, 429, { error: "A Luna está recebendo muitas mensagens de uma vez — espera um pouquinho e fala de novo." });
+      }
+      const body = await readBody(req);
+      const message = String(body.message || "").trim().slice(0, CHAT_MAX_MSG);
+      if (!message) return send(res, 400, { error: "Escreva ou fale alguma coisa para a Luna responder." });
+      const lang = ["en", "es", "fr", "it"].includes(body.lang) ? body.lang : "en";
+      const userName = firstName(String(body.userName || "Alex").slice(0, 40));
+      const result = await callGemini({
+        message, lang,
+        history: body.history || [],
+        userName,
+        heavy: body.heavy === true,
+      });
+      if (result.error === "timeout") return send(res, 502, { error: "A IA da Luna demorou demais para responder — tenta de novo." });
+      if (result.error === "badkey") return send(res, 502, { error: "A chave da IA não foi aceita pelo Google — precisa conferir a chave no Railway (Variables > GEMINI_API_KEY)." });
+      if (result.error === "busy") return send(res, 502, { error: "A IA da Luna está ocupada agora — tenta de novo daqui a pouco." });
+      if (result.error) return send(res, 502, { error: "A IA da Luna não respondeu agora — tenta de novo." });
+      return send(res, 200, { aiConfigured: true, reply_pt: result.reply_pt, reply_lang: result.reply_lang, correction: result.correction });
     }
 
     // Rotas com token:
