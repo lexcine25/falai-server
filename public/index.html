@@ -224,7 +224,7 @@
   .chat-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; align-items:center}
 
   /* ---------- Conversar com a Luna (aba nova, v2.3) ----------
-     A Luna aparece grande no topo da conversa, com a boca se mexendo
+     A Luna aparece grande no topo da conversa, com o bico se mexendo
      enquanto ela fala (sincronizado com a voz nativa) e expressões de
      alegria quando a pessoa acerta e de preocupação quando erra. */
   /* v2.4 — a Luna NUNCA some: palco central, grande, em linha própria,
@@ -237,30 +237,21 @@
   .talk-luna svg{position:relative; width:168px; height:160px; display:block; margin:0 auto; animation:lunaBob 3.2s ease-in-out infinite}
   .talk-luna.talking .stage{border-color:var(--violet); box-shadow:0 0 0 5px rgba(108,76,241,.18)}
   @keyframes lunaBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-  .talk-luna .tl-eyes-happy,.talk-luna .tl-mouth-open,.talk-luna .tl-mouth-smile,.talk-luna .tl-mouth-sad{display:none}
-  .talk-luna.talking .tl-mouth-neutral{display:none}
-  .talk-luna.talking .tl-mouth-open{display:block; animation:talkMouth .18s ease-in-out infinite; transform-origin:50% 0; transform-box:fill-box}
-  @keyframes talkMouth{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
-  /* v3.1 — BICO DA LUNA: o bico (triângulo laranja) nunca mexia e a boca
-     (elipse) usava transform-origin:100px 132px com transform-box:fill-box,
-     o que fazia a boca pular para fora do lugar no WebView. Agora o bico
-     também abre/fecha junto com a fala, e a boca abre a partir do topo
-     da própria elipse (50% 0), sem sair do lugar. A regra body.luna-speaking
-     faz TODAS as Lunas da tela (início, onboarding, flutuante, lição, quiz)
-     mexerem o bico enquanto ela fala, não só a da conversa. */
-  .tl-mouth-open,.tl-mouth-smile,.tl-mouth-sad{display:none}
-  .talk-luna.talking .tl-beak,body.luna-speaking .tl-beak{animation:talkBeak .18s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 0}
-  @keyframes talkBeak{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(1.5px) scaleY(.85)}}
-  body.luna-speaking .tl-mouth-neutral{display:none}
-  body.luna-speaking .tl-mouth-open{display:block; animation:talkMouth .18s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 0}
+  .talk-luna .tl-eyes-happy{display:none}
+  /* v3.2 — SÓ O BICO FALA: a boca (elipse) foi removida a pedido do Alex.
+     O bico agora é dividido em duas partes: a de cima (laranja, fixa) e a
+     de baixo (laranja escuro), que desce quando ela fala — o bico abre e
+     fecha de verdade. A regra body.luna-speaking faz TODAS as Lunas da
+     tela (início, onboarding, flutuante, lição, quiz) mexerem o bico
+     enquanto ela fala, não só a da conversa. */
+  .talk-luna.talking .tl-beak,body.luna-speaking .tl-beak{animation:talkBeak .16s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 0}
+  .talk-luna.talking .tl-beak-lower,body.luna-speaking .tl-beak-lower{animation:talkBeakLower .16s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 0}
+  @keyframes talkBeak{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1px) scaleY(1.12)}}
+  @keyframes talkBeakLower{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
   .talk-luna.mood-happy .tl-eyes-normal{display:none}
   .talk-luna.mood-happy .tl-eyes-happy{display:block}
-  .talk-luna.mood-happy .tl-mouth-neutral,.talk-luna.mood-happy .tl-mouth-open{display:none}
-  .talk-luna.mood-happy .tl-mouth-smile{display:block}
   .talk-luna.mood-happy svg{animation:lunaHappy .5s ease}
   @keyframes lunaHappy{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-12px) scale(1.05)}100%{transform:translateY(0) scale(1)}}
-  .talk-luna.mood-sad .tl-mouth-neutral,.talk-luna.mood-sad .tl-mouth-open{display:none}
-  .talk-luna.mood-sad .tl-mouth-sad{display:block}
   .talk-luna.mood-sad svg{animation:none; transform:rotate(-3deg)}
   .talk-luna.listening svg{animation:lunaBob 1.2s ease-in-out infinite}
   /* v3.0 — modo vídeo (igual ao vídeo da Oddi): verde ouvindo, vermelha brava */
@@ -277,11 +268,9 @@
   .talk-chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
   .talk-chip{font:inherit; font-weight:900; font-size:.88rem; padding:9px 14px; border-radius:999px; border:2px solid var(--violet); background:rgba(108,76,241,.10); color:var(--ink); cursor:pointer}
   .talk-chip:hover{background:rgba(108,76,241,.22)}
-  /* Expressão brava (v2.4): sobrancelhas inclinadas, boca aberta, balanço. */
+  /* Expressão brava (v2.4): sobrancelhas inclinadas, bico aberto, balanço. */
   .talk-luna .tl-brows-angry{display:none}
   .talk-luna.mood-angry .tl-brows-angry{display:block}
-  .talk-luna.mood-angry .tl-mouth-neutral,.talk-luna.mood-angry .tl-mouth-smile,.talk-luna.mood-angry .tl-mouth-sad{display:none}
-  .talk-luna.mood-angry .tl-mouth-open{display:block}
   .talk-luna.mood-angry svg{animation:lunaAngry .4s ease infinite alternate}
   @keyframes lunaAngry{from{transform:rotate(-2deg) scale(1)}to{transform:rotate(2deg) scale(1.04)}}
 
@@ -315,6 +304,38 @@
   .reward-row{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:18px 0}
   .reward{background:var(--surface2); border:2px solid var(--line); border-radius:14px; padding:12px 20px; font-weight:900}
   .reward b{font-family:"Baloo 2"; font-size:1.3rem; display:block}
+
+
+  /* ---------- v3.3 — Falar com a Luna por voz (tela cheia) ----------
+     Luna gigante no centro, bico abrindo/fechando enquanto fala (só o
+     bico, sem boca — igual à v3.2), botão de microfone bem grande, ouvir
+     de novo e digitar como reserva. Reaproveita .talk-luna: o bico mexe
+     por body.luna-speaking, igual às outras Lunas. */
+  .voice-talk-card{border:3px solid #22c55e !important; background:rgba(34,197,94,.12) !important}
+  .voice-talk{position:fixed; inset:0; z-index:210; background:linear-gradient(180deg,#0b2113 0%,#122e1e 100%); display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:12px; padding:18px 16px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 20px); text-align:center; overflow:auto; color:#fff}
+  .voice-talk[hidden]{display:none}
+  .voice-talk .vt-close{align-self:flex-end}
+  .voice-talk .talk-luna{width:min(78vw,300px)}
+  .voice-talk .talk-luna .stage{width:min(72vw,260px); height:min(72vw,260px)}
+  .voice-talk .talk-luna .stage .fallback{font-size:130px}
+  .voice-talk .talk-luna svg{width:88%; height:88%}
+  .voice-talk .talk-name{font-size:1.25rem; color:#fff}
+  .voice-talk .talk-status{font-size:.95rem; color:#b9d6c2}
+  .voice-talk-text{max-width:640px}
+  .voice-talk-text p{font-family:"Baloo 2"; font-size:clamp(1.4rem,6vw,2.1rem); font-weight:800; line-height:1.25; color:#fff}
+  .voice-talk-text small{display:block; margin-top:8px; font-size:clamp(1rem,4vw,1.2rem); font-weight:700; color:#b9d6c2}
+  .vt-progress{font-weight:800; color:#b9d6c2; font-size:.95rem}
+  .vt-mic{width:96px; height:96px; border-radius:50%; border:4px solid #bbf7d0; background:#22c55e; color:#fff; cursor:pointer; display:grid; place-items:center; box-shadow:0 6px 0 #15803d; margin:6px auto 0}
+  .vt-mic:active{box-shadow:0 1px 0 #15803d; transform:translateY(3px)}
+  .vt-mic svg{width:40px; height:40px}
+  .vt-mic.listening{animation:pulse 1s infinite; background:#dc2626; border-color:#fecaca; box-shadow:0 6px 0 #991b1b}
+  .vt-heard{min-height:28px; font-weight:800; color:#b9d6c2}
+  .vt-heard b{color:#fff}
+  .voice-talk .type-fallback{width:100%}
+  .voice-talk .type-fallback input{background:#fff}
+  .vt-actions{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+  .vt-actions .btn{min-height:52px; font-size:1.02rem}
+  @media (prefers-reduced-motion: reduce){ .vt-mic.listening{animation:none} }
 
   /* ---------- Ranking ---------- */
   .rank-list{display:grid; gap:10px}
@@ -358,6 +379,14 @@
   }
   .luna-bubble small{display:block; color:var(--muted); font-weight:700; margin-top:2px}
   .luna-bubble.hidden{display:none}
+  /* v3.3 — legenda ao vivo da Luna: enquanto ela fala, o texto aparece
+     aqui sozinho, em letras grandes, sem tocar em nada. Fica acima da
+     barra inferior e à esquerda da Luna flutuante. */
+  .luna-caption{position:fixed; left:12px; right:100px; bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 82px); z-index:220; background:rgba(10,20,14,.94); border:2px solid #22c55e; border-radius:16px; padding:12px 16px; box-shadow:0 8px 24px rgba(0,0,0,.35); text-align:center; animation:lunaBubbleIn .25s ease}
+  .luna-caption[hidden]{display:none}
+  .luna-caption .lc-who{display:block; font-size:.8rem; font-weight:900; color:#86efac; letter-spacing:.04em; margin-bottom:4px}
+  .luna-caption .lc-text{display:block; font-family:"Baloo 2"; font-size:clamp(1.15rem,4.6vw,1.5rem); font-weight:800; line-height:1.3; color:#fff}
+  @media (prefers-reduced-motion: reduce){ .luna-caption{animation:none} }
   @keyframes lunaBubbleIn{from{opacity:0; transform:translateY(6px) scale(.96)} to{opacity:1; transform:none}}
   .luna-avatar-btn{
     width:76px; height:76px; border-radius:50%; border:3px solid var(--violet); background:var(--surface);
@@ -728,7 +757,7 @@
     <h2 id="authTitle">Entre para praticar idiomas falando</h2>
     <p class="auth-sub">Crie sua conta ou entre para acessar o quiz, a lição de fala, o alfabeto e o ranking — em inglês, espanhol, francês e italiano.</p>
     <div class="auth-luna" aria-hidden="true">
-      <svg viewBox="0 0 200 190"><path d="M52 62 L34 26 L74 40 Z" fill="#5438d6"/><path d="M148 62 L166 26 L126 40 Z" fill="#5438d6"/><ellipse cx="100" cy="104" rx="58" ry="66" fill="#6c4cf1"/><ellipse cx="100" cy="126" rx="38" ry="40" fill="#efeaff"/><circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/><circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/><circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/><path class="tl-beak" d="M92 108 Q100 116 108 108 L100 122 Z" fill="#ffb020"/><path class="tl-mouth-neutral" d="M88 134 Q100 142 112 134" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse class="tl-mouth-open" cx="100" cy="136" rx="11" ry="9" fill="#171736"/><path class="tl-mouth-smile" d="M84 132 Q100 148 116 132" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><path class="tl-mouth-sad" d="M88 140 Q100 132 112 140" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".85"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".85"/></svg>
+      <svg viewBox="0 0 200 190"><path d="M52 62 L34 26 L74 40 Z" fill="#5438d6"/><path d="M148 62 L166 26 L126 40 Z" fill="#5438d6"/><ellipse cx="100" cy="104" rx="58" ry="66" fill="#6c4cf1"/><ellipse cx="100" cy="126" rx="38" ry="40" fill="#efeaff"/><circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/><circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/><circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/><path class="tl-beak tl-beak-upper" d="M92 108 Q100 116 108 108 L100 115 Z" fill="#ffb020"/><path class="tl-beak-lower" d="M93 114 L107 114 L100 123 Z" fill="#e8960a"/><circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".85"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".85"/></svg>
       <p>Oi! Eu sou a Luna 🦉<small>Faça login e eu te acompanho em todas as telas, corrigindo em português.</small></p>
     </div>
 
@@ -808,7 +837,7 @@
   <div class="onb-col">
     <div class="onb-progress" aria-hidden="true"><i id="onbBar"></i></div>
     <p class="onb-voice">🔊 A Luna fala tudo em voz alta</p>
-    <div class="onb-luna" id="onbLuna"><svg viewBox="0 0 200 190" role="img" aria-label="Luna, a coruja mascote do app"><path d="M52 62 L34 26 L74 40 Z" fill="#5438d6"/><path d="M148 62 L166 26 L126 40 Z" fill="#5438d6"/><ellipse cx="100" cy="104" rx="58" ry="66" fill="#6c4cf1"/><ellipse cx="100" cy="126" rx="38" ry="40" fill="#efeaff"/><circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/><circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/><circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/><path class="tl-beak" d="M92 108 Q100 116 108 108 L100 122 Z" fill="#ffb020"/><path class="tl-mouth-neutral" d="M88 134 Q100 142 112 134" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse class="tl-mouth-open" cx="100" cy="136" rx="11" ry="9" fill="#171736"/><path class="tl-mouth-smile" d="M84 132 Q100 148 116 132" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><path class="tl-mouth-sad" d="M88 140 Q100 132 112 140" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M44 108 q-16 6 -12 22 q14 2 20 -8 Z" fill="#5438d6"/><path d="M156 108 q16 6 12 22 q-14 2 -20 -8 Z" fill="#5438d6"/><circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".8"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".8"/></svg></div>
+    <div class="onb-luna" id="onbLuna"><svg viewBox="0 0 200 190" role="img" aria-label="Luna, a coruja mascote do app"><path d="M52 62 L34 26 L74 40 Z" fill="#5438d6"/><path d="M148 62 L166 26 L126 40 Z" fill="#5438d6"/><ellipse cx="100" cy="104" rx="58" ry="66" fill="#6c4cf1"/><ellipse cx="100" cy="126" rx="38" ry="40" fill="#efeaff"/><circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/><circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/><circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/><path class="tl-beak tl-beak-upper" d="M92 108 Q100 116 108 108 L100 115 Z" fill="#ffb020"/><path class="tl-beak-lower" d="M93 114 L107 114 L100 123 Z" fill="#e8960a"/><path d="M44 108 q-16 6 -12 22 q14 2 20 -8 Z" fill="#5438d6"/><path d="M156 108 q16 6 12 22 q-14 2 -20 -8 Z" fill="#5438d6"/><circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".8"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".8"/></svg></div>
     <div class="onb-bubbles" id="onbBubbles" aria-hidden="true"><span>Hello!</span><span>Let's talk!</span><span>How are you?</span></div>
     <h2 id="onbTitle">O jeito mais divertido de aprender falando.</h2>
     <p class="onb-sub" id="onbSub">Aprenda falando com a Luna. Sem aula chata, sem professor. É só você e a Luna, conversando.</p>
@@ -834,7 +863,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="mark" aria-hidden="true">
-        <svg viewBox="0 0 200 190"><path d="M52 62 L34 26 L74 40 Z" fill="#5438d6"/><path d="M148 62 L166 26 L126 40 Z" fill="#5438d6"/><ellipse cx="100" cy="104" rx="58" ry="66" fill="#6c4cf1"/><ellipse cx="100" cy="126" rx="38" ry="40" fill="#efeaff"/><circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/><circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/><circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/><path class="tl-beak" d="M92 108 Q100 116 108 108 L100 122 Z" fill="#ffb020"/><path class="tl-mouth-neutral" d="M88 134 Q100 142 112 134" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse class="tl-mouth-open" cx="100" cy="136" rx="11" ry="9" fill="#171736"/><path class="tl-mouth-smile" d="M84 132 Q100 148 116 132" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><path class="tl-mouth-sad" d="M88 140 Q100 132 112 140" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".85"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".85"/></svg>
+        <svg viewBox="0 0 200 190"><path d="M52 62 L34 26 L74 40 Z" fill="#5438d6"/><path d="M148 62 L166 26 L126 40 Z" fill="#5438d6"/><ellipse cx="100" cy="104" rx="58" ry="66" fill="#6c4cf1"/><ellipse cx="100" cy="126" rx="38" ry="40" fill="#efeaff"/><circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/><circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/><circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/><path class="tl-beak tl-beak-upper" d="M92 108 Q100 116 108 108 L100 115 Z" fill="#ffb020"/><path class="tl-beak-lower" d="M93 114 L107 114 L100 123 Z" fill="#e8960a"/><circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".85"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".85"/></svg>
       </span>
       <span>Fala<span class="ai">Aí</span><small id="brandSub">Protótipo MVP · Inglês</small></span>
     </div>
@@ -895,7 +924,7 @@
               <circle class="prog" id="goalRing" cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)"/>
             </svg>
             <span class="luna-face">
-              <svg viewBox="0 0 200 190" role="img" aria-label="Luna, a coruja mascote do app"><path d="M52 62 L34 26 L74 40 Z" fill="#5438d6"/><path d="M148 62 L166 26 L126 40 Z" fill="#5438d6"/><ellipse cx="100" cy="104" rx="58" ry="66" fill="#6c4cf1"/><ellipse cx="100" cy="126" rx="38" ry="40" fill="#efeaff"/><circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/><circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/><circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/><path class="tl-beak" d="M92 108 Q100 116 108 108 L100 122 Z" fill="#ffb020"/><path class="tl-mouth-neutral" d="M88 134 Q100 142 112 134" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse class="tl-mouth-open" cx="100" cy="136" rx="11" ry="9" fill="#171736"/><path class="tl-mouth-smile" d="M84 132 Q100 148 116 132" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><path class="tl-mouth-sad" d="M88 140 Q100 132 112 140" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M44 108 q-16 6 -12 22 q14 2 20 -8 Z" fill="#5438d6"/><path d="M156 108 q16 6 12 22 q-14 2 -20 -8 Z" fill="#5438d6"/><circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".8"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".8"/></svg>
+              <svg viewBox="0 0 200 190" role="img" aria-label="Luna, a coruja mascote do app"><path d="M52 62 L34 26 L74 40 Z" fill="#5438d6"/><path d="M148 62 L166 26 L126 40 Z" fill="#5438d6"/><ellipse cx="100" cy="104" rx="58" ry="66" fill="#6c4cf1"/><ellipse cx="100" cy="126" rx="38" ry="40" fill="#efeaff"/><circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/><circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/><circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/><path class="tl-beak tl-beak-upper" d="M92 108 Q100 116 108 108 L100 115 Z" fill="#ffb020"/><path class="tl-beak-lower" d="M93 114 L107 114 L100 123 Z" fill="#e8960a"/><path d="M44 108 q-16 6 -12 22 q14 2 20 -8 Z" fill="#5438d6"/><path d="M156 108 q16 6 12 22 q-14 2 -20 -8 Z" fill="#5438d6"/><circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".8"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".8"/></svg>
             </span>
           </div>
           <div class="welcome-body">
@@ -964,6 +993,10 @@
           <button type="button" class="practice-card" data-go="speak">
             <span class="practice-icon green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm7-3a7 7 0 0 1-6 6.9V21h3v2H8v-2h3v-2.1A7 7 0 0 1 5 12H3a9 9 0 0 0 9 9 9 9 0 0 0 9-9h-2Z"/></svg></span>
             <span><h3>Lição de fala: <span id="practiceLessonTitle">No café</span></h3><p>7 frases para falar em voz alta</p></span>
+          </button>
+          <button type="button" class="practice-card voice-talk-card" id="voiceTalkHomeBtn">
+            <span class="practice-icon green" aria-hidden="true">🎙️</span>
+            <span><h3>Falar com a Luna por voz</h3><p>Ela fala em voz alta e ouve você — é só falar</p></span>
           </button>
           <button type="button" class="practice-card" data-go="talk">
             <span class="practice-icon purple" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V5a2 2 0 0 1 2-2Zm3 5h10v2H7V8Zm0 4h7v2H7v-2Z"/></svg></span>
@@ -1164,11 +1197,11 @@
                 <ellipse cx="100" cy="126" rx="38" ry="40" fill="#efeaff"/>
                 <g class="tl-eyes-normal"><circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/><circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/><circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/></g>
                 <g class="tl-eyes-happy"><path d="M64 92 q7 -9 14 0 M122 92 q7 -9 14 0" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/></g><g class="tl-brows-angry"><path d="M62 76 L92 86 M138 76 L108 86" stroke="#171736" stroke-width="5" fill="none" stroke-linecap="round"/></g>
-                <path class="tl-beak" d="M92 108 Q100 116 108 108 L100 122 Z" fill="#ffb020"/>
-                <path class="tl-mouth-neutral" d="M88 134 Q100 142 112 134" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/>
-                <ellipse class="tl-mouth-open" cx="100" cy="136" rx="11" ry="9" fill="#171736"/>
-                <path class="tl-mouth-smile" d="M84 132 Q100 148 116 132" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/>
-                <path class="tl-mouth-sad" d="M88 140 Q100 132 112 140" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path class="tl-beak tl-beak-upper" d="M92 108 Q100 116 108 108 L100 115 Z" fill="#ffb020"/><path class="tl-beak-lower" d="M93 114 L107 114 L100 123 Z" fill="#e8960a"/>
+                
+                
+                
+                
                 <circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".85"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".85"/>
               </svg></div>
                 <div class="talk-name">🦉 Luna</div>
@@ -1251,11 +1284,11 @@
                 <ellipse cx="100" cy="126" rx="38" ry="40" fill="#efeaff"/>
                 <g class="tl-eyes-normal"><circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/><circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/><circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/></g>
                 <g class="tl-eyes-happy"><path d="M64 92 q7 -9 14 0 M122 92 q7 -9 14 0" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/></g><g class="tl-brows-angry"><path d="M62 76 L92 86 M138 76 L108 86" stroke="#171736" stroke-width="5" fill="none" stroke-linecap="round"/></g>
-                <path class="tl-beak" d="M92 108 Q100 116 108 108 L100 122 Z" fill="#ffb020"/>
-                <path class="tl-mouth-neutral" d="M88 134 Q100 142 112 134" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/>
-                <ellipse class="tl-mouth-open" cx="100" cy="136" rx="11" ry="9" fill="#171736"/>
-                <path class="tl-mouth-smile" d="M84 132 Q100 148 116 132" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/>
-                <path class="tl-mouth-sad" d="M88 140 Q100 132 112 140" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path class="tl-beak tl-beak-upper" d="M92 108 Q100 116 108 108 L100 115 Z" fill="#ffb020"/><path class="tl-beak-lower" d="M93 114 L107 114 L100 123 Z" fill="#e8960a"/>
+                
+                
+                
+                
                 <circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".85"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".85"/>
               </svg></div>
               <div class="talk-name" id="talkLunaName">🦉 Luna</div>
@@ -1277,6 +1310,7 @@
             <p class="heard" id="talkHeard" style="text-align:left">Responda falando no microfone ou digitando. Cada resposta vale +5 XP — e a Luna elogia quando você acerta.</p>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px">
+            <button class="btn btn-primary" id="voiceTalkBtn">🎙️ Falar com a Luna por voz</button>
             <button class="btn btn-primary" id="talkStart">▶ Começar a conversa</button>
             <button class="btn btn-lime" id="talkVideoBtn">🎬 Conversar igual ao vídeo</button>
             <button class="btn btn-ghost" id="talkHearAgain">🔊 Ouvir a pergunta de novo</button>
@@ -1384,7 +1418,7 @@
       <circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/>
       <circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/>
       <circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/>
-      <path class="tl-beak" d="M92 108 Q100 116 108 108 L100 122 Z" fill="#ffb020"/><path class="tl-mouth-neutral" d="M88 134 Q100 142 112 134" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse class="tl-mouth-open" cx="100" cy="136" rx="11" ry="9" fill="#171736"/><path class="tl-mouth-smile" d="M84 132 Q100 148 116 132" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/><path class="tl-mouth-sad" d="M88 140 Q100 132 112 140" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path class="tl-beak tl-beak-upper" d="M92 108 Q100 116 108 108 L100 115 Z" fill="#ffb020"/><path class="tl-beak-lower" d="M93 114 L107 114 L100 123 Z" fill="#e8960a"/>
       <circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".85"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".85"/>
     </svg>
   </button>
@@ -1416,11 +1450,11 @@
                 <ellipse cx="100" cy="126" rx="38" ry="40" fill="#efeaff"/>
                 <g class="tl-eyes-normal"><circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/><circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/><circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/></g>
                 <g class="tl-eyes-happy"><path d="M64 92 q7 -9 14 0 M122 92 q7 -9 14 0" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/></g><g class="tl-brows-angry"><path d="M62 76 L92 86 M138 76 L108 86" stroke="#171736" stroke-width="5" fill="none" stroke-linecap="round"/></g>
-                <path class="tl-beak" d="M92 108 Q100 116 108 108 L100 122 Z" fill="#ffb020"/>
-                <path class="tl-mouth-neutral" d="M88 134 Q100 142 112 134" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/>
-                <ellipse class="tl-mouth-open" cx="100" cy="136" rx="11" ry="9" fill="#171736"/>
-                <path class="tl-mouth-smile" d="M84 132 Q100 148 116 132" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/>
-                <path class="tl-mouth-sad" d="M88 140 Q100 132 112 140" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path class="tl-beak tl-beak-upper" d="M92 108 Q100 116 108 108 L100 115 Z" fill="#ffb020"/><path class="tl-beak-lower" d="M93 114 L107 114 L100 123 Z" fill="#e8960a"/>
+                
+                
+                
+                
                 <circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".85"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".85"/>
               </svg></div>
     <div class="talk-name">🦉 Luna</div>
@@ -1432,6 +1466,44 @@
     <button class="btn btn-ghost" id="fullClose">✕ Fechar</button>
   </div>
 </div>
+
+
+<!-- v3.3 — Falar com a Luna por voz: Luna gigante, ela fala em voz alta
+     (TTS nativo, voz Luna/Léo) e ouve você pelo microfone nativo. Só o
+     bico fala — sem boca, igual à v3.2. -->
+<div class="voice-talk" id="voiceTalk" hidden role="dialog" aria-label="Falar com a Luna por voz">
+  <button class="btn btn-ghost vt-close" id="vtClose">✕ Fechar</button>
+<div class="talk-luna" id="vtLuna" aria-label="Luna, a mascote">
+              <div class="stage"><span class="fallback" aria-hidden="true">🦉</span><svg viewBox="0 0 200 190" role="img" aria-label="Luna, a coruja mascote">
+                <path d="M52 62 L34 26 L74 40 Z" fill="#5438d6"/><path d="M148 62 L166 26 L126 40 Z" fill="#5438d6"/>
+                <ellipse cx="100" cy="104" rx="58" ry="66" fill="#6c4cf1"/>
+                <ellipse cx="100" cy="126" rx="38" ry="40" fill="#efeaff"/>
+                <g class="tl-eyes-normal"><circle cx="78" cy="92" r="17" fill="#fff"/><circle cx="122" cy="92" r="17" fill="#fff"/><circle cx="79" cy="94" r="8" fill="#171736"/><circle cx="121" cy="94" r="8" fill="#171736"/><circle cx="82" cy="91" r="3" fill="#fff"/><circle cx="124" cy="91" r="3" fill="#fff"/></g>
+                <g class="tl-eyes-happy"><path d="M64 92 q7 -9 14 0 M122 92 q7 -9 14 0" stroke="#171736" stroke-width="4" fill="none" stroke-linecap="round"/></g><g class="tl-brows-angry"><path d="M62 76 L92 86 M138 76 L108 86" stroke="#171736" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+                <path class="tl-beak tl-beak-upper" d="M92 108 Q100 116 108 108 L100 115 Z" fill="#ffb020"/><path class="tl-beak-lower" d="M93 114 L107 114 L100 123 Z" fill="#e8960a"/>
+                <circle cx="58" cy="118" r="7" fill="#ff9d8a" opacity=".85"/><circle cx="142" cy="118" r="7" fill="#ff9d8a" opacity=".85"/>
+              </svg></div>
+              <div class="talk-name" id="vtName">🦉 Luna</div>
+              <div class="talk-status" id="vtStatus">Pronta para conversar por voz</div>
+            </div>
+  <div class="voice-talk-text"><p id="vtText">Oi, Alex! Eu sou a Luna. Vamos conversar por voz?</p><small id="vtPt">Toque no microfone e responda falando — ou digite, se preferir.</small></div>
+  <p class="vt-progress" id="vtProgress">Conversa por voz com a Luna</p>
+  <button class="vt-mic" id="vtMic" aria-label="Falar com a Luna por voz">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm7-3a7 7 0 0 1-6 6.9V21h3v2H8v-2h3v-2.1A7 7 0 0 1 5 12H3a9 9 0 0 0 9 9 9 9 0 0 0 9-9h-2Z"/></svg>
+  </button>
+  <p class="vt-heard" id="vtHeard">Toque no microfone e fale — a Luna ouve e responde em voz alta.</p>
+  <div class="type-fallback">
+    <input id="vtType" type="text" placeholder="Sem microfone? Digite sua resposta aqui…" autocomplete="off" />
+    <button class="btn btn-primary" id="vtSend">Enviar</button>
+  </div>
+  <div class="vt-actions">
+    <button class="btn btn-lime" id="vtHear">🔊 Ouvir de novo</button>
+    <button class="btn btn-ghost" id="vtVideo">🎬 Modo vídeo</button>
+  </div>
+</div>
+
+<!-- v3.3 — legenda ao vivo: enquanto a Luna fala, o texto do que ela está dizendo aparece aqui sozinho -->
+<div class="luna-caption" id="lunaCaption" hidden role="status" aria-live="polite"><span class="lc-who" id="lunaCaptionWho">🦉 Luna está falando…</span><span class="lc-text" id="lunaCaptionText"></span></div>
 
 <div class="toast" id="toast" role="status"></div>
 
@@ -2190,6 +2262,7 @@
   function hasWebTTS(){ return ("speechSynthesis" in window); }
   function cancelSpeech(){
     try { talkTtsActive = 0; talkTimerUntil = 0; } catch(e){}
+    try { hideLunaCaption(); } catch(e){}
     try { talkRefreshLuna(); } catch(e){}
     try { if (window.AndroidTTS) window.AndroidTTS.stop(); } catch(e){}
     if (hasWebTTS()){ try { window.speechSynthesis.cancel(); } catch(e){} }
@@ -2210,7 +2283,37 @@
       : "A Luna usa a melhor voz feminina em português do seu navegador, com ritmo mais calmo, entonação suave e pausas entre as frases — bem menos robótica. Você pode trocar a voz e ajustar a velocidade do seu jeito:";
     if (typeof refreshVoices === "function") refreshVoices();
   }
+  /* v3.3 — legenda ao vivo da Luna: enquanto ela fala em voz alta, o
+     texto exato aparece escrito na tela sozinho, sem tocar em nada.
+     Vale para quiz, lição, alfabeto, início, onboarding e lição de fala.
+     Na aba Conversar, na tela cheia e no modo por voz o texto já aparece
+     no balão gigante da própria tela — então a legenda global fica
+     escondida lá, para não duplicar. */
+  var lunaCaptionTimer = null;
+  function lunaCaptionVisible(){
+    var lf = $("lunaFull"); if (lf && !lf.hidden) return false;
+    var vt = $("voiceTalk"); if (vt && !vt.hidden) return false;
+    var tv = $("view-talk"); if (tv && tv.classList.contains("active")) return false;
+    return true;
+  }
+  function showLunaCaption(text){
+    var t = (text||"").replace(/\s+/g," ").trim(); if (!t) return;
+    if (!lunaCaptionVisible()) return;
+    var el = $("lunaCaption"), tx = $("lunaCaptionText"), who = $("lunaCaptionWho");
+    if (!el || !tx) return;
+    if (who) who.textContent = (personaName() === "Léo" ? "👨 Léo está falando…" : "🦉 Luna está falando…");
+    tx.textContent = t;
+    el.hidden = false;
+    var ms = Math.min(15000, 1200 + t.length * 75);
+    clearTimeout(lunaCaptionTimer);
+    lunaCaptionTimer = setTimeout(hideLunaCaption, ms);
+  }
+  function hideLunaCaption(){
+    clearTimeout(lunaCaptionTimer);
+    var el = $("lunaCaption"); if (el) el.hidden = true;
+  }
   function nativeSpeak(text, lang, rate){
+    showLunaCaption(text);
     var gender = personaGender();
     if (gender === "male" && window.AndroidTTS && window.AndroidTTS.hasMaleVoice){
       try {
@@ -2228,11 +2331,13 @@
   function speakOne(text, lang, rate){
     try { talkTimerUntil = Date.now() + Math.min(12000, 700 + (text||"").length * 70); talkRefreshLuna(); } catch(e){}
     if (hasNativeTTS()) return nativeSpeak(text, lang, rate);
+    showLunaCaption(text);
     if (hasWebTTS()){ window.speechSynthesis.speak(makeUtter(text, lang, rate)); return true; }
     return false;
   }
   function queueChunks(text, lang, rate){
     if (hasNativeTTS()){ nativeSpeak(text, lang, rate); return; }
+    showLunaCaption(text);
     var chunks = splitForSpeech(text);
     chunks.forEach(function(c){ window.speechSynthesis.speak(makeUtter(c, lang, rate)); });
   }
@@ -2924,7 +3029,7 @@
   var chatStep = 0, chatStarted = false, chatXpGiven = false, chatBusy = false;
 
   function lunaAvatar(){
-    return '<span class="avatar" aria-hidden="true"><svg viewBox="0 0 200 190"><ellipse cx="100" cy="104" rx="58" ry="66" fill="#fff"/><circle cx="78" cy="92" r="15" fill="#efeaff"/><circle cx="122" cy="92" r="15" fill="#efeaff"/><circle cx="79" cy="94" r="7" fill="#171736"/><circle cx="121" cy="94" r="7" fill="#171736"/><path class="tl-beak" d="M92 108 Q100 116 108 108 L100 122 Z" fill="#ffb020"/></svg></span>';
+    return '<span class="avatar" aria-hidden="true"><svg viewBox="0 0 200 190"><ellipse cx="100" cy="104" rx="58" ry="66" fill="#fff"/><circle cx="78" cy="92" r="15" fill="#efeaff"/><circle cx="122" cy="92" r="15" fill="#efeaff"/><circle cx="79" cy="94" r="7" fill="#171736"/><circle cx="121" cy="94" r="7" fill="#171736"/><path class="tl-beak tl-beak-upper" d="M92 108 Q100 116 108 108 L100 115 Z" fill="#ffb020"/><path class="tl-beak-lower" d="M93 114 L107 114 L100 123 Z" fill="#e8960a"/></svg></span>';
   }
   function addMsg(who, en, pt, speakIt){
     var box = $("chatBox");
@@ -3339,15 +3444,15 @@
   }
   function talkSteps(){ var d = (typeof LANGS !== "undefined") ? LANGS[curLang] : null; return (d && d.talk) ? d.talk : TALK_EN; }
 
-  /* --- A Luna visível: boca mexendo e expressões (v2.3) ---
+  /* --- A Luna visível: bico mexendo e expressões (v2.3) ---
      O TTS nativo avisa quando começa/termina de falar (callbacks
      window.__onTtsStart/__onTtsDone, ligadas no MainActivity); sem
-     ponte nativa, a boca mexe por tempo estimado do texto. */
+     ponte nativa, o bico mexe por tempo estimado do texto. */
   var talkStep = 0, talkStarted = false, talkBusy = false, talkMissStreak = 0;
   var talkTtsActive = 0, talkTimerUntil = 0, talkMoodTimer = null;
 
   /* v2.4 — Luna da conversa guiada da lição (fase 2): mesma animação
-     da aba Conversar — boca se mexendo enquanto fala, feliz no acerto,
+     da aba Conversar — bico se mexendo enquanto fala, feliz no acerto,
      triste no erro. (Function declarations: vale o hoisting, pode ser
      chamada por addMsg/chatReply, definidos antes neste arquivo.) */
   var chatLunaTimer = null, chatLunaMoodTimer = null;
@@ -3406,7 +3511,7 @@
      recebiam o sinal do TTS nativo. */
   function applyLunaTalking(talking){
     try { document.body.classList.toggle("luna-speaking", !!talking); } catch(e){}
-    var els = [talkLunaEl(), chatLunaEl(), fullLunaEl()];
+    var els = [talkLunaEl(), chatLunaEl(), fullLunaEl(), $("vtLuna")];
     els.forEach(function(e2){ if (e2) e2.classList.toggle("talking", !!talking); });
   }
   function talkRefreshLuna(){
@@ -3418,6 +3523,7 @@
     var fs = $("fullLunaStatus"); if (fs) fs.textContent = talking ? (personaName() + " está falando…") : "Pronta para conversar";
   }
   function talkLunaSay(text){
+    showLunaCaption(text);
     var ms = Math.min(12000, 700 + (text||"").length * 70);
     talkTimerUntil = Date.now() + ms;
     talkRefreshLuna();
@@ -3598,6 +3704,138 @@
       talkRefreshLuna();
     });
   });
+
+  /* ---------- v3.3 — Falar com a Luna por voz ----------
+     Modo dedicado em tela cheia: a Luna cumprimenta o Alex pelo nome EM
+     VOZ ALTA (TTS nativo, voz Luna/Léo escolhida), faz a pergunta da
+     conversa guiada falando, e o microfone (nativo, AndroidSpeech) abre
+     sozinho depois que ela termina de falar — a conversa continua por
+     voz, sem tocar em nada. Se o microfone falhar, dá para digitar.
+     Reaproveita o fluxo da aba Conversar (talkReply / videoReply): as
+     respostas valem +5 XP, concluir vale +20 XP, a bronca do 2º erro
+     seguido e o modo vídeo continuam iguais. O bico mexe por
+     body.luna-speaking (applyLunaTalking inclui a vtLuna); sem boca. */
+  var vtActive = false, vtPoll = null, vtGreetTimer = null, vtAutoMicTimer = null;
+  var vtWasTalking = false, vtAutoMicFor = -1;
+  function vtFirstName(){ return (typeof currentUser !== "undefined" && currentUser && currentUser.name) ? firstNameOf(currentUser.name) : "Alex"; }
+  function vtSync(){
+    var bt = $("talkBubbleText"), bp = $("talkBubblePt"), tp = $("talkProgress"), ts = $("talkLunaStatus");
+    var t = $("vtText"); if (t && bt && t.textContent !== bt.textContent) t.textContent = bt.textContent;
+    var p = $("vtPt"); if (p && bp && p.textContent !== bp.textContent) p.textContent = bp.textContent;
+    var pr = $("vtProgress"); if (pr && tp && pr.textContent !== tp.textContent) pr.textContent = tp.textContent;
+    var st = $("vtStatus"); if (st && ts && st.textContent !== ts.textContent) st.textContent = ts.textContent;
+    var nm = $("vtName"); if (nm) nm.textContent = (personaName() === "Léo" ? "👨 Léo" : "🦉 Luna");
+    var el = $("vtLuna"), tl = talkLunaEl();
+    if (el && tl){
+      el.classList.toggle("listening", tl.classList.contains("listening"));
+      ["mood-happy", "mood-sad", "mood-angry"].forEach(function(m){ el.classList.toggle(m, tl.classList.contains(m)); });
+    }
+    var mic = $("vtMic"), tm = $("talkMic");
+    if (mic && tm) mic.classList.toggle("listening", tm.classList.contains("listening"));
+    var heard = $("vtHeard"), th = $("talkHeard");
+    if (heard && th && th.textContent && th.textContent.indexOf("Você disse") === 0) heard.innerHTML = th.innerHTML;
+  }
+  /* Com TTS nativo vale o sinal real de início/fim (o timer estimado
+     atrasa o microfone: ele superestima a fala em ~3 s). Sem ponte
+     nativa, o timer estimado é o único sinal que existe. */
+  function vtIsTalking(){ try { if (hasNativeTTS()) return talkTtsActive > 0; return talkTtsActive > 0 || Date.now() < talkTimerUntil; } catch(e){ return false; } }
+  var vtQuietPolls = 0;
+  function vtIsListening(){
+    var tl = talkLunaEl(); return !!(tl && tl.classList.contains("listening"));
+  }
+  function vtPollTick(){
+    if (!vtActive) return;
+    vtSync();
+    var talking = vtIsTalking();
+    if (talking){ vtWasTalking = true; vtQuietPolls = 0; return; }
+    /* Só considera "terminou de falar" depois de 2 polls seguidos em
+       silêncio (~800 ms): entre duas frases da Luna há uma pausa curta
+       e o microfone não pode abrir no meio da resposta dela. */
+    vtQuietPolls++;
+    if (vtQuietPolls < 2) return;
+    /* A Luna terminou de falar: abre o microfone sozinho para a conversa
+       continuar por voz (uma vez por pergunta; no modo vídeo quem reabre
+       é o próprio modo vídeo, para não clicar duas vezes). */
+    if (vtWasTalking && !talkBusy && talkStarted && !talkVideoMode && !vtIsListening()){
+      vtWasTalking = false;
+      if (vtAutoMicFor !== talkStep){
+        vtAutoMicFor = talkStep;
+        clearTimeout(vtAutoMicTimer);
+        vtAutoMicTimer = setTimeout(function(){
+          if (vtActive && !talkBusy && talkStarted && !talkVideoMode && !vtIsListening()){
+            var b = $("talkMic"); if (b) b.click();
+          }
+        }, 900);
+      }
+    }
+  }
+  function openVoiceTalk(){
+    vtActive = true; vtWasTalking = false; vtAutoMicFor = -1;
+    var o = $("voiceTalk"); if (o) o.hidden = false;
+    document.body.style.overflow = "hidden";
+    vtSync();
+    var nm = vtFirstName();
+    var greet = personaName() === "Léo"
+      ? "Oi, " + nm + "! Eu sou o Léo. Vamos conversar por voz? Fala comigo!"
+      : "Oi, " + nm + "! Eu sou a Luna. Vamos conversar por voz? Fala comigo!";
+    var t = $("vtText"); if (t) t.textContent = greet;
+    var p = $("vtPt"); if (p) p.textContent = "Toque no microfone e responda falando — ou digite, se preferir.";
+    var h = $("vtHeard"); if (h) h.textContent = "Toque no microfone e fale — a Luna ouve e responde em voz alta.";
+    try { speakPT(greet); } catch(e){}
+    var wait = Math.min(9000, 900 + greet.length * 80);
+    clearTimeout(vtGreetTimer);
+    vtGreetTimer = setTimeout(function(){
+      if (!vtActive) return;
+      if (!talkStarted){ startTalk(); }
+      else { var hb = $("talkHearAgain"); if (hb) hb.click(); }
+    }, wait);
+    if (!vtPoll) vtPoll = setInterval(vtPollTick, 400);
+  }
+  function closeVoiceTalk(){
+    vtActive = false; vtWasTalking = false;
+    clearTimeout(vtGreetTimer); clearTimeout(vtAutoMicTimer);
+    try { cancelSpeech(); } catch(e){}
+    var o = $("voiceTalk"); if (o) o.hidden = true;
+    document.body.style.overflow = "";
+  }
+  (function wireVoiceTalk(){
+    var home = $("voiceTalkHomeBtn"); if (home) home.addEventListener("click", openVoiceTalk);
+    var btn = $("voiceTalkBtn"); if (btn) btn.addEventListener("click", openVoiceTalk);
+    var close = $("vtClose"); if (close) close.addEventListener("click", closeVoiceTalk);
+    var mic = $("vtMic");
+    if (mic) mic.addEventListener("click", function(){
+      if (!vtActive) return;
+      if (!talkStarted){ toast("Um instante — a Luna já vai falar com você."); return; }
+      var b = $("talkMic"); if (b) b.click();
+    });
+    var hear = $("vtHear");
+    if (hear) hear.addEventListener("click", function(){
+      if (!vtActive) return;
+      if (!talkStarted){ openVoiceTalk(); return; }
+      var hb = $("talkHearAgain"); if (hb) hb.click();
+    });
+    var vid = $("vtVideo");
+    if (vid) vid.addEventListener("click", function(){ if (vtActive) startVideoTalk(); });
+    /* Se a Luna estiver respondendo uma resposta por voz no exato
+       momento em que a pessoa digita, a resposta digitada não é
+       descartada: ela espera 700 ms e tenta de novo sozinha. */
+    function vtSendTyped(v){
+      if (!normalize(v)) return;
+      talkLastViaMic = false;
+      if (talkBusy){ setTimeout(function(){ if (!talkBusy) talkReply(v); else toast("Um instante — a Luna já vai responder."); }, 700); return; }
+      talkReply(v);
+    }
+    var send = $("vtSend");
+    if (send) send.addEventListener("click", function(){
+      var inp = $("vtType"); if (!inp) return;
+      var v = inp.value; inp.value = "";
+      vtSendTyped(v);
+    });
+    var inp2 = $("vtType");
+    if (inp2) inp2.addEventListener("keydown", function(e){
+      if (e.key === "Enter"){ var v = inp2.value; inp2.value = ""; vtSendTyped(v); }
+    });
+  })();
 
   /* ---------------- Speaking lesson: phase 3 (game) ---------------- */
   var GAME = [
