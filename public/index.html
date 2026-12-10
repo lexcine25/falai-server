@@ -2894,6 +2894,50 @@
     })();
   }
 
+  /* ---------- IA da Luna (Gemini, via /api/chat) ----------
+     Quando a resposta foge do roteiro guiado, a Luna pergunta à IA de
+     verdade em vez de repetir a correção programada: ela responde
+     livremente, corrige e continua a conversa. Sem chave no servidor,
+     /api/chat devolve 503 e o app cai no modo guiado, sem silêncio
+     e sem travar. A chave nunca aparece aqui: fica só no servidor. */
+  var aiHistory = [];
+  function aiRemember(role, text){
+    aiHistory.push({ role: role, text: String(text || "").slice(0, 500) });
+    if (aiHistory.length > 8) aiHistory = aiHistory.slice(-8);
+  }
+  function askLunaAI(said){
+    /* Devolve uma Promise com {reply_lang, reply_pt, correction},
+       ou null quando a IA não está configurada / falhou — aí o
+       chamador usa o modo guiado de sempre. */
+    if (!API_BASE) return Promise.resolve(null);
+    lunaListenStatus("answering");
+    var name = (typeof currentUser !== "undefined" && currentUser && currentUser.name) ? firstNameOf(currentUser.name) : "Alex";
+    var done = false;
+    var p = fetch(API_BASE + "/api/chat", {
+      method: "POST",
+      headers: apiHeaders(),
+      body: JSON.stringify({ message: said, lang: curLang, history: aiHistory.slice(), userName: name, heavy: !!state.swear })
+    }).then(function(r){
+      /* 503 = IA ainda não configurada no servidor: avisa uma vez e
+         cai no modo guiado, sem silêncio. */
+      if (r.status === 503){
+        if (!askLunaAI._warned503){ askLunaAI._warned503 = true; toast("A IA da Luna ainda não foi configurada — enquanto isso, ela responde no modo guiado."); }
+        return null;
+      }
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function(j){
+      if (!j) return null;
+      if (!j.reply_pt && !j.reply_lang) return null;
+      aiRemember("user", said);
+      aiRemember("luna", j.reply_lang || j.reply_pt);
+      return { reply_lang: j.reply_lang || j.reply_pt, reply_pt: j.reply_pt || j.reply_lang, correction: j.correction || null };
+    }).catch(function(){ return null; });
+    /* Se a IA demorar mais de 12 s, desiste e cai no modo guiado — a
+       conversa nunca fica parada esperando. */
+    return Promise.race([p, new Promise(function(res){ setTimeout(function(){ if (!done) res(null); }, 12000); })]).then(function(v){ done = true; return v; });
+  }
+
   function normalize(s){
     return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"'").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();
   }
@@ -3736,11 +3780,23 @@
           }
           return;
         }
-        chatLunaMood((state.consecutiveMisses || 0) >= 2 ? "angry" : "sad", 3000);
-        var swearC = state.swear ? lunaSwear() + " " : "";
-        addMsg("luna", step.no, "Luna corrige em português: " + step.noPt, false);
-        chatLunaTalk(700 + (swearC + step.noPt).length * 70);
-        lunaCorrectPT(swearC + step.noPt + " Tenta de novo, você consegue!");
+        /* IA da Luna: resposta fora do roteiro -> a IA responde livremente
+           e corrige; sem IA configurada, cai na correção programada. */
+        chatBusy = true; $("chatSend").disabled = true;
+        askLunaAI(said).then(function(ai){
+          chatBusy = false; $("chatSend").disabled = false;
+          if (ai){
+            chatLunaMood("happy", 2600);
+            addMsg("luna", ai.reply_lang, ai.reply_pt, true);
+            scheduleChatAutoMic();
+            return;
+          }
+          chatLunaMood((state.consecutiveMisses || 0) >= 2 ? "angry" : "sad", 3000);
+          var swearC = state.swear ? lunaSwear() + " " : "";
+          addMsg("luna", step.no, "Luna corrige em português: " + step.noPt, false);
+          chatLunaTalk(700 + (swearC + step.noPt).length * 70);
+          lunaCorrectPT(swearC + step.noPt + " Tenta de novo, você consegue!");
+        });
       }
     }, 300);
   }
@@ -3781,10 +3837,11 @@
      tela, fala a pergunta em voz alta (TTS nativo, voz Luna/Léo), a
      pessoa responde falando (microfone nativo) ou digitando, e a Luna
      responde falando — elogia quando acerta, corrige com carinho
-     mostrando a frase certa quando a resposta foge do tema. Não é IA
-     livre: as perguntas e respostas são guiadas por tema, com botões
-     de sugestão para quem travar. Cada resposta vale +5 XP; terminar
-     a conversa vale +20 XP e conta como conversa concluída (salva). */
+     mostrando a frase certa quando a resposta foge do tema. Quando a
+     resposta foge do roteiro, a IA da Luna (Gemini, via /api/chat)
+     responde livremente e corrige; sem a chave da IA configurada no
+     servidor, ela continua só no modo guiado. Cada resposta vale +5 XP;
+     terminar a conversa vale +20 XP e conta como conversa concluída (salva). */
   var TALK_EN = [
     { q:"Hi, {name}! I'm Luna, your friend. How are you today?", qPt:"Oi! Eu sou a Luna, sua amiga. Como você está hoje?",
       keys:["good","great","fine","well","happy","ok","okay","tired","bad","awesome","nice"], any:false,
@@ -4641,46 +4698,58 @@
     var n = normalize(said);
     var matched = !!step.any || (step.keys || []).some(function(k){ return n.indexOf(k) >= 0; });
     var nextIdx = talkStep + 1;
+    /* IA da Luna: se a resposta fugiu do roteiro guiado, a IA responde
+       livremente (e corrige) antes da próxima pergunta; sem IA
+       configurada, cai na correção programada de sempre. */
+    var aiPromise = matched ? Promise.resolve(null) : askLunaAI(said);
     setTimeout(function(){
       talkBusy = false; if (send) send.disabled = false;
       if (matched){ talkMissStreak = 0; talkLunaMood("happy", 2600); registerHit(); blip(true); }
       else { talkMissStreak++; talkLunaMood(talkMissStreak >= 2 ? "angry" : "sad", 3000); }
-      if (nextIdx < steps.length){
-        var nx = steps[nextIdx];
-        var nm = (typeof currentUser !== "undefined" && currentUser && currentUser.name) ? firstNameOf(currentUser.name) : "Alex";
-        var enText = matched ? step.praise + " " + nx.q.replace("{name}", nm) : nx.q.replace("{name}", nm);
-        var ptText = (matched ? "Muito bem! " : "Entendi! Em " + langMeta().lower + " você pode dizer: “" + step.model + "” — " + step.modelPt + ". ") + nx.qPt;
-        talkStep = nextIdx;
-        var bt = $("talkBubbleText"); if (bt) bt.textContent = nx.q.replace("{name}", nm);
-        var bp = $("talkBubblePt"); if (bp) bp.textContent = ptText;
-        updateTalkProgress();
-        talkRenderChips(nx);
-        cancelSpeech();
-        var total = "";
-        if (!matched){
-          total += step.model + " " + step.modelPt + " ";
-          queueChunks(step.model, langMeta().tts, 0.92);
-          if (state.lunaPT) queueChunks(step.modelPt, "pt-BR", voiceState.ptRate);
+      aiPromise.then(function(ai){
+        if (nextIdx < steps.length){
+          var nx = steps[nextIdx];
+          var nm = (typeof currentUser !== "undefined" && currentUser && currentUser.name) ? firstNameOf(currentUser.name) : "Alex";
+          var enText = matched ? step.praise + " " + nx.q.replace("{name}", nm) : (ai ? ai.reply_lang + " " + nx.q.replace("{name}", nm) : nx.q.replace("{name}", nm));
+          var ptText = (matched ? "Muito bem! " : (ai ? ai.reply_pt + " " : "Entendi! Em " + langMeta().lower + " você pode dizer: “" + step.model + "” — " + step.modelPt + ". ")) + nx.qPt;
+          talkStep = nextIdx;
+          var bt = $("talkBubbleText"); if (bt) bt.textContent = nx.q.replace("{name}", nm);
+          var bp = $("talkBubblePt"); if (bp) bp.textContent = ptText;
+          updateTalkProgress();
+          talkRenderChips(nx);
+          cancelSpeech();
+          var total = "";
+          if (!matched){
+            if (ai){
+              total += ai.reply_lang + " " + ai.reply_pt + " ";
+              queueChunks(ai.reply_lang, langMeta().tts, 0.92);
+              if (state.lunaPT) queueChunks(ai.reply_pt, "pt-BR", voiceState.ptRate);
+            } else {
+              total += step.model + " " + step.modelPt + " ";
+              queueChunks(step.model, langMeta().tts, 0.92);
+              if (state.lunaPT) queueChunks(step.modelPt, "pt-BR", voiceState.ptRate);
+            }
+          }
+          total += enText + " " + ptText;
+          queueChunks(enText, langMeta().tts, 0.92);
+          if (state.lunaPT) queueChunks(ptText, "pt-BR", voiceState.ptRate);
+          talkLunaSay(total);
+          addTalkMsg("luna", enText, ptText, false);
+          scheduleTalkAutoMic();
+        } else {
+          talkStep = steps.length;
+          state.talkDone = (state.talkDone || 0) + 1;
+          addXp(20, 10, 2); saveProgressLocal();
+          talkLunaMood("happy", 4000);
+          var fin = TALK_FIN[curLang] || TALK_FIN.en;
+          var donePt = "Você conseguiu — uma conversa completa em " + langMeta().lower + "! +20 XP de bônus. Quer conversar de novo? Toque em “Recomeçar a conversa”.";
+          var bt2 = $("talkBubbleText"); if (bt2) bt2.textContent = fin;
+          var bp2 = $("talkBubblePt"); if (bp2) bp2.textContent = donePt;
+          updateTalkProgress();
+          addTalkMsg("luna", fin, donePt, true);
+          toast("Conversa concluída! +20 XP de bônus. ⭐");
         }
-        total += enText + " " + ptText;
-        queueChunks(enText, langMeta().tts, 0.92);
-        if (state.lunaPT) queueChunks(ptText, "pt-BR", voiceState.ptRate);
-        talkLunaSay(total);
-        addTalkMsg("luna", enText, ptText, false);
-        scheduleTalkAutoMic();
-      } else {
-        talkStep = steps.length;
-        state.talkDone = (state.talkDone || 0) + 1;
-        addXp(20, 10, 2); saveProgressLocal();
-        talkLunaMood("happy", 4000);
-        var fin = TALK_FIN[curLang] || TALK_FIN.en;
-        var donePt = "Você conseguiu — uma conversa completa em " + langMeta().lower + "! +20 XP de bônus. Quer conversar de novo? Toque em “Recomeçar a conversa”.";
-        var bt2 = $("talkBubbleText"); if (bt2) bt2.textContent = fin;
-        var bp2 = $("talkBubblePt"); if (bp2) bp2.textContent = donePt;
-        updateTalkProgress();
-        addTalkMsg("luna", fin, donePt, true);
-        toast("Conversa concluída! +20 XP de bônus. ⭐");
-      }
+      });
     }, 350);
   }
   $("talkStart").addEventListener("click", function(){
