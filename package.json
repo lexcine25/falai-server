@@ -1,0 +1,1 @@
+{"description":"Backend único do FalaAí (conta única para web e APK): cadastro, login e progresso salvos no servidor.","engines":{"node":">=18"},"license":"MIT","main":"server.js","name":"falai-server","scripts":{"start":"node server.js"},"version":"1.0.0"}

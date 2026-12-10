@@ -1,0 +1,19 @@
+# Render (plano gratuito) — https://render.com
+# 1. Cria uma conta gratuita no Render e liga o teu GitHub.
+# 2. "New +" -> "Web Service" -> escolhe este repositório.
+# 3. O Render lê este ficheiro: arranca com `node server.js`.
+# Atenção: no plano gratuito o disco é efémero — o ficheiro data/falaai.json
+# é apagado quando o serviço reinicia. Para contas que nunca se apaguem,
+# no Render usa um "Persistent Disk" (plano pago) ou usa o Railway
+# (ver README.md). Para testar, o plano gratuito chega.
+services:
+  - type: web
+    name: falai-server
+    runtime: node
+    plan: free
+    buildCommand: "npm install --omit=dev || true"
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
