@@ -509,6 +509,17 @@
   .eye-btn:hover{background:var(--surface2); color:var(--ink)}
   .field-error{color:var(--bad); font-weight:800; font-size:.84rem; line-height:1.35; display:none}
   .field-error.show{display:block}
+  /* Escolha de gênero no cadastro: a Luna fala com menino ou menina */
+  .gender-row{display:flex; gap:10px}
+  .gender-btn{flex:1; border:2px solid #2b3a2f; background:#0d1f14; color:#eaf6ec; font:inherit; font-weight:900; font-size:1rem; padding:13px 8px; border-radius:14px; cursor:pointer; min-height:52px}
+  .gender-btn.selected{border-color:#35e065; background:#123b22; box-shadow:0 0 0 2px rgba(53,224,101,.35)}
+  .gender-gate{position:fixed; inset:0; z-index:230; overflow:auto; display:grid; place-items:center; padding:18px 14px; background:rgba(3,10,6,.82)}
+  .gender-gate[hidden]{display:none}
+  .gender-card{background:linear-gradient(180deg,#0d2b18,#081f12); border:2px solid #22492f; border-radius:22px; padding:26px 20px; max-width:420px; width:100%; text-align:center; color:#f4f8f4}
+  .gender-card h2{font-size:1.4rem; margin:6px 0 8px}
+  .gender-card p{color:#b9d6bf; font-weight:700; line-height:1.5}
+  .gender-card .gender-row{margin-top:18px}
+  .gender-luna{font-size:52px; line-height:1}
   .field-hint{color:var(--muted); font-weight:700; font-size:.82rem}
   .strength{margin-top:2px}
   .strength-track{height:9px; background:var(--surface2); border:2px solid var(--line); border-radius:999px; overflow:hidden}
@@ -823,6 +834,15 @@
         <p class="field-error" id="err-signupName"></p>
       </div>
       <div class="field">
+        <label id="genderLabel">Você é</label>
+        <div class="gender-row" role="radiogroup" aria-labelledby="genderLabel">
+          <button type="button" class="gender-btn" id="genderMale" data-gender-signup="male" aria-pressed="false">👦 Menino</button>
+          <button type="button" class="gender-btn" id="genderFemale" data-gender-signup="female" aria-pressed="false">👧 Menina</button>
+        </div>
+        <p class="field-hint">A Luna fala diferente com menino e com menina — ela não vai te chamar de "menina" à toa.</p>
+        <p class="field-error" id="err-signupGender"></p>
+      </div>
+      <div class="field">
         <label for="signupEmail">E-mail</label>
         <div class="field-wrap"><input class="no-eye" id="signupEmail" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" aria-describedby="err-signupEmail"></div>
         <p class="field-error" id="err-signupEmail"></p>
@@ -852,6 +872,19 @@
       <p class="auth-switch">Já tem conta? <button type="button" class="link-btn" id="goLogin" style="padding:2px">Entrar</button></p>
     </form>
 
+  </div>
+</div>
+
+<!-- Pergunta de gênero (uma vez só) para contas antigas sem gênero -->
+<div class="gender-gate" id="genderGate" hidden role="dialog" aria-modal="true" aria-labelledby="genderGateTitle">
+  <div class="gender-card">
+    <p class="gender-luna" aria-hidden="true">🦉</p>
+    <h2 id="genderGateTitle">Oi! Você é menino ou menina?</h2>
+    <p>É rapidinho: a Luna fala diferente com menino e com menina, e não vai te chamar errado nunca mais.</p>
+    <div class="gender-row">
+      <button type="button" class="gender-btn" data-gender-pick="male" aria-pressed="false">👦 Menino</button>
+      <button type="button" class="gender-btn" data-gender-pick="female" aria-pressed="false">👧 Menina</button>
+    </div>
   </div>
 </div>
 
@@ -1442,6 +1475,15 @@
             <button class="btn btn-ghost" data-go="quiz">Fazer o quiz (+40 XP)</button>
           </div>
         </div>
+        <div class="card" style="margin-top:14px">
+          <h2 style="font-size:1.25rem">Sua conta</h2>
+          <p style="color:var(--muted); font-weight:700; margin-top:4px">A Luna fala com você no masculino ou no feminino? Dá para trocar quando quiser.</p>
+          <div class="gender-row" style="margin-top:12px">
+            <button type="button" class="gender-btn" data-gender-pick="male" aria-pressed="false">👦 Menino</button>
+            <button type="button" class="gender-btn" data-gender-pick="female" aria-pressed="false">👧 Menina</button>
+          </div>
+          <p style="color:var(--muted); font-weight:700; margin-top:10px" id="genderMoreNote">Escolha para a Luna falar certinho com você.</p>
+        </div>
       </section>
     </main>
   </div>
@@ -1671,7 +1713,7 @@
   function saveProgressLocal(){
     if (!currentUser) return;
     apiSaveProgress();
-    lsSet(progressKey(currentUser.email), JSON.stringify({ xp:state.xp, coins:state.coins, level:state.level, minutes:state.minutes, quizDone:state.quizDone, lessonDone:state.lessonDone, swear:state.swear, lunaPT:state.lunaPT, voicePersona: state.voicePersona || 'luna', lang:curLang, bestCombo:state.bestCombo, stars: state.stars || {quiz:0, lesson:0, game:0}, answered: answeredByLang, gameAnswered: gameAnsweredByLang, talkDone: state.talkDone||0, stressDone: state.stressDone||0, onboarding: state.onboarding||null }));
+    lsSet(progressKey(currentUser.email), JSON.stringify({ xp:state.xp, coins:state.coins, level:state.level, minutes:state.minutes, quizDone:state.quizDone, lessonDone:state.lessonDone, swear:state.swear, lunaPT:state.lunaPT, voicePersona: state.voicePersona || 'luna', lang:curLang, bestCombo:state.bestCombo, stars: state.stars || {quiz:0, lesson:0, game:0}, answered: answeredByLang, gameAnswered: gameAnsweredByLang, talkDone: state.talkDone||0, stressDone: state.stressDone||0, onboarding: state.onboarding||null, gender: state.gender || null }));
   }
   function loadProgressLocal(email){
     try{ var raw = lsGet(progressKey(email)); if (!raw) return; var p = JSON.parse(raw); if (!p) return;
@@ -1681,6 +1723,7 @@
       if (typeof p.lunaPT === "boolean") state.lunaPT = p.lunaPT;
       if (p.voicePersona === "leo" || p.voicePersona === "luna") state.voicePersona = p.voicePersona;
       if (typeof applyVoicePersona === "function") applyVoicePersona();
+      if (p.gender === "male" || p.gender === "female") state.gender = p.gender;
       state.bestCombo = p.bestCombo||0;
       if (p.stars && typeof p.stars === "object"){
         state.stars = { quiz: Math.min(3, p.stars.quiz||0), lesson: Math.min(3, p.stars.lesson||0), game: Math.min(3, p.stars.game||0) };
@@ -1694,10 +1737,86 @@
       if (typeof p.talkDone === "number") state.talkDone = p.talkDone;
       if (typeof p.stressDone === "number") state.stressDone = p.stressDone;
       if (p.onboarding && typeof p.onboarding === "object") state.onboarding = p.onboarding;
+      if (p.gender === "male" || p.gender === "female") state.gender = p.gender;
       if (p.lang && LANG_META[p.lang] && p.lang !== curLang){ curLang = p.lang; }
     }catch(e){}
   }
-  var state = { xp:0, coins:0, level:null, minutes:0, quizDone:false, lessonDone:false, swear:true, lunaPT:true, voicePersona:'luna', errors:0, combo:0, bestCombo:0, swearsShown:0, consecutiveMisses:0, stars:{ quiz:0, lesson:0, game:0 }, talkDone:0, stressDone:0, onboarding:null };
+  var state = { xp:0, coins:0, level:null, minutes:0, quizDone:false, lessonDone:false, swear:true, lunaPT:true, voicePersona:'luna', errors:0, combo:0, bestCombo:0, swearsShown:0, consecutiveMisses:0, stars:{ quiz:0, lesson:0, game:0 }, talkDone:0, stressDone:0, onboarding:null, gender:null };
+
+  /* ---------- Gênero do usuário: a Luna fala com menino ou menina ----------
+     Os textos da Luna já nascem no masculino; genderize() troca para o
+     feminino quando a pessoa é menina (e corrige qualquer "menina" que
+     sobrar quando a pessoa é menino). É idempotente: aplicar duas vezes
+     dá o mesmo resultado. */
+  function userGender(){ return (state && state.gender === "female") ? "female" : "male"; }
+  function g(m, f){ return userGender() === "female" ? f : m; }
+  function genderize(s){
+    if (!s || typeof s !== "string") return s;
+    var pairs;
+    if (userGender() === "female"){
+      pairs = [
+        [/Bem-vindo\(a\)/g, "Bem-vinda"],
+        [/\bBem-vindo\b/g, "Bem-vinda"],
+        [/conhecê-lo\(a\)/g, "conhecê-la"],
+        [/Muito obrigado\(a\)!/g, "Muito obrigada!"],
+        [/Estou bem, obrigado!/g, "Estou bem, obrigada!"],
+        [/Muito obrigado/g, "Muito obrigada"],
+        [/muito obrigado/g, "muito obrigada"],
+        [/que menino burro do caramba/g, "que menina burra do caramba"],
+        [/Seu burro/g, "Sua burra"],
+        [/seu burro/g, "sua burra"],
+        [/\bBurro\b/g, "Burra"],
+        [/\bburro\b/g, "burra"],
+        [/seu teimoso/g, "sua teimosa"],
+        [/MENINO CHATO DO CARALHO/g, "MENINA CHATA DO CARALHO"],
+        [/SEU DESOCUPADO DE MERDA/g, "SUA DESOCUPADA DE MERDA"]
+      ];
+    } else {
+      pairs = [
+        [/Bem-vindo\(a\)/g, "Bem-vindo"],
+        [/\bBem-vinda\b/g, "Bem-vindo"],
+        [/conhecê-lo\(a\)/g, "conhecê-lo"],
+        [/Muito obrigado\(a\)!/g, "Muito obrigado!"],
+        [/Estou bem, obrigada!/g, "Estou bem, obrigado!"],
+        [/Muito obrigada/g, "Muito obrigado"],
+        [/muito obrigada/g, "muito obrigado"],
+        [/que menina burra do caramba/g, "que menino burro do caramba"],
+        [/MENINA CHATA DO CARALHO/g, "MENINO CHATO DO CARALHO"],
+        [/SUA DESOCUPADA DE MERDA/g, "SEU DESOCUPADO DE MERDA"],
+        [/sua teimosa/g, "seu teimoso"]
+      ];
+    }
+    var out = s;
+    for (var i = 0; i < pairs.length; i++){ out = out.replace(pairs[i][0], pairs[i][1]); }
+    return out;
+  }
+  var genderGateShown = false;
+  function syncGenderUI(){
+    var gd = (state && state.gender) || null;
+    document.querySelectorAll("#genderGate [data-gender-pick], #view-ranking [data-gender-pick]").forEach(function(b){
+      var on = b.getAttribute("data-gender-pick") === gd;
+      b.classList.toggle("selected", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var note = $("genderMoreNote");
+    if (note) note.textContent = gd === "female" ? "Você é menina — a Luna te chama de menina." : gd === "male" ? "Você é menino — a Luna te chama de menino." : "Escolha para a Luna falar certinho com você.";
+  }
+  function setGender(gd, silent){
+    if (gd !== "male" && gd !== "female") return;
+    state.gender = gd;
+    syncGenderUI();
+    saveProgressLocal();
+    if (!silent) toast(gd === "female" ? "Pronto! Agora a Luna fala com você no feminino." : "Pronto! Agora a Luna fala com você no masculino.");
+  }
+  function closeGenderGate(){ var gate = $("genderGate"); if (gate) gate.hidden = true; }
+  function maybeAskGender(){
+    if (!currentUser || (state && state.gender) || genderGateShown) return;
+    var gate = $("genderGate"); if (!gate) return;
+    genderGateShown = true;
+    gate.hidden = false;
+    syncGenderUI();
+    if (state.lunaPT){ try { speakPT("Oi! Antes de começar, me diz: você é menino ou menina? É rapidinho!"); } catch(e){} }
+  }
 
   /* ---------------- Idiomas disponíveis ---------------- */
   var curLang = "en";
@@ -1791,6 +1910,9 @@
     if (typeof p.bestCombo === "number") state.bestCombo = p.bestCombo;
     if (typeof p.talkDone === "number") state.talkDone = p.talkDone;
     if (p.onboarding && typeof p.onboarding === "object") state.onboarding = p.onboarding;
+    if (p.gender === "male" || p.gender === "female") state.gender = p.gender;
+    if (state.gender) closeGenderGate();
+    syncGenderUI();
     var st = $("swearToggle");
     if (st) { st.textContent = state.swear ? "Luna sem filtro: ligada" : "Luna sem filtro: desligada"; st.setAttribute("aria-pressed", state.swear ? "true" : "false"); st.classList.toggle("off", !state.swear); }
     var vt = $("voicePtToggle");
@@ -1799,6 +1921,7 @@
     if (lang && lang !== curLang && typeof setLanguage === "function") setLanguage(lang, false);
     if (typeof renderPlanCard === "function") renderPlanCard();
     syncStats();
+    maybeAskGender();
   }
   function apiProgressPayload() {
     return { xp: state.xp, coins: state.coins, level: state.level, language: curLang,
@@ -1809,7 +1932,8 @@
       gameAnswered: (typeof gameAnsweredByLang !== "undefined") ? gameAnsweredByLang : {en:[],es:[],fr:[],it:[]},
       stressDone: state.stressDone || 0,
       voicePersona: state.voicePersona || "luna", bestCombo: state.bestCombo || 0,
-      talkDone: state.talkDone || 0, onboarding: state.onboarding || null };
+      talkDone: state.talkDone || 0, onboarding: state.onboarding || null,
+      gender: state.gender || null };
   }
   function apiSaveProgress() {
     if (!API_BASE || !apiToken) return;
@@ -1891,8 +2015,10 @@
     var fm = $("forgotMsg"); if (fm){ fm.textContent=""; fm.classList.remove("show"); }
     setTimeout(function(){ var f = $(isLogin ? "loginEmail" : "signupName"); if (f) f.focus(); }, 30);
   }
-  function enterApp(name, email){
+  function enterApp(name, email, gender){
     currentUser = { name: name, email: email };
+    genderGateShown = false;
+    if (gender === "male" || gender === "female") state.gender = gender;
     loadProgressLocal(email);
     lsSet(LS_SESSION, email);
     var st = $("swearToggle"); if (st){ st.textContent = state.swear ? "Luna sem filtro: ligada" : "Luna sem filtro: desligada"; st.setAttribute("aria-pressed", state.swear?"true":"false"); st.classList.toggle("off", !state.swear); }
@@ -1910,6 +2036,7 @@
     if (typeof renderPlanCard === "function") renderPlanCard();
     if (typeof showOnboarding === "function" && (!state.onboarding || !state.onboarding.done)){ showOnboarding(false); }
     else if (typeof go === "function") go("home");
+    maybeAskGender();
   }
   function resetAppState(){
     state.xp = 0; state.coins = 0; state.level = null; state.minutes = 0;
@@ -1976,6 +2103,18 @@
       fm.textContent = "Ainda não dá para recuperar a senha por e-mail — tente lembrar a senha; se não conseguir, crie uma nova conta na aba “Criar conta” para continuar praticando.";
       fm.classList.add("show");
     });
+    var signupGender = null;
+    document.querySelectorAll("[data-gender-signup]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        signupGender = btn.getAttribute("data-gender-signup") === "female" ? "female" : "male";
+        document.querySelectorAll("[data-gender-signup]").forEach(function(b){
+          var on = b === btn;
+          b.classList.toggle("selected", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        var ge = $("err-signupGender"); if (ge){ ge.textContent = ""; ge.classList.remove("show"); }
+      });
+    });
     var sf = $("signupForm");
     if (sf) sf.addEventListener("submit", function(ev){
       ev.preventDefault(); showAuthAlert("");
@@ -1987,6 +2126,9 @@
       var ok = true;
       ok = mark("signupName","err-signupName", name.length < 2, "Digite seu nome (pelo menos 2 letras) para a Luna te chamar direitinho.") && ok;
       ok = mark("signupEmail","err-signupEmail", !EMAIL_RE.test(email), "Digite um e-mail válido, no formato voce@exemplo.com.") && ok;
+      var ge = $("err-signupGender");
+      if (!signupGender){ if (ge){ ge.textContent = "Escolha se você é menino ou menina para a Luna falar certinho com você."; ge.classList.add("show"); } if (!firstBad) firstBad = $("genderMale"); ok = false; }
+      else if (ge){ ge.textContent = ""; ge.classList.remove("show"); }
       if (ok && accounts[email]){ setFieldError("signupEmail","err-signupEmail","Este e-mail já tem uma conta. Tente entrar."); firstBad = $("signupEmail"); ok = false; }
       var pwMsg = "";
       if (!passwordValid(pw)){ var c = passwordChecks(pw); if (!c.len) pwMsg = "A senha precisa de pelo menos 8 caracteres."; else if (!c.upper) pwMsg = "Falta uma letra maiúscula na senha (ex.: A, B, C)."; else if (!c.lower) pwMsg = "Falta uma letra minúscula na senha (ex.: a, b, c)."; else if (!c.num) pwMsg = "Falta um número na senha (ex.: 1, 2, 3)."; }
@@ -1997,12 +2139,12 @@
       function finishSignup(){
         $("signupPass").value = ""; $("signupPass2").value = ""; updateStrength();
         if (btn) btn.disabled = false;
-        enterApp(name, email);
-        toast("Conta criada! Bem-vindo(a), " + firstNameOf(name) + "!");
+        enterApp(name, email, signupGender);
+        toast(genderize("Conta criada! Bem-vindo(a), " + firstNameOf(name) + "!"));
         if (state.lunaPT) speakPT("Bem-vindo, " + firstNameOf(name) + "! Sua conta foi criada. Vamos praticar idiomas falando em voz alta?");
       }
       if (API_BASE) {
-        apiCall("/api/register", { name: name, email: email, password: pw }).then(function (j) {
+        apiCall("/api/register", { name: name, email: email, password: pw, gender: signupGender }).then(function (j) {
           apiSetToken(j.token); apiApplyProgress(j.progress); finishSignup();
         }).catch(function (err) {
           if (btn) btn.disabled = false;
@@ -2012,7 +2154,7 @@
       }
       var salt = makeSalt();
       hashPassword(salt, pw).then(function(hash){
-        accounts[email] = { name: name, salt: salt, hash: hash };
+        accounts[email] = { name: name, salt: salt, hash: hash, gender: signupGender };
         saveAccounts();
         finishSignup();
       });
@@ -2032,8 +2174,8 @@
           if (btn) btn.disabled = false;
           apiSetToken(j.token); apiApplyProgress(j.progress);
           $("loginPass").value = "";
-          enterApp(j.user.name, email);
-          toast("Bem-vindo(a) de volta, " + firstNameOf(j.user.name) + "!");
+          enterApp(j.user.name, email, j.user.gender);
+          toast(genderize("Bem-vindo(a) de volta, " + firstNameOf(j.user.name) + "!"));
           if (state.lunaPT) speakPT("Bem-vindo de volta, " + firstNameOf(j.user.name) + "! Que bom te ver de novo. Vamos praticar?");
         }).catch(function (err) {
           if (btn) btn.disabled = false;
@@ -2047,12 +2189,24 @@
         if (btn) btn.disabled = false;
         if (hash !== acct.hash){ showAuthAlert("E-mail ou senha incorretos. Confira e tente de novo."); $("loginPass").focus(); return; }
         $("loginPass").value = "";
-        enterApp(acct.name, email);
-        toast("Bem-vindo(a) de volta, " + firstNameOf(acct.name) + "!");
+        enterApp(acct.name, email, acct.gender);
+        toast(genderize("Bem-vindo(a) de volta, " + firstNameOf(acct.name) + "!"));
         if (state.lunaPT) speakPT("Bem-vindo de volta, " + firstNameOf(acct.name) + "! Que bom te ver de novo. Vamos praticar?");
       });
     });
     var lo = $("logoutBtn"); if (lo) lo.addEventListener("click", doLogout);
+  })();
+
+  /* ---------- Escolha de gênero: pergunta única + troca em Mais ---------- */
+  (function wireGender(){
+    document.querySelectorAll("#genderGate [data-gender-pick], #view-ranking [data-gender-pick]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var gd = btn.getAttribute("data-gender-pick") === "female" ? "female" : "male";
+        setGender(gd);
+        closeGenderGate();
+      });
+    });
+    syncGenderUI();
   })();
 
   /* ---------------- Luna sem filtro, combo e sons ---------------- */
@@ -2080,9 +2234,9 @@
     state.swearsShown++;
     /* A partir do 2º erro seguido, a Luna endurece a bronca. */
     if ((state.consecutiveMisses || 0) >= 2){
-      return HARSH_SWEARS[Math.floor(Math.random() * HARSH_SWEARS.length)];
+      return genderize(HARSH_SWEARS[Math.floor(Math.random() * HARSH_SWEARS.length)]);
     }
-    return SWEARS[Math.floor(Math.random() * SWEARS.length)];
+    return genderize(SWEARS[Math.floor(Math.random() * SWEARS.length)]);
   }
   function praise(){ return PRAISES[Math.floor(Math.random() * PRAISES.length)]; }
   function registerHit(){
@@ -2438,7 +2592,7 @@
     return true;
   }
   function showLunaCaption(text){
-    var t = (text||"").replace(/\s+/g," ").trim(); if (!t) return;
+    var t = genderize((text||"").replace(/\s+/g," ").trim()); if (!t) return;
     if (!lunaCaptionVisible()) return;
     var el = $("lunaCaption"), tx = $("lunaCaptionText"), who = $("lunaCaptionWho");
     if (!el || !tx) return;
@@ -2507,6 +2661,7 @@
     queueChunks(text, langMeta().tts, slow ? 0.62 : 0.92);
   }
   function speakPT(text){
+    text = genderize(text);
     if (speakOnceGuard("pt:" + text)) return;
     if (hasNativeTTS()){ cancelSpeech(); queueChunks(text, "pt-BR", voiceState.ptRate); return; }
     if (!hasWebTTS()) return;
@@ -2518,6 +2673,7 @@
     speakPT(text);
   }
   function speakBilingual(targetText, ptText){
+    ptText = genderize(ptText);
     if (speakOnceGuard(targetText + " " + (ptText || ""))) return;
     if (hasNativeTTS()){ cancelSpeech(); queueChunks(targetText, langMeta().tts, 0.92); if (state.lunaPT && ptText) queueChunks(ptText, "pt-BR", voiceState.ptRate); return; }
     if (!hasWebTTS()){ toast(NATIVE_TTS_MSG); return; }
@@ -2921,7 +3077,7 @@
     var p = fetch(API_BASE + "/api/chat", {
       method: "POST",
       headers: apiHeaders(),
-      body: JSON.stringify({ message: said, lang: curLang, history: aiHistory.slice(), userName: name, heavy: !!state.swear })
+      body: JSON.stringify({ message: said, lang: curLang, history: aiHistory.slice(), userName: name, heavy: !!state.swear, gender: userGender() })
     }).then(function(r){
       /* 503 = IA ainda não configurada no servidor: avisa uma vez e
          cai no modo guiado, sem silêncio. */
@@ -3564,7 +3720,7 @@
         toast("Vamos em frente — você tenta essa armadilha de novo depois!");
         return;
       }
-      var reaction = state.swear ? t.harsh : t.gentle;
+      var reaction = genderize(state.swear ? t.harsh : t.gentle);
       sb.className = "score-box show mid";
       sb.innerHTML = reaction + '<div class="word-diff">Você disse ' + t.wrongWord + ' — repete a frase certa agora!</div>';
       $("trapLunaStatus").textContent = state.swear ? "A Luna ficou brava — fala direito!" : "A Luna torce por você — tenta de novo!";
@@ -3710,7 +3866,7 @@
         '<button class="playmini" aria-label="Ouvir esta mensagem"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4Zm13.5 3a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15Z"/></svg></button>';
       var bal = div.querySelector(".balloon");
       bal.appendChild(document.createTextNode(en));
-      if (pt){ var sm = document.createElement("small"); sm.textContent = pt; bal.appendChild(sm); }
+      if (pt){ var sm = document.createElement("small"); sm.textContent = genderize(pt); bal.appendChild(sm); }
       div.querySelector(".playmini").addEventListener("click", function(){ lastChatLuna = { en: en, pt: pt || "" }; var lf0 = $("lunaFull"); if (lf0 && !lf0.hidden) setFullText(en, pt || ""); chatLunaTalk(700 + (en + " " + (pt || "")).length * 70); speakBilingual(en, pt); });
       if (speakIt){ lastChatLuna = { en: en, pt: pt || "" }; var lf1 = $("lunaFull"); if (lf1 && !lf1.hidden) setFullText(en, pt || ""); chatLunaTalk(700 + (en + " " + (pt || "")).length * 70); speakBilingual(en, pt); }
     } else {
@@ -4164,9 +4320,9 @@
       /* Errou: NÃO avança — fica na mesma frase, como no vídeo. */
       registerMiss(); blip(false); talkVideoStrikes++;
       talkLunaMood("angry", 4000);
-      var reaction = state.swear
+      var reaction = genderize(state.swear
         ? (talkVideoStrikes === 1 ? s.harsh1 : talkVideoStrikes === 2 ? s.last : s.explode)
-        : (talkVideoStrikes === 1 ? s.gentle1 : talkVideoStrikes === 2 ? s.gentleLast : s.gentleExplode);
+        : (talkVideoStrikes === 1 ? s.gentle1 : talkVideoStrikes === 2 ? s.gentleLast : s.gentleExplode));
       addTalkMsg("luna", reaction, "Frase certa: “" + s.model + "” — " + s.modelPt, false);
       talkLunaSay(reaction);
       lunaCorrectPT(reaction + " A frase certa é: " + s.model + ". Repete certo agora!");
@@ -4382,6 +4538,7 @@
     } else {
       reaction = "Calma, respira fundo! A palavra certa é '" + next + "'. Vamos com calma, uma palavra de cada vez, que você consegue!";
     }
+    reaction = genderize(reaction);
     talkLunaMood("angry", 5000); stressSetPanel("boom"); stressSetStatus(state.swear ? "A LUNA EXPLODIU! 💥" : "Calma… respira!");
     stressShowWord("💥");
     /* Igual ao vídeo: o xingamento aparece EM LETRAS GRANDES na tela. */
@@ -4576,6 +4733,7 @@
     var fs = $("fullLunaStatus"); if (fs) fs.textContent = talking ? (personaName() + " está falando…") : "Pronta para conversar";
   }
   function talkLunaSay(text){
+    text = genderize(text);
     noteLunaSaid(text);
     showLunaCaption(text);
     var ms = Math.min(12000, 700 + (text||"").length * 70);
@@ -4629,8 +4787,8 @@
       div.innerHTML = lunaAvatar() + '<div class="balloon"></div>' +
         '<button class="playmini" aria-label="Ouvir esta mensagem"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4Zm13.5 3a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15Z"/></svg></button>';
       var bal = div.querySelector(".balloon");
-      bal.appendChild(document.createTextNode(en));
-      if (pt){ var sm = document.createElement("small"); sm.textContent = pt; bal.appendChild(sm); }
+      bal.appendChild(document.createTextNode(genderize(en)));
+      if (pt){ var sm = document.createElement("small"); sm.textContent = genderize(pt); bal.appendChild(sm); }
       div.querySelector(".playmini").addEventListener("click", function(){ var lf0 = $("lunaFull"); if (lf0 && !lf0.hidden) setFullText(en, pt || ""); talkLunaSay(en + " " + (pt || "")); speakBilingual(en, pt); });
       if (speakIt){ talkLunaSay(en + " " + (pt || "")); speakBilingual(en, pt); }
     } else {
@@ -6254,7 +6412,7 @@
   (function restoreSession(){
     if (API_BASE && apiToken) {
       apiCall("/api/me").then(function (j) {
-        enterApp(j.user.name, j.user.email); apiApplyProgress(j.progress);
+        enterApp(j.user.name, j.user.email, j.user.gender); apiApplyProgress(j.progress);
       }).catch(function () {
         apiSetToken(null);
         var le = $("loginEmail"); if (le) setTimeout(function(){ le.focus(); }, 60);
@@ -6266,7 +6424,7 @@
     if (saved && EMAIL_RE.test(saved)){
       var acct = accounts[saved];
       var nm = acct ? acct.name : saved.split("@")[0].replace(/[._-]+/g," ").replace(/\b\w/g, function(ch){ return ch.toUpperCase(); });
-      enterApp(nm, saved);
+      enterApp(nm, saved, acct ? acct.gender : null);
     } else {
       var le = $("loginEmail"); if (le) setTimeout(function(){ le.focus(); }, 60);
     }
