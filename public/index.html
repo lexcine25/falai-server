@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>FalaAí — Luna v4.2</title>
+<title>FalaAí — Luna v4.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
@@ -610,6 +610,17 @@
   .lang-card .lang-hello{font-weight:700; font-size:.85rem; margin-top:5px}
   .lang-card .lang-status{font-size:.72rem; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin-top:6px}
   .lang-card.active .lang-status{color:var(--teal)}
+  /* v4.4 — seletor de nivel (Basico/Medio/Avancado) */
+  .level-card{border-color:var(--teal)}
+  .level-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px}
+  @media (max-width:640px){ .level-grid{grid-template-columns:1fr} }
+  .level-btn{font:inherit; font-weight:900; font-size:1.05rem; cursor:pointer; text-align:center;
+    background:var(--surface2); color:var(--ink); border:3px solid var(--line); border-radius:16px; padding:14px 10px}
+  .level-btn small{display:block; font-weight:700; font-size:.8rem; color:var(--muted); margin-top:3px}
+  .level-btn:hover{border-color:var(--teal)}
+  .level-btn.active{border-color:var(--lime); background:rgba(53,224,101,.14); box-shadow:0 4px 0 var(--lime)}
+  .level-progress{font-weight:900; margin-top:12px}
+  .level-up-btn{margin-top:12px; width:100%}
 
   /* ---------- Voz da Luna ---------- */
   .voice-card{border-color:var(--teal)}
@@ -1037,7 +1048,7 @@
       </select>
     </label>
     <button class="toggle-btn voicept" id="voicePtToggle" aria-pressed="true" title="Liga/desliga a voz da Luna em português corrigindo você em voz alta">Luna fala PT: ligada</button>
-    <button class="toggle-btn" id="swearToggle" aria-pressed="true" title="Liga/desliga os palavrões bem-humorados da Luna quando você erra">Luna sem filtro: ligada</button>
+    <button class="toggle-btn off" id="swearToggle" aria-pressed="false" title="Liga/desliga os palavrões bem-humorados da Luna quando você erra. Desligada por padrão: sem palavrão, só incentivo.">Luna sem filtro: desligada</button>
   </header>
 
   <div class="layout">
@@ -1064,7 +1075,7 @@
           <div class="welcome-body">
             <h2>Olá, <span id="heroGreetName">Alex</span>!</h2>
             <p class="meta-line">Meta de hoje: <strong><span id="goalMin">0</span> de <span id="goalTotal">10</span> min</strong> de prática. Bora praticar um pouquinho?</p>
-            <p class="level-line">Nível: <strong id="heroLevelText">ainda não medido</strong></p>
+            <p class="level-line">Nível de estudo: <strong id="heroStudyLevel">🌱 Básico em inglês</strong> · Quiz: <strong id="heroLevelText">ainda não medido</strong></p>
             <p class="level-line">Estrelas: <strong id="heroStarsText">0 de 9 ⭐</strong> · Pontos: <strong id="heroPointsText">0 XP · 0 moedas</strong></p>
             <p class="meta-line" id="goalText" style="font-size:.9rem">Complete o quiz e a lição de fala para fechar a meta de hoje e manter sua ofensiva.</p>
             <div class="xpbar" aria-hidden="true"><i id="goalBar"></i></div>
@@ -1118,6 +1129,30 @@
             </button>
         </div>
 
+        <div class="card level-card" id="levelCard">
+          <h2 style="font-size:1.35rem" id="levelCardTitle">Seu nível de inglês 🇺🇸</h2>
+          <p style="color:var(--muted); font-weight:700; margin-top:4px">Escolha o nível do seu jeito — cada idioma guarda o seu, e a matemática também. Começar no Básico é o caminho mais leve, para criança e para adulto. 🌱</p>
+          <div class="level-grid" role="group" aria-label="Nível do idioma">
+            <button type="button" class="level-btn active" data-study-level="basico" aria-pressed="true">🌱 Básico<small>bem do comecinho</small></button>
+            <button type="button" class="level-btn" data-study-level="medio" aria-pressed="false">📘 Médio<small>dia a dia, viagem e escola</small></button>
+            <button type="button" class="level-btn" data-study-level="avancado" aria-pressed="false">🚀 Avançado<small>expressões e desafios</small></button>
+          </div>
+          <p class="meta-line" id="levelDesc" style="margin-top:10px">🌱 Básico: bem do comecinho.</p>
+          <p class="level-progress" id="levelProgressText">0/15 acertos para o Médio</p>
+          <div class="xpbar" aria-hidden="true"><i id="levelProgressBar"></i></div>
+          <button type="button" class="btn btn-lime level-up-btn" id="levelUpBtn" hidden>🎉 Subir de nível</button>
+          <h3 style="margin-top:18px">🔢 Nível de matemática</h3>
+          <div class="level-grid" role="group" aria-label="Nível de matemática">
+            <button type="button" class="level-btn active" data-math-study-level="basico" aria-pressed="true">🌱 Básico<small>contas simples</small></button>
+            <button type="button" class="level-btn" data-math-study-level="medio" aria-pressed="false">📘 Médio<small>frações e porcentagem</small></button>
+            <button type="button" class="level-btn" data-math-study-level="avancado" aria-pressed="false">🚀 Avançado<small>equações e álgebra</small></button>
+          </div>
+          <p class="level-progress" id="mathLevelProgressText">Matemática: 0/15 acertos para o Médio</p>
+          <div class="xpbar" aria-hidden="true"><i id="mathLevelProgressBar"></i></div>
+          <button type="button" class="btn btn-lime level-up-btn" id="mathLevelUpBtn" hidden>🎉 Subir a matemática de nível</button>
+          <p class="meta-line" style="margin-top:10px">Também dá para falar: “monta um estudo de inglês básico”, “quero estudar matemática no nível médio” ou “quero subir de nível”.</p>
+        </div>
+
         <h2 class="home-section-title">Praticar agora</h2>
         <div class="practice-list">
           <button type="button" class="practice-card" data-go="quiz">
@@ -1138,7 +1173,7 @@
           </button>
           <button type="button" class="practice-card" data-go="traps">
             <span class="practice-icon orange" aria-hidden="true">⚠️</span>
-            <span><h3>Frases-armadilha ⚠️</h3><p>“I'm on fire”, Wi-Fi, beach… a Luna reage igual no vídeo</p></span>
+            <span><h3>Frases-armadilha ⚠️</h3><p>Palavras parecidas que enganam — no seu idioma e nível</p></span>
           </button>
           <button type="button" class="practice-card" id="stressHomeBtn">
             <span class="practice-icon orange" aria-hidden="true">😤</span>
@@ -1154,7 +1189,7 @@
           </button>
           <button type="button" class="practice-card" data-go="math">
             <span class="practice-icon orange" aria-hidden="true">🔢</span>
-            <span><h3>Matemática com a Luna 🔢</h3><p>Fala o problema que ela resolve passo a passo, ou estuda por idade</p></span>
+            <span><h3>Matemática com a Luna 🔢</h3><p>Fala o problema que ela resolve passo a passo, ou estuda no seu nível</p></span>
           </button>
           <button type="button" class="practice-card" data-go="alphabet">
             <span class="practice-icon purple" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 19h3l.9-2.2h4.2L13 19h3L11.5 6h-3L4 19Zm4.7-4L10 11l1.3 4H8.7Z"/></svg></span>
@@ -1197,7 +1232,7 @@
             <button type="button" class="btn btn-primary" id="voiceTestBtn">▶ Ouvir teste da Luna</button>
             <button type="button" class="btn btn-ghost" id="voiceAutoBtn" disabled>Voz fixa ativada ✓</button>
           </div>
-          <p class="voice-note" id="voiceNote">Voz fixa da Luna em português, inglês, espanhol, francês e italiano — a mesma pessoa falando tudo, sem trocar no meio. <small>FalaAí v4.2 build entrada-sem-cobrir-1 · escuta em todas as páginas · resposta rápida</small></p>
+          <p class="voice-note" id="voiceNote">Voz fixa da Luna em português, inglês, espanhol, francês e italiano — a mesma pessoa falando tudo, sem trocar no meio. <small>FalaAí v4.4 build niveis-1 · escuta em todas as páginas · resposta rápida</small></p>
         </div>
 
         <div class="card">
@@ -1527,22 +1562,22 @@
       <section class="view" id="view-math">
         <div class="card">
           <h2 style="font-size:1.5rem">🔢 Matemática com a Luna</h2>
-          <p style="color:var(--muted); font-weight:700; margin-top:4px">Fala o problema que eu resolvo passo a passo, ou estuda por assunto. Para todas as idades — e sem precisar de internet para resolver!</p>
+          <p style="color:var(--muted); font-weight:700; margin-top:4px">Fala o problema que eu resolvo passo a passo, ou estuda por assunto no seu nível. Para crianças de 8 anos para cima e adultos — e sem precisar de internet para resolver!</p>
           <div class="math-pills">
             <span class="pill">⭐ <b id="mathXpPill">0</b> XP de matemática</span>
-            <span class="pill">🏆 Nível <b id="mathLvlPill">1</b></span>
+            <span class="pill">🏆 Nível de XP <b id="mathLvlPill">1</b></span>
           </div>
           <div style="margin-top:14px">
             <button type="button" class="btn btn-primary" id="mathSolveBtn" style="width:100%">🎤 Resolver um problema falando</button>
           </div>
           <div id="mathHome">
-            <h3 style="margin-top:18px">Sua idade</h3>
-            <div class="langs" id="mathLevelRow" role="group" aria-label="Faixa de idade">
-              <button type="button" class="lang on" data-mlevel="kid">🧒 Criança<small> 6 a 9 anos</small></button>
-              <button type="button" class="lang" data-mlevel="junior">🧑 Júnior<small> 10 a 12 anos</small></button>
-              <button type="button" class="lang" data-mlevel="teen">🧑‍🎓 Teen<small> 13 a 17 anos</small></button>
-              <button type="button" class="lang" data-mlevel="adult">👨 Adulto<small> 18 anos ou mais</small></button>
+            <h3 style="margin-top:18px">Seu nível de matemática</h3>
+            <div class="langs" id="mathLevelRow" role="group" aria-label="Nível de matemática">
+              <button type="button" class="lang on" data-mlevel="basico">🌱 Básico<small> contas simples</small></button>
+              <button type="button" class="lang" data-mlevel="medio">📘 Médio<small> frações e porcentagem</small></button>
+              <button type="button" class="lang" data-mlevel="avancado">🚀 Avançado<small> equações e álgebra</small></button>
             </div>
+            <p class="note center" id="mathHomeProgress"></p>
             <p class="note center"><b id="mathLevelName">Criança</b> — <span id="mathLevelDesc"></span></p>
             <h3 style="margin-top:18px">Assuntos</h3>
             <div id="mathTopicList"></div>
@@ -1579,9 +1614,9 @@
       <!-- ============ FRASES-ARMADILHA (v2.8: igual ao vídeo da Oddi) ============ -->
       <section class="view" id="view-traps">
         <div class="card">
-          <h2 style="font-size:1.5rem">Frases-armadilha ⚠️ — fala igual no vídeo</h2>
-          <p style="color:var(--muted); font-weight:700; margin-top:4px">Tem palavra em inglês que, com um som errado, vira outra coisa — e a Luna percebe na hora! Fale a frase certa em voz alta. Se errar igual no vídeo, ela reage brava e engraçada em português, explica a diferença e manda repetir certo. Acertou, ela comemora.</p>
-          <p class="correction-note"><strong>Como funciona:</strong> ouça a frase, toque no microfone e repita — ou digite, se preferir. Só avança para a próxima armadilha quando falar certo. Com a “Luna sem filtro” ligada, a bronca é igual a do vídeo; desligada, ela só corrige com carinho, sem palavrão.</p>
+          <h2 style="font-size:1.5rem">Frases-armadilha ⚠️ — no seu idioma e nível</h2>
+          <p style="color:var(--muted); font-weight:700; margin-top:4px">Tem palavra que, com um som errado ou parecida com português, vira outra coisa — e a Luna percebe na hora! Fale a frase certa em voz alta, no idioma e no nível que você escolheu na tela inicial.</p>
+          <p class="correction-note"><strong>Como funciona:</strong> ouça a frase, toque no microfone e repita — ou digite, se preferir. Só avança para a próxima armadilha quando falar certo. Com a “Luna sem filtro” desligada (padrão), ela só corrige com carinho, sem palavrão.</p>
           <div style="text-align:center; margin:14px 0 4px; font-size:3.2rem" aria-hidden="true">🦉</div>
           <p class="heard" id="trapLunaStatus" style="text-align:center">A Luna está de olho… fala direito, hein?</p>
           <div class="phrase-card">
@@ -1832,7 +1867,7 @@
      localStorage deste aparelho e volta ao reabrir o app e ao entrar com a
      mesma conta. ID da pergunta = idioma + texto da pergunta (único no banco). */
   var answeredByLang = { en:[], es:[], fr:[], it:[] };
-  function qKey(item){ return curLang + "|" + item.q; }
+  function qKey(item){ return curLang + "|" + (typeof studyLevelOf === "function" ? studyLevelOf(curLang) : "basico") + "|" + item.q; }
   function answeredSet(lang){
     var s = {}, a = answeredByLang[lang] || [];
     for (var i=0;i<a.length;i++) s[a[i]] = true;
@@ -1859,7 +1894,7 @@
      respondeu neste idioma (12 em inglês, 8 nos demais). Quando acabarem
      as novas, o ciclo recomeça do zero — e o app avisa. */
   function buildQuizDeck(){
-    var bank = (typeof LANGS !== "undefined" && LANGS[curLang] && LANGS[curLang].quiz) ? LANGS[curLang].quiz : (typeof QUIZ_BANK !== "undefined" ? QUIZ_BANK : QUIZ);
+    var bank = (typeof levelBank === "function" && levelBank("quiz")) || ((typeof LANGS !== "undefined" && LANGS[curLang] && LANGS[curLang].quiz) ? LANGS[curLang].quiz : (typeof QUIZ_BANK !== "undefined" ? QUIZ_BANK : QUIZ));
     var size = curLang === "en" ? 12 : 8;
     var seen = answeredSet(curLang);
     var unseen = bank.filter(function(it){ return !seen[qKey(it)]; });
@@ -1883,7 +1918,7 @@
      (9 em inglês, 6 nos demais idiomas) de um banco maior — quando acabarem
      as novas, o app avisa em português e o ciclo recomeça misturado. */
   var gameAnsweredByLang = { en:[], es:[], fr:[], it:[] };
-  function gameKey(item){ return curLang + "|game|" + item.before + " " + item.blank + " " + item.after; }
+  function gameKey(item){ return curLang + "|game|" + (typeof studyLevelOf === "function" ? studyLevelOf(curLang) : "basico") + "|" + item.before + " " + item.blank + " " + item.after; }
   function gameAnsweredSet(lang){
     var s = {}, a = gameAnsweredByLang[lang] || [];
     for (var i=0;i<a.length;i++) s[a[i]] = true;
@@ -1896,7 +1931,7 @@
     if (a.indexOf(k) === -1){ a.push(k); saveProgressLocal(); }
   }
   function buildGameDeck(){
-    var bank = (typeof LANGS !== "undefined" && LANGS[curLang] && LANGS[curLang].game) ? LANGS[curLang].game : (typeof GAME_BANK !== "undefined" ? GAME_BANK : GAME);
+    var bank = (typeof levelBank === "function" && levelBank("game")) || ((typeof LANGS !== "undefined" && LANGS[curLang] && LANGS[curLang].game) ? LANGS[curLang].game : (typeof GAME_BANK !== "undefined" ? GAME_BANK : GAME));
     var size = curLang === "en" ? 9 : 6;
     var seen = gameAnsweredSet(curLang);
     var unseen = bank.filter(function(it){ return !seen[gameKey(it)]; });
@@ -1917,13 +1952,20 @@
   function saveProgressLocal(){
     if (!currentUser) return;
     if (typeof apiSaveProgress === "function") apiSaveProgress();
-    lsSet(progressKey(currentUser.email), JSON.stringify({ xp:state.xp, coins:state.coins, level:state.level, minutes:state.minutes, quizDone:state.quizDone, lessonDone:state.lessonDone, swear:state.swear, lunaPT:state.lunaPT, voicePersona: state.voicePersona || 'luna', gender: state.gender || null, lang:curLang, bestCombo:state.bestCombo, stars: state.stars || {quiz:0, lesson:0, game:0}, answered: answeredByLang, gameAnswered: gameAnsweredByLang, talkDone: state.talkDone||0, stressDone: state.stressDone||0, askDone: state.askDone||0, onboarding: state.onboarding||null, math: state.math||null }));
+    lsSet(progressKey(currentUser.email), JSON.stringify({ xp:state.xp, coins:state.coins, level:state.level, minutes:state.minutes, quizDone:state.quizDone, lessonDone:state.lessonDone, swear:state.swear, swearChosen:!!state.swearChosen, studyLevels:state.studyLevels||null, levelHits:state.levelHits||{}, lunaPT:state.lunaPT, voicePersona: state.voicePersona || 'luna', gender: state.gender || null, lang:curLang, bestCombo:state.bestCombo, stars: state.stars || {quiz:0, lesson:0, game:0}, answered: answeredByLang, gameAnswered: gameAnsweredByLang, talkDone: state.talkDone||0, stressDone: state.stressDone||0, askDone: state.askDone||0, onboarding: state.onboarding||null, math: state.math||null }));
   }
   function loadProgressLocal(email){
     try{ var raw = lsGet(progressKey(email)); if (!raw) return; var p = JSON.parse(raw); if (!p) return;
       state.xp = p.xp||0; state.coins = p.coins||0; state.level = p.level||null; state.minutes = p.minutes||0;
       state.quizDone = !!p.quizDone; state.lessonDone = !!p.lessonDone;
-      if (typeof p.swear === "boolean") state.swear = p.swear;
+      /* v4.4: sem filtro so volta ligada se a pessoa escolheu ligar (antes
+         era ligada por padrao; agora o padrao e desligada, publico 8+). */
+      state.swearChosen = p.swearChosen === true;
+      state.swear = state.swearChosen && p.swear === true;
+      if (p.studyLevels && typeof p.studyLevels === "object"){
+        ["en","es","fr","it"].forEach(function(l){ if (typeof validStudyLevel === "function") state.studyLevels[l] = validStudyLevel(p.studyLevels[l]); });
+      }
+      if (p.levelHits && typeof p.levelHits === "object") state.levelHits = p.levelHits;
       if (typeof p.lunaPT === "boolean") state.lunaPT = p.lunaPT;
       if (p.voicePersona === "leo" || p.voicePersona === "luna") state.voicePersona = p.voicePersona;
       if (p.gender === "male" || p.gender === "female") state.gender = p.gender;
@@ -1941,12 +1983,19 @@
       if (typeof p.talkDone === "number") state.talkDone = p.talkDone;
       if (typeof p.stressDone === "number") state.stressDone = p.stressDone;
       if (typeof p.askDone === "number") state.askDone = p.askDone;
-      if (p.math && typeof p.math === "object") state.math = { xp:p.math.xp||0, level:(p.math.level || 'kid'), topics:(p.math.topics || {}) };
+      if (p.math && typeof p.math === "object") state.math = { xp:p.math.xp||0, level:(typeof normalizeMathLevel === 'function' ? normalizeMathLevel(p.math.level) : (p.math.level || 'basico')), topics:(p.math.topics || {}) };
       if (p.onboarding && typeof p.onboarding === "object") state.onboarding = p.onboarding;
       if (p.lang && LANG_META[p.lang] && p.lang !== curLang){ curLang = p.lang; }
     }catch(e){}
   }
-  var state = { xp:0, coins:0, level:null, minutes:0, quizDone:false, lessonDone:false, swear:true, lunaPT:true, voicePersona:'luna', gender:null, errors:0, combo:0, bestCombo:0, swearsShown:0, consecutiveMisses:0, stars:{ quiz:0, lesson:0, game:0 }, talkDone:0, stressDone:0, askDone:0, onboarding:null, math:null };
+  var state = { xp:0, coins:0, level:null, minutes:0, quizDone:false, lessonDone:false, swear:false, swearChosen:false, lunaPT:true, studyLevels:{en:'basico',es:'basico',fr:'basico',it:'basico'}, levelHits:{}, voicePersona:'luna', gender:null, errors:0, combo:0, bestCombo:0, swearsShown:0, consecutiveMisses:0, stars:{ quiz:0, lesson:0, game:0 }, talkDone:0, stressDone:0, askDone:0, onboarding:null, math:null };
+  /* v4.4: constantes de nivel cedo (telas iniciais ja leem o nivel) */
+  var STUDY_LEVELS = ["basico", "medio", "avancado"];
+  var STUDY_LEVEL_META = {
+    basico: { nome: "Básico", icone: "🌱", desc: "bem do comecinho: saudações, família, comida, animais e frases curtinhas" },
+    medio: { nome: "Médio", icone: "📘", desc: "frases do dia a dia, passado e futuro, viagem, escola e compras" },
+    avancado: { nome: "Avançado", icone: "🚀", desc: "expressões, armadilhas e gramática mais difícil, para voar" }
+  };
 
   /* ---------- v3.6 — a Luna fala certo com menino ou menina ----------
      A pessoa escolhe no cadastro se é menina ou menino; a escolha fica
@@ -2070,7 +2119,9 @@
     if (!p) return;
     state.xp = p.xp || 0; state.coins = p.coins || 0; state.level = p.level || null;
     state.minutes = p.minutes || 0; state.quizDone = !!p.quizDone; state.lessonDone = !!p.lessonDone;
-    state.swear = p.swear !== false; state.lunaPT = p.lunaPT !== false;
+    state.swearChosen = p.swearChosen === true; state.swear = state.swearChosen && p.swear === true;
+    if (p.studyLevels && typeof p.studyLevels === "object") { ["en","es","fr","it"].forEach(function(l){ state.studyLevels[l] = validStudyLevel(p.studyLevels[l]); }); }
+    if (p.levelHits && typeof p.levelHits === "object") state.levelHits = p.levelHits; state.lunaPT = p.lunaPT !== false;
     if (p.stars && typeof p.stars === "object") state.stars = { quiz: p.stars.quiz||0, lesson: p.stars.lesson||0, game: p.stars.game||0 };
     if (p.answered && typeof p.answered === "object") {
       ["en","es","fr","it"].forEach(function(l){ if (Array.isArray(p.answered[l])) answeredByLang[l] = p.answered[l].slice(); });
@@ -2080,7 +2131,7 @@
     }
     if (typeof p.stressDone === "number") state.stressDone = p.stressDone;
     if (typeof p.askDone === "number") state.askDone = p.askDone;
-    if (p.math && typeof p.math === "object") state.math = { xp:p.math.xp||0, level:(p.math.level || 'kid'), topics:(p.math.topics || {}) };
+    if (p.math && typeof p.math === "object") state.math = { xp:p.math.xp||0, level:(typeof normalizeMathLevel === 'function' ? normalizeMathLevel(p.math.level) : (p.math.level || 'basico')), topics:(p.math.topics || {}) };
     if (p.voicePersona === "leo" || p.voicePersona === "luna") { state.voicePersona = p.voicePersona; if (typeof applyVoicePersona === "function") applyVoicePersona(); }
     if (typeof p.bestCombo === "number") state.bestCombo = p.bestCombo;
     if (typeof p.talkDone === "number") state.talkDone = p.talkDone;
@@ -2094,12 +2145,14 @@
     var lang = p.language || p.lang;
     if (lang && lang !== curLang && typeof setLanguage === "function") setLanguage(lang, false);
     if (typeof renderPlanCard === "function") renderPlanCard();
+    if (typeof applyLevelContent === "function") applyLevelContent();
+    if (typeof renderMathHome === "function") renderMathHome();
     syncStats();
   }
   function apiProgressPayload() {
     return { xp: state.xp, coins: state.coins, level: state.level, language: curLang,
       minutes: state.minutes, quizDone: state.quizDone, lessonDone: state.lessonDone,
-      swear: state.swear, lunaPT: state.lunaPT,
+      swear: state.swear, swearChosen: !!state.swearChosen, studyLevels: state.studyLevels || null, levelHits: state.levelHits || {}, lunaPT: state.lunaPT,
       stars: state.stars || {quiz:0, lesson:0, game:0},
       answered: (typeof answeredByLang !== "undefined") ? answeredByLang : {en:[],es:[],fr:[],it:[]},
       gameAnswered: (typeof gameAnsweredByLang !== "undefined") ? gameAnsweredByLang : {en:[],es:[],fr:[],it:[]},
@@ -2235,7 +2288,8 @@
     state.gender = null; /* volta a ser carregado do progresso na próxima entrada */
     state.quizDone = false; state.lessonDone = false; state.errors = 0; state.combo = 0; state.bestCombo = 0; state.swearsShown = 0; state.consecutiveMisses = 0;
     state.stars = { quiz:0, lesson:0, game:0 }; answeredByLang = { en:[], es:[], fr:[], it:[] }; gameAnsweredByLang = { en:[], es:[], fr:[], it:[] }; state.talkDone = 0; state.stressDone = 0;
-    if (!state.swear){ state.swear = true; var st = $("swearToggle"); if (st){ st.textContent = "Luna sem filtro: ligada"; st.setAttribute("aria-pressed","true"); st.classList.remove("off"); } }
+    state.swear = false; state.swearChosen = false; state.studyLevels = {en:'basico',es:'basico',fr:'basico',it:'basico'}; state.levelHits = {}; state.math = null;
+    var st = $("swearToggle"); if (st){ st.textContent = "Luna sem filtro: desligada"; st.setAttribute("aria-pressed","false"); st.classList.add("off"); }
     var gt = $("goalText"); if (gt) gt.textContent = "Complete o quiz e a lição de fala para fechar a meta de hoje e manter sua ofensiva.";
     var gb = $("goalBtn"); if (gb){ gb.textContent = "Ganhar XP"; gb.setAttribute("data-go","quiz"); }
     var tag = $("lesson1Tag"); if (tag) tag.textContent = "Lição de fala";
@@ -2477,7 +2531,7 @@
     setTimeout(function(){ el.classList.remove("shake"); }, 480);
   }
   $("swearToggle").addEventListener("click", function(){
-    state.swear = !state.swear;
+    state.swear = !state.swear; state.swearChosen = true;
     this.textContent = state.swear ? "Luna sem filtro: ligada" : "Luna sem filtro: desligada";
     this.setAttribute("aria-pressed", state.swear ? "true" : "false");
     this.classList.toggle("off", !state.swear);
@@ -2495,7 +2549,7 @@
       talk:"Conversar com a Luna! Ela aparece na tela, fala em voz alta e pergunta — responde falando ou digitando, e ela elogia quando você acerta.",
       alphabet:"Alfabeto em " + L.lower + " com tradução! Toca em Ouvir em cada letra: eu falo em " + L.lower + " e traduzo em português.",
       ranking:"Olha o ranking! Ganha XP no quiz, na lição e no alfabeto — em qualquer idioma — pra subir de posição.",
-      math:"Matemática com a Luna! Fala o problema que ela resolve passo a passo, ou estuda por idade — sem precisar de internet!"
+      math:"Matemática com a Luna! Fala o problema que ela resolve passo a passo, ou estuda no seu nível (Básico, Médio ou Avançado) — sem precisar de internet!"
     };
   }
   function go(view){
@@ -2605,7 +2659,7 @@
     if (note) note.innerHTML = (leo
       ? "O Léo fala sempre com a <strong>mesma voz masculina fixa</strong> em português e nos idiomas de estudo — sem trocar no meio da conversa."
       : "A Luna fala sempre com a <strong>mesma voz feminina fixa</strong> em português e nos idiomas de estudo — sem trocar no meio da conversa.")
-      + " <small>FalaAí v4.2 build entrada-sem-cobrir-1 · escuta em todas as páginas · resposta rápida</small>";
+      + " <small>FalaAí v4.4 build niveis-1 · escuta em todas as páginas · resposta rápida</small>";
   }
   function getVoiceForLang(lang){
     var prefix = (lang||"").toLowerCase().replace("_","-").slice(0,2);
@@ -3749,7 +3803,7 @@
     var fb = $("qFeedback");
     if (i === item.a){
       qHits++;
-      registerHit(); blip(true);
+      registerHit(); registerLevelHit(curLang); blip(true);
       fb.className = "feedback show ok";
       fb.textContent = praise() + " " + item.why;
       lunaCorrectPT("Isso aí, acertou! " + item.why);
@@ -3886,13 +3940,13 @@
       phraseMissStreak = 0;
       sb.innerHTML = "Pronúncia: " + res.pct + "% — excelente! " + (phraseDone[pi] ? "" : "+10 XP") + '<div class="word-diff">' + diff + "</div>";
       lunaCorrectPT("Excelente! Sua pronúncia foi de " + res.pct + " por cento. Mandou muito bem, continua assim!");
-      if (!phraseDone[pi]){ phraseDone[pi] = true; addXp(10, 2, 1); }
+      if (!phraseDone[pi]){ phraseDone[pi] = true; addXp(10, 2, 1); registerLevelHit(curLang); }
     } else if (res.pct >= 50){
       sb.className = "score-box show mid";
       phraseMissStreak = 0;
       sb.innerHTML = "Pronúncia: " + res.pct + "% — bom começo! A Luna corrige: ouça de novo e repita as palavras sublinhadas." + '<div class="word-diff">' + diff + "</div>";
       lunaCorrectPT("Bom começo! Sua pronúncia foi de " + res.pct + " por cento." + missedPT + " Ouve a frase de novo e repete só essas palavras, com calma.");
-      if (!phraseDone[pi]){ phraseDone[pi] = true; addXp(5, 1, 1); }
+      if (!phraseDone[pi]){ phraseDone[pi] = true; addXp(5, 1, 1); registerLevelHit(curLang); }
     } else {
       registerMiss(); blip(false); shakeEl(document.querySelector(".phrase-card"));
       phraseMissStreak++;
@@ -3978,7 +4032,7 @@
     { en:"I'm on fire!", pt:"Estou pegando fogo!", tip:"Dica: o “on” faz toda a diferença — sem ele, você vira o próprio fogo!",
       wrong:["i'm fire","im fire"], wrongWord:"“I'm fire”",
       harsh:"Puta que pariu, que menina burra do caramba! “I'm fire” é “eu sou fogo”! Você não é fogo, você está pegando fogo! É “I'm ON fire”! Repete certo agora!",
-      gentle:"Opa, quase! “I'm fire” quer dizer “eu sou fogo”. O certo é “I'm ON fire” — “eu estou pegando fogo”. Repete comigo: I'm on fire!" },
+      gentle:"Opa, quase! Sem o “on”, a frase quer dizer “eu sou fogo”. O certo é “I'm ON fire” — “eu estou pegando fogo”. Repete comigo: I'm on fire!" },
     { en:"What's the Wi-Fi password?", pt:"Qual é a senha do Wi-Fi?", tip:"Dica: Wi-Fi se fala “uái-fái”, com o som de “uái” — não “uí-fi”!",
       wrong:["wee fee","we fee","waifai","uifi"], wrongWord:"“wee-fee”",
       harsh:"Puta que pariu! Não é “uí-fi”, é “uái-fái”! Wi-Fi! Repete certo agora, presta atenção!",
@@ -3986,19 +4040,19 @@
     { en:"I love the beach!", pt:"Eu amo a praia!", tip:"Dica: “beach” é praia, com o “i” bem curtinho — alongou demais, vira palavrão!",
       wrong:["bitch"], wrongWord:"“bitch”",
       harsh:"Você acabou de me chamar de puta! Fala direito! É “beach”, caralho!",
-      gentle:"Cuidado! “Bitch” é um palavrão. “Beach” é praia — o som é curtinho. Repete: beach!" },
+      gentle:"Cuidado! Alongando esse som, a palavra vira um palavrão em inglês. “Beach” é praia — o som é curtinho. Repete: beach!" },
     { en:"I need a clean sheet.", pt:"Eu preciso de um lençol limpo.", tip:"Dica: “sheet” é lençol — troca o “ee” pelo “i” e vira outra coisa feia!",
       wrong:["shit"], wrongWord:"“shit”",
       harsh:"Puta que pariu! “Shit” é merda! Você quer um lençol limpo, não uma merda limpa! É “sheet”! Repete certo!",
-      gentle:"Opa! “Shit” é um palavrão. “Sheet” é lençol. Repete: sheet!" },
+      gentle:"Opa! Trocando esse som, a palavra vira um palavrão em inglês. “Sheet” é lençol. Repete: sheet!" },
     { en:"Pass me the fork, please.", pt:"Me passa o garfo, por favor.", tip:"Dica: “fork” é garfo — o “or” é curtinho, senão vira palavrão!",
       wrong:["fuck"], wrongWord:"“fuck”",
       harsh:"Caralho! Você acabou de mandar todo mundo se foder! É “fork”, garfo! Repete certo, burro!",
-      gentle:"Cuidado! “Fuck” é um palavrão. “Fork” é garfo. Repete: fork!" },
+      gentle:"Cuidado! Trocando esse som, a palavra vira um palavrão em inglês. “Fork” é garfo. Repete: fork!" },
     { en:"I want some peace and quiet.", pt:"Eu quero um pouco de paz e silêncio.", tip:"Dica: “peace” é paz — fala “píss”, senão vira “mijo”!",
       wrong:["piss"], wrongWord:"“piss”",
       harsh:"Puta merda! “Piss” é mijo! Você quer paz, não mijo! É “peace”! Repete certo agora!",
-      gentle:"Quase! “Piss” é mijo. “Peace” é paz. Repete: peace!" },
+      gentle:"Quase! Esse som trocado muda a palavra todinha. “Peace” é paz. Repete: peace!" },
     { en:"The sheep is in the field.", pt:"A ovelha está no campo.", tip:"Dica: “sheep” é ovelha, com “ee” longo — “ship” é navio, e navio não fica no campo!",
       wrong:["ship"], wrongWord:"“ship”",
       harsh:"Burro! “Ship” é navio! Não tem navio no campo, tem ovelha! É “sheep”! Repete certo!",
@@ -4021,7 +4075,7 @@
     $("tEn").textContent = t.en;
     $("tPt").textContent = t.pt;
     $("tTip").textContent = t.tip;
-    $("tHeard").textContent = "Toque no microfone e repita a frase em inglês.";
+    $("tHeard").textContent = "Toque no microfone e repita a frase em " + langMeta().lower + " (nível " + STUDY_LEVEL_META[studyLevelOf(curLang)].nome + ").";
     $("tType").value = "";
     var sb = $("tScore"); sb.className = "score-box"; sb.innerHTML = "";
     $("tNext").disabled = !trapDone[ti];
@@ -4057,9 +4111,9 @@
         toast("Vamos em frente — você tenta essa armadilha de novo depois!");
         return;
       }
-      var reaction = genderize(state.swear ? t.harsh : t.gentle);
+      var reaction = genderize(state.swear ? (t.harshClean ? lunaSwear() + " " + t.harsh : t.harsh) : t.gentle);
       sb.className = "score-box show mid";
-      sb.innerHTML = reaction + '<div class="word-diff">Você disse ' + t.wrongWord + ' — repete a frase certa agora!</div>';
+      sb.innerHTML = reaction + '<div class="word-diff">Você disse ' + (state.swear ? t.wrongWord : (t.wrongWordSafe || "a palavra armadilha")) + ' — repete a frase certa agora!</div>';
       $("trapLunaStatus").textContent = state.swear ? "A Luna ficou brava — fala direito!" : "A Luna torce por você — tenta de novo!";
       lunaCorrectPT(reaction + " A frase certa é: " + t.en + ". Repete certo agora!");
       $("tNext").disabled = true;
@@ -4067,7 +4121,7 @@
     }
     var res = scoreSpeech(t.en, said);
     if (res.pct >= 80){
-      registerHit(); blip(true);
+      registerHit(); registerLevelHit(curLang); blip(true);
       sb.className = "score-box show good";
       sb.innerHTML = "Pronúncia: " + res.pct + "% — isso aí, você acertou! " + (trapDone[ti] ? "" : "+10 XP");
       $("trapLunaStatus").textContent = "A Luna está comemorando com você!";
@@ -4098,10 +4152,9 @@
     var dots = $("tDots").children;
     for (var i = 0; i < dots.length; i++){ dots[i].className = trapDone[i] ? "done" : (i === ti ? "on" : ""); }
   }
-  /* As armadilhas são em inglês (igual ao vídeo) — lê sempre com voz en-US,
-     mesmo que o idioma do app esteja em espanhol, francês ou italiano. */
-  $("tListen").addEventListener("click", function(){ if (hasNativeTTS()){ cancelSpeech(); queueChunks(TRAPS[ti].en, "en-US", 0.92); } else { speak(TRAPS[ti].en, false); } scheduleTrapAutoMic(); });
-  $("tSlow").addEventListener("click", function(){ if (hasNativeTTS()){ cancelSpeech(); queueChunks(TRAPS[ti].en, "en-US", 0.62); } else { speak(TRAPS[ti].en, true); } scheduleTrapAutoMic(); });
+  /* v4.4: armadilhas no idioma e nível escolhidos — lê com a voz do idioma. */
+  $("tListen").addEventListener("click", function(){ if (hasNativeTTS()){ cancelSpeech(); queueChunks(TRAPS[ti].en, langMeta().tts, 0.92); } else { speak(TRAPS[ti].en, false); } scheduleTrapAutoMic(); });
+  $("tSlow").addEventListener("click", function(){ if (hasNativeTTS()){ cancelSpeech(); queueChunks(TRAPS[ti].en, langMeta().tts, 0.62); } else { speak(TRAPS[ti].en, true); } scheduleTrapAutoMic(); });
   $("tMic").addEventListener("click", function(){
     var btn = $("tMic");
     var isAuto = trapNextAuto; trapNextAuto = false;
@@ -4251,7 +4304,7 @@
       $("chatSend").disabled = false;
       if (passed){
         chatLunaMood("happy", 2600);
-        registerHit(); blip(true);
+        registerHit(); registerLevelHit(curLang); blip(true);
         chatStep++; chatMissStreak = 0;
         if (chatStep < CHAT.length){
           addMsg("luna", step.ok, CHAT[chatStep].lunaPt, true);
@@ -4267,7 +4320,7 @@
         if (chatMissStreak >= 3){
           chatMissStreak = 0;
           chatLunaMood("happy", 2600);
-          addMsg("luna", "Let's move on!", "Vamos em frente! " + step.noPt + " Você tenta de novo na próxima vez!", false);
+          addMsg("luna", ({en:"Let's move on!",es:"¡Vamos a seguir!",fr:"On continue !",it:"Andiamo avanti!"})[curLang] || "Let's move on!", "Vamos em frente! " + step.noPt + " Você tenta de novo na próxima vez!", false);
           lunaCorrectPT(step.noPt + " Vamos em frente!");
           chatStep++;
           if (chatStep < CHAT.length){ setTimeout(function(){ addMsg("luna", CHAT[chatStep].luna, CHAT[chatStep].lunaPt, true); scheduleChatAutoMic(); }, 1200); }
@@ -4729,7 +4782,7 @@
     ]
   };
   var stressMode = false, stressList = [], stressPos = 0, stressWords = [], stressBuilt = [], stressStrikes = 0, stressWrongRun = 0, stressListenTurn = null, stressAutoMicBlocked = false, stressBusy = false, stressTypedRecently = false, stressRoundDone = 0;
-  function stressPhrases(){ return STRESS_BANK[curLang] || STRESS_BANK.en; }
+  function stressPhrases(){ return (typeof levelBank === "function" && levelBank("stress")) || STRESS_BANK[curLang] || STRESS_BANK.en; }
   function stressCur(){ return stressList[stressPos] || null; }
   function stressSetPanel(mood){
     var p = $("stressPanel"); if (!p) return;
@@ -4824,6 +4877,7 @@
   }
   function stressPhraseDone(){
     var p = stressCur(); if (!p) return;
+    registerLevelHit(curLang);
     stressBusy = true;
     state.stressDone = (state.stressDone || 0) + 1;
     addXp(20, 10, 2); saveProgressLocal();
@@ -5097,7 +5151,7 @@
   };
   var askMode = false, askList = [], askPos = 0, askScore = 0, askTotal = 0, askBusy = false, askListenTurn = null, askAutoMicBlocked = false, askTypedRecently = false, askRoundDone = 0;
   var askStepAskedAt = 0, askWaitPrompted = false;
-  function askPhrases(){ return ASK_BANK[curLang] || ASK_BANK.en; }
+  function askPhrases(){ return (typeof levelBank === "function" && levelBank("ask")) || ASK_BANK[curLang] || ASK_BANK.en; }
   function askCur(){ return askList[askPos] || null; }
   function askExpected(item){ return item.kind === "meaning" ? item.pt : item.w; }
   function askQuestionText(item){
@@ -5244,7 +5298,7 @@
   function askCorrect(item){
     askScore++; askTotal++;
     state.askDone = (state.askDone || 0) + 1;
-    registerHit(); blip(true); addXp(10, 2, 0); saveProgressLocal();
+    registerHit(); registerLevelHit(curLang); blip(true); addXp(10, 2, 0); saveProgressLocal();
     talkLunaMood("happy", 2600); askSetPanel(null);
     var exp = askExpected(item);
     var praises = [
@@ -5349,7 +5403,7 @@
       if (typeof updateTalkProgress === "function") updateTalkProgress();
     }
   }
-  function talkSteps(){ var d = (typeof LANGS !== "undefined") ? LANGS[curLang] : null; return (d && d.talk) ? d.talk : TALK_EN; }
+  function talkSteps(){ var lv = (typeof levelBank === "function") ? levelBank("talk") : null; if (lv && lv.length) return lv; var d = (typeof LANGS !== "undefined") ? LANGS[curLang] : null; return (d && d.talk) ? d.talk : TALK_EN; }
 
   /* --- A Luna visível: bico mexendo e expressões (v2.3) ---
      O TTS nativo avisa quando começa/termina de falar (callbacks
@@ -5610,7 +5664,7 @@
     var nextIdx = talkStep + 1;
     setTimeout(function(){
       talkBusy = false; if (send) send.disabled = false;
-      if (matched){ talkMissStreak = 0; talkLunaMood("happy", 2600); registerHit(); blip(true); }
+      if (matched){ talkMissStreak = 0; talkLunaMood("happy", 2600); registerHit(); registerLevelHit(curLang); blip(true); }
       else { talkMissStreak++; talkLunaMood(talkMissStreak >= 2 ? "angry" : "sad", 3000); }
       if (nextIdx < steps.length){
         var nx = steps[nextIdx];
@@ -5938,7 +5992,7 @@
       var timer = setTimeout(function(){ if (!done){ done = true; resolve({ok:false, reason:'timeout'}); } }, FREE_AI_TIMEOUT_MS);
       var finish = function(v){ if (done) return; done = true; clearTimeout(timer); resolve(v); };
       if (typeof fetch !== 'function'){ finish({ok:false, reason:'network'}); return; }
-      var payload = {message:message, lang:curLang, spokenLang:spokenLang || null, history:(freeHistory || []).slice(0, -1).slice(-4), persona:(state && state.voicePersona) || 'luna', rate:voiceState.ptRate, userName:(typeof currentUser !== "undefined" && currentUser && currentUser.name ? firstNameOf(currentUser.name) : 'Alex'), heavy:!!(state && state.swear), gender:(state && state.gender) || null};
+      var payload = {message:message, lang:curLang, spokenLang:spokenLang || null, history:(freeHistory || []).slice(0, -1).slice(-4), persona:(state && state.voicePersona) || 'luna', rate:voiceState.ptRate, userName:(typeof currentUser !== "undefined" && currentUser && currentUser.name ? firstNameOf(currentUser.name) : 'Alex'), heavy:!!(state && state.swear), gender:(state && state.gender) || null, level:(typeof studyLevelOf === 'function' ? studyLevelOf(curLang) : 'basico'), levelKind:'lang'};
       try{
         fetch(LUNA_API + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + (apiToken || '')}, body:JSON.stringify(payload)})
         .then(function(r){ return r.json().then(function(j){ return {status:r.status, j:j}; }).catch(function(){ return {status:r.status, j:null}; }); })
@@ -5975,7 +6029,7 @@
     it:['Perché il libro di matematica è triste? Perché ha troppi problemi.', 'Por que o livro de matemática está triste? Porque tem problemas demais!']
   };
   function findFreeVocabWord(t){
-    var bank = ASK_BANK[curLang] || ASK_BANK.en || [];
+    var bank = (typeof askPhrases === "function" ? askPhrases() : null) || ASK_BANK[curLang] || ASK_BANK.en || [];
     var nt = normalize(t);
     for (var i = 0; i < bank.length; i++){
       var v = bank[i];
@@ -6062,6 +6116,10 @@
     var w3 = findFreeVocabWord(t);
     if (w3){
       return {lang:w3.word + '! Very good!', pt:'Boa! "' + w3.word + '" significa "' + w3.pt + '" em português. Continua!', correction:null};
+    }
+    var _lvl = (typeof studyLevelOf === 'function') ? studyLevelOf(curLang) : 'basico';
+    if (_lvl === 'basico'){
+      return {lang:FREE_HI[curLang], pt:'Muito bem! Você disse "' + text.trim() + '". Vamos devagarinho: repete comigo a frase curtinha e depois me conta outra coisinha.', correction:null};
     }
     var generics = [
       {lang:FREE_GENERIC[curLang], pt:'Legal! Você disse "' + text.trim() + '" — continua falando comigo em ' + L.lower + '!'},
@@ -6317,13 +6375,27 @@
      resolver; a IA do servidor só entra quando o resolvedor local não
      entende o problema. */
 
+/* v4.4: matemática também por nível de escolha (não mais por idade).
+   Básico = contas simples com números pequenos (8+ e adulto iniciante);
+   Médio = frações, porcentagem simples, geometria básica e problemas do
+   dia a dia; Avançado = equações, álgebra e problemas mais difíceis.
+   Nível antigo por idade é convertido sem apagar progresso. */
 var MATH_LEVELS = {
-  kid:{name:'Criança', ages:'6 a 9 anos', desc:'Somar, subtrair e medidas simples.', topics:['contas','medidas','problemas']},
-  junior:{name:'Júnior', ages:'10 a 12 anos', desc:'Multiplicar, dividir, frações e decimais.', topics:['contas','mult','fracoes','decimais','medidas','problemas']},
-  teen:{name:'Teen', ages:'13 a 17 anos', desc:'Porcentagem, potências, equações e geometria.', topics:['mult','fracoes','decimais','porcentagem','potencias','equacoes1','geometria','problemas']},
-  adult:{name:'Adulto', ages:'18 anos ou mais', desc:'Tudo: equações do 2º grau, geometria e volume.', topics:['contas','mult','fracoes','decimais','porcentagem','potencias','equacoes1','equacoes2','geometria','volume','medidas','problemas']}
+  basico:{name:'🌱 Básico', ages:'começando', desc:'Somar, subtrair, multiplicar e dividir fácil, com números pequenos.', topics:['contas','mult','medidas','problemas']},
+  medio:{name:'📘 Médio', ages:'dia a dia', desc:'Frações, decimais, porcentagem simples, geometria básica e problemas do dia a dia.', topics:['contas','mult','fracoes','decimais','porcentagem','geometria','medidas','problemas']},
+  avancado:{name:'🚀 Avançado', ages:'desafio', desc:'Equações, álgebra, potências, volume e problemas mais difíceis.', topics:['fracoes','decimais','porcentagem','potencias','equacoes1','equacoes2','geometria','volume','problemas']}
 };
-var MATH_LEVEL_ORDER = ['kid','junior','teen','adult'];
+var MATH_LEVEL_ORDER = ['basico','medio','avancado'];
+function normalizeMathLevel(v){
+  if (v === 'basico' || v === 'medio' || v === 'avancado') return v;
+  if (v === 'junior') return 'medio';
+  if (v === 'teen' || v === 'adult') return 'avancado';
+  return 'basico'; /* kid ou sem escolha: padrão Básico */
+}
+function mathTopicAllowed(topicId, levelId){
+  var lv = MATH_LEVELS[normalizeMathLevel(levelId)];
+  return !!lv && lv.topics.indexOf(topicId) >= 0;
+}
 var MATH_TOPICS = {
   contas:{name:'Contas', icon:'➕', desc:'Somar e subtrair'},
   mult:{name:'Multiplicar e dividir', icon:'✖️', desc:'Tabuada e divisão'},
@@ -6741,17 +6813,28 @@ function mathSolveArithmetic(t){
   return null;
 }
 function mathGenQuestion(topicId, levelId){
-  var q={topic:topicId};
+  levelId = normalizeMathLevel(levelId);
+  /* Topico fora do nivel nunca gera conteudo daquele topico (nada de
+     equacao no Basico): cai para um assunto do nivel escolhido. */
+  if (!mathTopicAllowed(topicId, levelId)) topicId = MATH_LEVELS[levelId].topics[0];
+  var q={topic:topicId, level:levelId};
   var a,b,c;
   if(topicId==='contas'){
-    if(levelId==='kid'){ a=mathRnd(2,20); b=mathRnd(2,20); }
-    else if(levelId==='junior'){ a=mathRnd(10,99); b=mathRnd(10,99); }
-    else { a=mathRnd(100,999); b=mathRnd(100,999); }
+    if(levelId==='basico'){ a=mathRnd(2,20); b=mathRnd(2,20); }
+    else if(levelId==='medio'){ a=mathRnd(15,99); b=mathRnd(12,89); }
+    else { a=mathRnd(120,999); b=mathRnd(115,899); }
     if(Math.random()<0.5){ q.q='Quanto é '+a+' mais '+b+'?'; q.qText=a+' + '+b+' = ?'; q.answer=a+b; q.explain=a+' mais '+b+' é '+mathFmt(a+b)+': soma as unidades e as dezenas.'; }
     else { if(b>a){ var t=a; a=b; b=t; } q.q='Quanto é '+a+' menos '+b+'?'; q.qText=a+' - '+b+' = ?'; q.answer=a-b; q.explain=a+' menos '+b+' é '+mathFmt(a-b)+': tira '+b+' de '+a+'.'; }
   } else if(topicId==='mult'){
-    if(Math.random()<0.5){ a=mathRnd(2,9); b=mathRnd(2,9); q.q='Quanto é '+a+' vezes '+b+'?'; q.qText=a+' × '+b+' = ?'; q.answer=a*b; q.explain=a+' vezes '+b+' é '+mathFmt(a*b)+': é somar '+a+' umas '+b+' vezes.'; }
-    else { a=mathRnd(2,12); b=mathRnd(2,9); var prod=a*b; q.q='Quanto é '+prod+' dividido por '+b+'?'; q.qText=prod+' ÷ '+b+' = ?'; q.answer=a; q.explain=prod+' dividido por '+b+' é '+a+', porque '+b+' vezes '+a+' é '+prod+'.'; }
+    var _maxA = levelId==='basico' ? 5 : levelId==='medio' ? 9 : 25;
+    var _maxB = levelId==='basico' ? 9 : levelId==='medio' ? 12 : 12;
+    if(Math.random()<0.5){ a=mathRnd(2,_maxA); b=mathRnd(2,_maxB); q.q='Quanto é '+a+' vezes '+b+'?'; q.qText=a+' × '+b+' = ?'; q.answer=a*b; q.explain=a+' vezes '+b+' é '+mathFmt(a*b)+': é somar '+a+' umas '+b+' vezes.'; }
+    else { a=mathRnd(2,_maxA+3); b=mathRnd(2,_maxB); var prod=a*b; q.q='Quanto é '+prod+' dividido por '+b+'?'; q.qText=prod+' ÷ '+b+' = ?'; q.answer=a; q.explain=prod+' dividido por '+b+' é '+a+', porque '+b+' vezes '+a+' é '+prod+'.'; }
+  } else if(topicId==='fracoes' && levelId==='avancado'){
+    var _fr=[[2,5],[3,8],[5,6],[7,10],[4,9]][mathRnd(0,4)];
+    b=_fr[1]*mathRnd(3,12);
+    q.q='Quanto é '+_fr[0]+'/'+_fr[1]+' de '+b+'?'; q.qText=_fr[0]+'/'+_fr[1]+' de '+b+' = ?'; q.answer=b/_fr[1]*_fr[0];
+    q.explain='Divide '+b+' por '+_fr[1]+', que dá '+mathFmt(b/_fr[1])+', e multiplica por '+_fr[0]+': '+mathFmt(q.answer)+'.';
   } else if(topicId==='fracoes'){
     var kind=mathRnd(0,2);
     if(kind===0){ b=mathRnd(2,50)*2; q.q='Quanto é a metade de '+b+'?'; q.qText='metade de '+b+' = ?'; q.answer=b/2; q.explain='Metade de '+b+' é '+mathFmt(b/2)+': divide '+b+' por 2.'; }
@@ -6763,7 +6846,8 @@ function mathGenQuestion(topicId, levelId){
     if(Math.random()<0.5){ q.q='Quanto é '+mathFmt(a)+' mais '+mathFmt(b)+'?'; q.qText=mathFmt(a)+' + '+mathFmt(b)+' = ?'; q.answer=Math.round((a+b)*10)/10; q.explain=mathFmt(a)+' mais '+mathFmt(b)+' é '+mathFmt(a+b)+': alinha as vírgulas e soma.'; }
     else { if(b>a){ var t2=a; a=b; b=t2; } q.q='Quanto é '+mathFmt(a)+' menos '+mathFmt(b)+'?'; q.qText=mathFmt(a)+' - '+mathFmt(b)+' = ?'; q.answer=Math.round((a-b)*10)/10; q.explain=mathFmt(a)+' menos '+mathFmt(b)+' é '+mathFmt(a-b)+'.'; }
   } else if(topicId==='porcentagem'){
-    var pct=[10,20,25,50][mathRnd(0,3)]; b=mathRnd(2,20)*10;
+    var pct=(levelId==='avancado' ? [15,30,40,60,75,80] : [10,20,25,50])[mathRnd(0,levelId==='avancado'?5:3)];
+    b=mathRnd(2,20)*10; if(levelId==='avancado') b=mathRnd(3,30)*20;
     q.q='Quanto é '+pct+' por cento de '+b+'?'; q.qText=pct+'% de '+b+' = ?'; q.answer=pct/100*b; q.explain=pct+'% de '+b+' é '+mathFmt(pct/100*b)+': divide '+b+' por 100 e multiplica por '+pct+'.';
   } else if(topicId==='potencias'){
     if(Math.random()<0.5){ a=mathRnd(2,9); q.q='Quanto é '+a+' ao quadrado?'; q.qText=a+'² = ?'; q.answer=a*a; q.explain=a+' ao quadrado é '+a+' vezes '+a+', que é '+mathFmt(a*a)+'.'; }
@@ -6777,6 +6861,11 @@ function mathGenQuestion(topicId, levelId){
     var bs=bb>=0?'+ '+bb:'- '+Math.abs(bb);
     var cs=cc>=0?'+ '+cc:'- '+Math.abs(cc);
     q.q='Quais são as raízes de x ao quadrado '+bs+'x '+cs+' é igual a zero? Fala as duas.'; q.qText='x² '+bs+'x '+cs+' = 0'; q.answer={roots:[r1,r2]}; q.explain='Pela soma e produto: as raízes somam '+mathFmt(-bb)+' e multiplicam '+mathFmt(cc)+', então são '+mathFmt(Math.min(r1,r2))+' e '+mathFmt(Math.max(r1,r2))+'.';
+  } else if(topicId==='geometria' && levelId==='avancado'){
+    var gka=mathRnd(0,2);
+    if(gka===0){ a=mathRnd(4,20); b=mathRnd(3,16); if((a*b)%2!==0) b++; q.q='Qual é a área de um triângulo de base '+a+' e altura '+b+'?'; q.qText='Área do triângulo: base '+a+', altura '+b; q.answer=a*b/2; q.explain='A área do triângulo é base vezes altura dividido por 2: '+a+' vezes '+b+' é '+mathFmt(a*b)+', dividido por 2 é '+mathFmt(a*b/2)+'.'; }
+    else if(gka===1){ a=mathRnd(6,30); b=mathRnd(4,24); q.q='Qual é o perímetro de um retângulo de '+a+' por '+b+'?'; q.qText='Perímetro: '+a+' × '+b; q.answer=2*(a+b); q.explain='Some os lados: '+a+' mais '+b+' mais '+a+' mais '+b+' é '+mathFmt(2*(a+b))+'.'; }
+    else { a=mathRnd(2,10); q.q='Qual é a área de um círculo de raio '+a+', usando pi igual a 3,14?'; q.qText='Área do círculo: raio '+a; q.answer=Math.round(3.14*a*a*100)/100; q.explain='A área do círculo é pi vezes o raio ao quadrado: 3,14 vezes '+a+' vezes '+a+' é '+mathFmt(q.answer)+'.'; }
   } else if(topicId==='geometria'){
     var gk=mathRnd(0,2);
     if(gk===0){ a=mathRnd(2,12); b=mathRnd(2,12); q.q='Qual é a área de um retângulo de '+a+' por '+b+'?'; q.qText='Área: '+a+' × '+b; q.answer=a*b; q.explain='A área do retângulo é base vezes altura: '+a+' vezes '+b+' é '+mathFmt(a*b)+'.'; }
@@ -6786,7 +6875,7 @@ function mathGenQuestion(topicId, levelId){
     if(Math.random()<0.5){ a=mathRnd(2,6); q.q='Qual é o volume de um cubo de lado '+a+'?'; q.qText='Volume: lado '+a; q.answer=a*a*a; q.explain='O volume do cubo é lado vezes lado vezes lado: '+a+' vezes '+a+' vezes '+a+' é '+mathFmt(a*a*a)+'.'; }
     else { a=mathRnd(2,6); b=mathRnd(2,6); c=mathRnd(2,6); q.q='Qual é o volume de um paralelepípedo de '+a+' por '+b+' por '+c+'?'; q.qText='Volume: '+a+' × '+b+' × '+c; q.answer=a*b*c; q.explain='O volume é comprimento vezes largura vezes altura: '+a+' vezes '+b+' vezes '+c+' é '+mathFmt(a*b*c)+'.'; }
   } else if(topicId==='medidas'){
-    var mk=mathRnd(0,3);
+    var mk=levelId==='basico' ? mathRnd(0,1) : mathRnd(0,3);
     if(mk===0){ a=mathRnd(1,9); q.q='Quantos centímetros tem '+a+' metros?'; q.qText=a+' m = ? cm'; q.answer=a*100; q.explain='1 metro tem 100 centímetros, então '+a+' metros têm '+mathFmt(a*100)+' centímetros.'; }
     else if(mk===1){ a=mathRnd(1,9); q.q='Quantos minutos tem '+a+' horas?'; q.qText=a+' h = ? min'; q.answer=a*60; q.explain='1 hora tem 60 minutos, então '+a+' horas têm '+mathFmt(a*60)+' minutos.'; }
     else if(mk===2){ a=mathRnd(1,9); q.q='Quantos gramas tem '+a+' quilos?'; q.qText=a+' kg = ? g'; q.answer=a*1000; q.explain='1 quilo tem 1000 gramas, então '+a+' quilos têm '+mathFmt(a*1000)+' gramas.'; }
@@ -6796,9 +6885,10 @@ function mathGenQuestion(topicId, levelId){
     var objs=[['balas','balas'],['maçãs','maçãs'],['figurinhas','figurinhas'],['bolinhas de gude','bolinhas']];
     var nm=names[mathRnd(0,names.length-1)], ob=objs[mathRnd(0,objs.length-1)];
     var pk=mathRnd(0,2);
-    if(pk===0){ a=mathRnd(3,30); b=mathRnd(2,20); q.q=nm+' tem '+a+' '+ob[0]+' e ganha '+b+'. Com quantas '+ob[1]+' ela fica?'; q.qText=nm+': '+a+' + '+b; q.answer=a+b; q.explain=nm+' tinha '+a+' e ganhou '+b+': '+a+' mais '+b+' é '+mathFmt(a+b)+'.'; }
-    else if(pk===1){ a=mathRnd(10,50); b=mathRnd(2,9); if(a<b){ var t3=a; a=b; b=t3; } q.q=nm+' tinha '+a+' reais e gastou '+b+'. Quantos reais sobraram?'; q.qText=nm+': '+a+' - '+b; q.answer=a-b; q.explain=nm+' tinha '+a+' e gastou '+b+': '+a+' menos '+b+' é '+mathFmt(a-b)+'.'; }
-    else { a=mathRnd(2,9); b=mathRnd(2,9); var prod2=a*b; q.q='Uma caixa tem '+b+' bombons. Quantos bombons há em '+a+' caixas?'; q.qText=a+' × '+b; q.answer=prod2; q.explain='Cada caixa tem '+b+', e são '+a+' caixas: '+a+' vezes '+b+' é '+mathFmt(prod2)+'.'; }
+    var _pMax = levelId==='basico' ? 20 : levelId==='medio' ? 60 : 240;
+    if(pk===0){ a=mathRnd(3,_pMax); b=mathRnd(2,levelId==='basico'?15:levelId==='medio'?45:180); q.q=nm+' tem '+a+' '+ob[0]+' e ganha '+b+'. Com quantas '+ob[1]+' ela fica?'; q.qText=nm+': '+a+' + '+b; q.answer=a+b; q.explain=nm+' tinha '+a+' e ganhou '+b+': '+a+' mais '+b+' é '+mathFmt(a+b)+'.'; }
+    else if(pk===1){ a=mathRnd(10,_pMax+30); b=mathRnd(2,levelId==='basico'?9:levelId==='medio'?40:150); if(a<b){ var t3=a; a=b; b=t3; } q.q=nm+' tinha '+a+' reais e gastou '+b+'. Quantos reais sobraram?'; q.qText=nm+': '+a+' - '+b; q.answer=a-b; q.explain=nm+' tinha '+a+' e gastou '+b+': '+a+' menos '+b+' é '+mathFmt(a-b)+'.'; }
+    else { a=mathRnd(2,levelId==='basico'?5:levelId==='medio'?9:18); b=mathRnd(2,levelId==='basico'?9:levelId==='medio'?12:24); var prod2=a*b; q.q='Uma caixa tem '+b+' bombons. Quantos bombons há em '+a+' caixas?'; q.qText=a+' × '+b; q.answer=prod2; q.explain='Cada caixa tem '+b+', e são '+a+' caixas: '+a+' vezes '+b+' é '+mathFmt(prod2)+'.'; }
   }
   return q;
 }
@@ -6846,7 +6936,9 @@ function mathAnswerSpeech(q){
     return s;
   }
   function getMath(){
-    if (!state.math) state.math = {xp:0, level:'kid', topics:{}};
+    if (!state.math) state.math = {xp:0, level:'basico', topics:{}};
+    state.math.level = normalizeMathLevel(state.math.level);
+    if (!state.math.topics) state.math.topics = {};
     return state.math;
   }
   function getMathTopic(id){
@@ -6981,7 +7073,7 @@ function mathAnswerSpeech(q){
       try{
         fetch(LUNA_API + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + (apiToken || '')}, body:JSON.stringify({
           message:'Resolva passo a passo, em português simples, este problema de matemática: ' + problem + '. Responda só com a explicação e o resultado final.',
-          lang:'pt', spokenLang:'pt', history:[], persona:(state && state.voicePersona) || 'luna', rate:voiceState.ptRate, userName:(typeof currentUser !== "undefined" && currentUser && currentUser.name ? firstNameOf(currentUser.name) : 'Alex'), heavy:false, gender:(state && state.gender) || null})})
+          lang:'pt', spokenLang:'pt', history:[], persona:(state && state.voicePersona) || 'luna', rate:voiceState.ptRate, userName:(typeof currentUser !== "undefined" && currentUser && currentUser.name ? firstNameOf(currentUser.name) : 'Alex'), heavy:false, gender:(state && state.gender) || null, level:(typeof mathStudyLevel === 'function' ? mathStudyLevel() : 'basico'), levelKind:'math'})})
         .then(function(r){ return r.json().then(function(j){ return {status:r.status, j:j}; }).catch(function(){ return {status:r.status, j:null}; }); })
         .then(function(res){
           if (res.status === 200 && res.j && (res.j.reply_pt || res.j.reply_lang)) finish({ok:true, text:res.j.reply_pt || res.j.reply_lang});
@@ -7000,7 +7092,9 @@ function mathAnswerSpeech(q){
     var inp = $("mathType"); if (inp){ inp.value = ''; inp.placeholder = 'Ou digite o problema aqui... Ex.: 12 × 8'; }
     var lv = $("mathLive"); if (lv) lv.textContent = '';
     showMathStage();
-    mathBubble('Fala o problema que eu resolvo! <b>Ex.: quanto é 12 vezes 8?</b>', 'Pode ser conta, fração, porcentagem, equação ou geometria.');
+    var _ml = normalizeMathLevel(getMath().level);
+    var _ex = _ml === 'basico' ? 'quanto é 7 mais 5?' : _ml === 'medio' ? 'quanto é 20 por cento de 80?' : 'quanto vale x em 2x mais 5 igual a 15?';
+    mathBubble('Fala o problema que eu resolvo! <b>Ex.: ' + _ex + '</b>', 'Nível ' + MATH_LEVELS[_ml].name + ': ' + MATH_LEVELS[_ml].desc);
     mathSpeak('Fala o problema que eu resolvo!');
     mathAfterSpeech(function(){ if (mathSub === 'solve') mathListen(mathSolveHeard); });
   }
@@ -7054,6 +7148,11 @@ function mathAnswerSpeech(q){
 
   /* ---------- aula curta por tópico ---------- */
   function mathStartLesson(topicId){
+    var _lvl = normalizeMathLevel(getMath().level);
+    if (!mathTopicAllowed(topicId, _lvl)){
+      toast("Esse assunto é de outro nível. No nível " + MATH_LEVELS[_lvl].name + ", vamos de " + MATH_TOPICS[MATH_LEVELS[_lvl].topics[0]].name + "!");
+      topicId = MATH_LEVELS[_lvl].topics[0];
+    }
     var tp = MATH_TOPICS[topicId]; if (!tp) return;
     var ls = MATH_LESSONS[topicId]; if (!ls) return;
     mathSub = 'lesson'; mathTopic = topicId; mathWaiting = true;
@@ -7071,7 +7170,11 @@ function mathAnswerSpeech(q){
   /* ---------- treino por nível e tópico ---------- */
   function mathStartTrain(topicId){
     var m = getMath(); if (!m) return;
-    var levelId = m.level || 'kid';
+    var levelId = normalizeMathLevel(m.level);
+    if (!mathTopicAllowed(topicId, levelId)){
+      toast("Esse assunto é de outro nível. No nível " + MATH_LEVELS[levelId].name + ", vamos treinar " + MATH_TOPICS[MATH_LEVELS[levelId].topics[0]].name + "!");
+      topicId = MATH_LEVELS[levelId].topics[0];
+    }
     mathSub = 'train'; mathTopic = topicId; mathWaiting = true;
     mathIdx = 0; mathOk = 0; mathErr = 0; mathXpRound = 0;
     mathItems = [];
@@ -7105,7 +7208,7 @@ function mathAnswerSpeech(q){
     }
     var tp = getMathTopic(mathTopic);
     if (res.ok){
-      mathOk++; registerHit(); mathXpRound += 10;
+      mathOk++; registerHit(); registerLevelHit("math"); mathXpRound += 10;
       if (tp){ tp.ok = (tp.ok || 0) + 1; }
       mathAddXp(10, mathTopic);
       var msg = praise() + ' A resposta é ' + mathAnswerSpeech(q) + '! +10 XP!';
@@ -7146,17 +7249,19 @@ function mathAnswerSpeech(q){
 
   /* ---------- tela inicial da matemática ---------- */
   function mathSetLevel(levelId){
+    if (typeof setMathStudyLevel === "function"){ setMathStudyLevel(normalizeMathLevel(levelId), false); return; }
     var m = getMath(); if (!m) return;
-    m.level = levelId; saveProgressLocal();
+    m.level = normalizeMathLevel(levelId); saveProgressLocal();
     renderMathHome();
   }
   function renderMathHome(){
     var m = getMath(); if (!m) return;
     var xpEl = $("mathXpPill"); if (xpEl) xpEl.textContent = m.xp || 0;
     var lvEl = $("mathLvlPill"); if (lvEl) lvEl.textContent = mathLevelOf(m.xp || 0);
-    var levelId = m.level || 'kid';
+    var levelId = normalizeMathLevel(m.level);
     var lv = MATH_LEVELS[levelId];
-    var nmEl = $("mathLevelName"); if (nmEl) nmEl.textContent = lv.name + ' (' + lv.ages + ')';
+    var nmEl = $("mathLevelName"); if (nmEl) nmEl.textContent = lv.name;
+    var hpEl = $("mathHomeProgress"); if (hpEl && typeof levelProgressText === "function") hpEl.textContent = levelProgressText("math");
     var dsEl = $("mathLevelDesc"); if (dsEl) dsEl.textContent = lv.desc;
     document.querySelectorAll('#mathLevelRow .lang').forEach(function(b){
       b.classList.toggle('on', b.getAttribute('data-mlevel') === levelId);
@@ -7437,7 +7542,7 @@ function mathAnswerSpeech(q){
       markGameAnswered(g); /* guarda que esta frase já foi jogada — a próxima partida traz outras */
       $("gPhrase").innerHTML = g.before + ' <span class="blank">' + g.blank + "</span> " + g.after;
       speakBilingual(g.before + " " + g.blank + " " + g.after, "Isso aí, acertou! " + g.tip);
-      registerHit(); blip(true);
+      registerHit(); registerLevelHit(curLang); blip(true);
       fb.className = "feedback show ok";
       fb.textContent = praise() + " +8 XP. " + g.tip;
       gameXp += 8; addXp(8, 3, 1);
@@ -7568,6 +7673,215 @@ function mathAnswerSpeech(q){
     var w = normalize(s).split(" ");
     return list.some(function(x){ return w.indexOf(x) >= 0; });
   }
+
+  /* ============ v4.4 — Níveis de aprendizagem (Básico/Médio/Avançado) ============
+     Pedido do Alex (2026-12-20): o conteúdo estava avançado demais para quem
+     começa. Agora cada idioma (inglês 🇺🇸, espanhol, francês, italiano) e a
+     matemática têm nível próprio, escolhido pela pessoa, padrão Básico.
+     Básico bem básico (saudações, números, cores, família, comida, animais,
+     frases curtíssimas), Médio do dia a dia (passado/futuro, viagem, escola,
+     compras, família), Avançado de verdade (expressões, armadilhas,
+     subjuntivo/condicionais, equações). Público: crianças de 8 anos para cima
+     E adultos — linguagem clara e amigável, sem infantilizar, temas do dia a
+     dia limpos. Os bancos existentes foram classificados item a item por
+     dificuldade real (QUIZ_CLASS) e completados com itens novos por nível. */
+  var STUDY_LEVELS = ["basico", "medio", "avancado"];
+  var STUDY_LEVEL_META = {
+    basico: { nome: "Básico", icone: "🌱", desc: "bem do comecinho: saudações, família, comida, animais e frases curtinhas" },
+    medio: { nome: "Médio", icone: "📘", desc: "frases do dia a dia, passado e futuro, viagem, escola e compras" },
+    avancado: { nome: "Avançado", icone: "🚀", desc: "expressões, armadilhas e gramática mais difícil, para voar" }
+  };
+  var LEVEL_GOAL = 15;
+  function validStudyLevel(v){ return (typeof STUDY_LEVELS !== "undefined" && STUDY_LEVELS && STUDY_LEVELS.indexOf(v) >= 0) ? v : "basico"; }
+  function studyLevelOf(lang){
+    lang = lang || curLang;
+    if (!state.studyLevels) state.studyLevels = { en:"basico", es:"basico", fr:"basico", it:"basico" };
+    return validStudyLevel(state.studyLevels[lang]);
+  }
+  function mathStudyLevel(){
+    var m = (typeof getMath === "function") ? getMath() : null;
+    return validStudyLevel(m && m.level);
+  }
+  function levelHitsOf(key, level){
+    if (!state.levelHits) state.levelHits = {};
+    if (!state.levelHits[key]) state.levelHits[key] = { basico:0, medio:0, avancado:0 };
+    return state.levelHits[key][validStudyLevel(level)] || 0;
+  }
+  function nextStudyLevel(level){
+    var i = STUDY_LEVELS.indexOf(validStudyLevel(level));
+    return i >= 0 && i < STUDY_LEVELS.length - 1 ? STUDY_LEVELS[i + 1] : null;
+  }
+  /* Conta acerto no nível atual (idioma ou matemática). Ao bater a meta de
+     15 acertos, a Luna parabeniza falando e oferece subir de nível (botão na
+     tela + comando de voz "quero subir de nível"). Nível nenhum é travado. */
+  function registerLevelHit(key){
+    try{
+      var level = key === "math" ? mathStudyLevel() : studyLevelOf(key);
+      if (!state.levelHits) state.levelHits = {};
+      if (!state.levelHits[key]) state.levelHits[key] = { basico:0, medio:0, avancado:0 };
+      state.levelHits[key][level] = (state.levelHits[key][level] || 0) + 1;
+      var hits = state.levelHits[key][level];
+      var next = nextStudyLevel(level);
+      if (next && hits === LEVEL_GOAL){
+        var onde = key === "math" ? "na matemática" : "em " + (LANG_META[key] ? LANG_META[key].lower : key);
+        var msg = "Parabéns! Você acertou " + LEVEL_GOAL + " vezes no nível " + STUDY_LEVEL_META[level].nome + " " + onde + "! Quer subir para o nível " + STUDY_LEVEL_META[next].nome + "? Toque no botão na tela ou fala: quero subir de nível!";
+        toast("🎉 " + msg);
+        if (typeof speakPT === "function") speakPT(msg);
+      }
+      updateLevelUI();
+      saveProgressLocal();
+    }catch(e){}
+  }
+  function levelBank(kind, lang, level){
+    if (typeof LEVEL_BANKS === "undefined" || !LEVEL_BANKS) return null;
+    var byLang = LEVEL_BANKS[lang || curLang];
+    if (!byLang) return null;
+    var byLevel = byLang[validStudyLevel(level || studyLevelOf(lang))];
+    return byLevel ? (byLevel[kind] || null) : null;
+  }
+  function chatFromTalk(steps){
+    return steps.slice(0, 5).map(function(st, i, arr){
+      var nx = arr[i + 1];
+      return {
+        luna: st.q.replace("{name}", "Alex"), lunaPt: st.qPt,
+        test: function(said){
+          var n = normalize(said);
+          if (st.any || !st.keys || !st.keys.length) return n.length >= 2;
+          return st.keys.some(function(k){ return n.indexOf(normalize(k)) >= 0; });
+        },
+        ok: st.praise + (nx ? " " + nx.q.replace("{name}", "Alex") : ""),
+        no: "Try: “" + st.model + "”",
+        noPt: "Tente dizer: " + st.model + " — significa: " + st.modelPt
+      };
+    });
+  }
+  /* Troca todo o conteúdo de estudo para o idioma+nível atuais, sem quebrar
+     nenhum modo: quiz, lição (frases), conversa guiada da lição, jogo,
+     armadilhas, conversa guiada, perguntas e estresse leem daqui. */
+  function applyLevelContent(){
+    if (typeof LEVEL_BANKS === "undefined" || !LEVEL_BANKS) return;
+    var data = (typeof LANGS !== "undefined") ? LANGS[curLang] : null;
+    if (!data) return;
+    var phrases = levelBank("phrases"); if (phrases && phrases.length) PHRASES = phrases;
+    var chat = levelBank("chat"); if (chat && chat.length) CHAT = chat;
+    ALPHABET = data.alphabet;
+    pi = 0; phraseScores = []; phraseDone = [];
+    chatStep = 0; chatStarted = false; chatXpGiven = false; chatMissStreak = 0;
+    var cb = $("chatBox"); if (cb) cb.innerHTML = "";
+    var tg = $("toGame"); if (tg) tg.disabled = true;
+    ti = 0; trapDone = []; trapsFinished = false; trapMissStreak = 0;
+    var traps = levelBank("traps"); if (traps && traps.length) TRAPS = traps;
+    talkStep = 0; talkStarted = false; talkBusy = false; talkMissStreak = 0;
+    var tb = $("talkBox"); if (tb) tb.innerHTML = "";
+    var tc = $("talkChips"); if (tc) tc.innerHTML = "";
+    gi = 0; gameXp = 0;
+    GAME = buildGameDeck();
+    if (typeof resetQuiz === "function") resetQuiz();
+    if (typeof setPhase === "function") setPhase(1);
+    if (typeof renderPhrase === "function") renderPhrase();
+    if (typeof renderTrap === "function") renderTrap();
+    if (typeof updateTalkProgress === "function") updateTalkProgress();
+    if (typeof updateLangUI === "function") updateLangUI();
+    updateLevelUI();
+  }
+  function setStudyLevel(lang, level, announce){
+    lang = LANG_META[lang] ? lang : curLang;
+    level = validStudyLevel(level);
+    if (!state.studyLevels) state.studyLevels = { en:"basico", es:"basico", fr:"basico", it:"basico" };
+    state.studyLevels[lang] = level;
+    if (lang === curLang) applyLevelContent();
+    updateLevelUI();
+    saveProgressLocal();
+    var meta = STUDY_LEVEL_META[level];
+    var msg = "Nível " + meta.nome + " de " + LANG_META[lang].lower + " " + meta.icone + " — " + meta.desc + ".";
+    toast(msg);
+    if (announce && typeof speakPT === "function") speakPT(msg + " Vamos praticar!");
+    return level;
+  }
+  function setMathStudyLevel(level, announce){
+    level = validStudyLevel(level);
+    var m = getMath(); m.level = level;
+    saveProgressLocal();
+    if (typeof renderMathHome === "function") renderMathHome();
+    updateLevelUI();
+    var meta = STUDY_LEVEL_META[level];
+    var msg = "Matemática no nível " + meta.nome + " " + meta.icone + ".";
+    toast(msg);
+    if (announce && typeof speakPT === "function") speakPT(msg + " Vamos praticar!");
+    return level;
+  }
+  function levelProgressText(key){
+    var level = key === "math" ? mathStudyLevel() : studyLevelOf(key);
+    var hits = levelHitsOf(key, level);
+    var next = nextStudyLevel(level);
+    if (!next) return hits + " acertos no nível Avançado 🚀 — você está voando!";
+    if (hits >= LEVEL_GOAL) return hits + "/" + LEVEL_GOAL + " acertos — meta batida! 🎉 Quer subir para o " + STUDY_LEVEL_META[next].nome + "?";
+    return hits + "/" + LEVEL_GOAL + " acertos para o " + STUDY_LEVEL_META[next].nome;
+  }
+  function updateLevelUI(){
+    try{
+      var level = studyLevelOf(curLang);
+      var meta = STUDY_LEVEL_META[level];
+      var title = $("levelCardTitle");
+      if (title) title.textContent = "Seu nível de " + langMeta().lower + " " + (({en:"🇺🇸",es:"🇪🇸",fr:"🇫🇷",it:"🇮🇹"})[curLang] || "");
+      document.querySelectorAll("[data-study-level]").forEach(function(b){
+        var on = b.getAttribute("data-study-level") === level;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      var desc = $("levelDesc");
+      if (desc) desc.textContent = meta.icone + " " + meta.nome + ": " + meta.desc + ". Você pode trocar quando quiser — começar no Básico é o caminho mais leve.";
+      var prog = $("levelProgressText");
+      if (prog) prog.textContent = levelProgressText(curLang);
+      var bar = $("levelProgressBar");
+      if (bar) bar.style.width = Math.min(100, levelHitsOf(curLang, level) / LEVEL_GOAL * 100) + "%";
+      var offer = $("levelUpBtn");
+      if (offer){
+        var next = nextStudyLevel(level);
+        var show = !!next && levelHitsOf(curLang, level) >= LEVEL_GOAL;
+        offer.hidden = !show;
+        if (show) offer.textContent = "🎉 Subir para o nível " + STUDY_LEVEL_META[next].nome + " " + STUDY_LEVEL_META[next].icone;
+      }
+      var mLevel = mathStudyLevel();
+      document.querySelectorAll("[data-math-study-level]").forEach(function(b){
+        var on = b.getAttribute("data-math-study-level") === mLevel;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      var mProg = $("mathLevelProgressText");
+      if (mProg) mProg.textContent = "Matemática: " + levelProgressText("math");
+      var mBar = $("mathLevelProgressBar");
+      if (mBar) mBar.style.width = Math.min(100, levelHitsOf("math", mLevel) / LEVEL_GOAL * 100) + "%";
+      var mOffer = $("mathLevelUpBtn");
+      if (mOffer){
+        var mNext = nextStudyLevel(mLevel);
+        var mShow = !!mNext && levelHitsOf("math", mLevel) >= LEVEL_GOAL;
+        mOffer.hidden = !mShow;
+        if (mShow) mOffer.textContent = "🎉 Subir a matemática para o nível " + STUDY_LEVEL_META[mNext].nome + " " + STUDY_LEVEL_META[mNext].icone;
+      }
+      var hero = $("heroStudyLevel");
+      if (hero) hero.textContent = meta.icone + " " + meta.nome + " em " + langMeta().lower;
+    }catch(e){}
+  }
+  (function wireLevelControls(){
+    document.querySelectorAll("[data-study-level]").forEach(function(b){
+      b.addEventListener("click", function(){ setStudyLevel(curLang, b.getAttribute("data-study-level"), true); });
+    });
+    document.querySelectorAll("[data-math-study-level]").forEach(function(b){
+      b.addEventListener("click", function(){ setMathStudyLevel(b.getAttribute("data-math-study-level"), true); });
+    });
+    var up = $("levelUpBtn");
+    if (up) up.addEventListener("click", function(){
+      var next = nextStudyLevel(studyLevelOf(curLang));
+      if (next) setStudyLevel(curLang, next, true);
+    });
+    var mUp = $("mathLevelUpBtn");
+    if (mUp) mUp.addEventListener("click", function(){
+      var next = nextStudyLevel(mathStudyLevel());
+      if (next) setMathStudyLevel(next, true);
+    });
+  })();
+
   var LANGS = {
     en: { quiz:QUIZ_BANK, phrases:PHRASES, chat:CHAT, game:GAME_BANK, alphabet:ALPHABET }, /* v3.4: bancos completos, não o baralho truncado */
     es: {
@@ -8133,6 +8447,58 @@ function mathAnswerSpeech(q){
 
   LANGS.en.talk = TALK_EN; LANGS.es.talk = TALK_ES; LANGS.fr.talk = TALK_FR; LANGS.it.talk = TALK_IT;
 
+  var QUIZ_CLASS = {"en": {"basico": [0, 8, 10, 12, 14, 16, 17, 21, 23, 24, 30, 36, 47, 48, 49, 50, 51, 52, 66, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 90, 92], "medio": [2, 4, 5, 9, 11, 13, 15, 18, 19, 20, 22, 25, 31, 32, 33, 37, 42, 43, 46, 53, 54, 55, 56, 57, 58, 59, 60, 61, 63, 64, 65, 67, 68, 69, 70, 71, 83, 84, 85, 86, 87, 89, 94, 95], "avancado": [1, 3, 6, 7, 26, 27, 28, 29, 34, 35, 38, 39, 40, 41, 44, 45, 62, 88, 91, 93]}, "es": {"basico": [0, 1, 2, 3, 4, 7, 8, 10, 11, 12, 13, 19, 20, 21, 24, 26, 27, 36, 39, 40, 41, 43], "medio": [5, 6, 9, 14, 16, 17, 18, 22, 23, 25, 28, 29, 32, 33, 34, 35, 37, 38, 42, 45], "avancado": [15, 30, 31, 44, 46, 47]}, "fr": {"basico": [0, 1, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13, 19, 20, 21, 24, 26, 27, 36, 39, 40, 41, 43], "medio": [5, 8, 14, 16, 17, 18, 22, 23, 25, 28, 29, 32, 33, 34, 35, 37, 38, 42, 45], "avancado": [15, 30, 31, 44, 46, 47]}, "it": {"basico": [0, 1, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13, 19, 20, 21, 24, 26, 27, 36, 39, 40, 41, 43], "medio": [5, 8, 14, 16, 17, 18, 22, 23, 25, 28, 29, 32, 33, 34, 35, 37, 38, 42, 45], "avancado": [15, 30, 31, 44, 46, 47]}};
+  var QUIZ_NEW = {"en": {"avancado": [{"q": "If she had studied, she ___ the test.", "hint": "Nível Avançado — pensa com calma.", "opts": ["would have passed", "will pass", "passes yesterday", "would pass tomorrow"], "a": 0, "why": "Terceira condicional: if + had studied, would have passed."}, {"q": "Hardly ___ arrived when it started to rain.", "hint": "Nível Avançado — pensa com calma.", "opts": ["had we", "we had", "did we yesterday", "we did"], "a": 0, "why": "Com “hardly” no começo, inverte: hardly had we arrived."}, {"q": "The report ___ by tomorrow.", "hint": "Nível Avançado — pensa com calma.", "opts": ["will have been finished", "finishes yesterday", "finish", "is finish"], "a": 0, "why": "Futuro perfeito passivo: will have been finished."}, {"q": "She suggested ___ earlier.", "hint": "Nível Avançado — pensa com calma.", "opts": ["leaving", "to leave yesterday", "leaves", "lefts"], "a": 0, "why": "Depois de “suggest”, usa-se verbo com -ing: suggested leaving."}, {"q": "___ the bad weather, the trip was wonderful.", "hint": "Nível Avançado — pensa com calma.", "opts": ["Despite", "Although", "Because", "Unless"], "a": 0, "why": "“Despite” vem antes de substantivo: despite the bad weather."}, {"q": "He denied ___ the window.", "hint": "Nível Avançado — pensa com calma.", "opts": ["breaking", "break", "breaks", "broken yesterday"], "a": 0, "why": "Depois de “deny”, usa-se verbo com -ing: denied breaking."}]}, "es": {"basico": [{"q": "Como se diz “obrigado” em espanhol?", "hint": "Nível Básico — pensa com calma.", "opts": ["gracias", "hola", "adiós", "por favor"], "a": 0, "why": "“Gracias” é obrigado em espanhol."}, {"q": "La casa es ___.", "hint": "Nível Básico — pensa com calma.", "opts": ["grande", "grandes", "granda", "grandos"], "a": 0, "why": "“La casa es grande” — grande não muda com feminino."}, {"q": "¿___ te llamas?", "hint": "Nível Básico — pensa com calma.", "opts": ["Cómo", "Qué", "Dónde", "Cuándo"], "a": 0, "why": "Para perguntar o nome: ¿Cómo te llamas?"}, {"q": "Nosotros ___ amigos.", "hint": "Nível Básico — pensa com calma.", "opts": ["somos", "soy", "es", "son"], "a": 0, "why": "“Nosotros somos amigos” — nós somos."}], "medio": [{"q": "Ayer nosotros ___ al fútbol.", "hint": "Nível Médio — pensa com calma.", "opts": ["jugamos", "juego", "jugarán ayer", "jugando"], "a": 0, "why": "Passado: ayer nosotros jugamos al fútbol."}, {"q": "Mañana ella ___ a la escuela temprano.", "hint": "Nível Médio — pensa com calma.", "opts": ["irá", "fue mañana", "va ayer", "ir"], "a": 0, "why": "Futuro: mañana ella irá a la escuela."}, {"q": "¿Puedes ___ la ventana, por favor?", "hint": "Nível Médio — pensa com calma.", "opts": ["abrir", "abres", "abrió", "abriendo"], "a": 0, "why": "Depois de “puedes”, o verbo fica no infinitivo: abrir."}, {"q": "Cuando era niño, yo ___ en el parque.", "hint": "Nível Médio — pensa com calma.", "opts": ["jugaba", "jugué mañana", "juego ayer", "jugaré ayer"], "a": 0, "why": "Hábito no passado: cuando era niño, yo jugaba."}, {"q": "Busco una mochila ___.", "hint": "Nível Médio — pensa com calma.", "opts": ["barata", "barato", "baratas", "baratos"], "a": 0, "why": "“Mochila” é feminino singular: una mochila barata."}], "avancado": [{"q": "Espero que tú ___ mañana.", "hint": "Nível Avançado — pensa com calma.", "opts": ["vengas", "vienes ayer", "venir", "vendrás ayer"], "a": 0, "why": "Depois de “espero que”, subjuntivo: espero que vengas."}, {"q": "Si hubiera sabido, te ___ ayudado.", "hint": "Nível Avançado — pensa com calma.", "opts": ["habría", "había ayer", "habré ayer", "he"], "a": 0, "why": "Condicional perfeito: si hubiera sabido, habría ayudado."}, {"q": "Busco un libro que ___ interesante.", "hint": "Nível Avançado — pensa com calma.", "opts": ["sea", "es ayer", "ser", "fue mañana"], "a": 0, "why": "Coisa que ainda não conheço pede subjuntivo: que sea interesante."}, {"q": "Cuando ___ a casa, te llamo.", "hint": "Nível Avançado — pensa com calma.", "opts": ["llegue", "llego ayer", "llegar", "llegué mañana"], "a": 0, "why": "Futuro com “cuando” pede subjuntivo: cuando llegue."}, {"q": "El informe fue ___ por la profesora.", "hint": "Nível Avançado — pensa com calma.", "opts": ["escrito", "escribió", "escribir", "escribiendo"], "a": 0, "why": "Passiva: fue escrito por la profesora."}, {"q": "Me alegro de que ___ venido.", "hint": "Nível Avançado — pensa com calma.", "opts": ["hayas", "has ayer", "haber", "habrás ayer"], "a": 0, "why": "Emoção + que pede subjuntivo: me alegro de que hayas venido."}, {"q": "Aunque ___ rico, no lo compraría.", "hint": "Nível Avançado — pensa com calma.", "opts": ["fuera", "es ayer", "ser", "fue mañana"], "a": 0, "why": "Situação imaginária: aunque fuera rico."}, {"q": "Ella me pidió que ___ la puerta.", "hint": "Nível Avançado — pensa com calma.", "opts": ["cerrara", "cierro ayer", "cerrar", "cerré mañana"], "a": 0, "why": "Pedido no passado pede subjuntivo passado: que cerrara."}, {"q": "No creo que él ___ razón.", "hint": "Nível Avançado — pensa com calma.", "opts": ["tenga", "tiene ayer", "tener", "tuvo mañana"], "a": 0, "why": "“No creo que” pede subjuntivo: no creo que tenga razón."}, {"q": "En cuanto ___ , empezamos.", "hint": "Nível Avançado — pensa com calma.", "opts": ["termines", "terminas ayer", "terminar", "terminaste mañana"], "a": 0, "why": "“En cuanto” com futuro pede subjuntivo: en cuanto termines."}, {"q": "La casa ___ construida en 2020.", "hint": "Nível Avançado — pensa com calma.", "opts": ["fue", "es ayer", "ser", "siendo"], "a": 0, "why": "Passiva no passado: la casa fue construida en 2020."}, {"q": "Dijo que ___ al día siguiente.", "hint": "Nível Avançado — pensa com calma.", "opts": ["vendría", "viene ayer", "venir", "vino mañana"], "a": 0, "why": "Discurso indireto: dijo que vendría al día siguiente."}, {"q": "O que significa “echar una mano”?", "hint": "Nível Avançado — pensa com calma.", "opts": ["Ajudar", "Jogar a mão", "Lavar as mãos", "Bater palmas"], "a": 0, "why": "“Echar una mano” é expressão para ajudar."}, {"q": "O que significa “estar hecho polvo”?", "hint": "Nível Avançado — pensa com calma.", "opts": ["Estar muito cansado", "Estar sujo", "Estar feliz", "Estar com fome"], "a": 0, "why": "“Estar hecho polvo” é estar muito cansado."}, {"q": "Para mañana, ya ___ terminado.", "hint": "Nível Avançado — pensa com calma.", "opts": ["habré", "he ayer", "haber", "había mañana"], "a": 0, "why": "Futuro perfeito: para mañana, ya habré terminado."}, {"q": "___ de que llovía, salimos.", "hint": "Nível Avançado — pensa com calma.", "opts": ["A pesar", "Aunque", "Porque", "Si"], "a": 0, "why": "A expressão é “a pesar de que”: apesar de estar chovendo."}, {"q": "Se ___ olvidaron las llaves.", "hint": "Nível Avançado — pensa com calma.", "opts": ["me", "lo", "la", "los"], "a": 0, "why": "“Se me olvidaron las llaves” — esqueci as chaves."}, {"q": "Cuanto más practicas, ___ aprendes.", "hint": "Nível Avançado — pensa com calma.", "opts": ["más", "muy", "mucho", "tan"], "a": 0, "why": "Estrutura “cuanto más… más…”: quanto mais pratica, mais aprende."}]}, "fr": {"basico": [{"q": "Como se diz “muito obrigado” em francês?", "hint": "Nível Básico — pensa com calma.", "opts": ["merci beaucoup", "bonjour", "au revoir", "s'il vous plaît"], "a": 0, "why": "“Merci beaucoup” é muito obrigado em francês."}, {"q": "Je ___ Alex.", "hint": "Nível Básico — pensa com calma.", "opts": ["m'appelle", "t'appelles", "s'appelle", "appelle"], "a": 0, "why": "“Je m'appelle Alex” — meu nome é Alex."}, {"q": "La maison est ___.", "hint": "Nível Básico — pensa com calma.", "opts": ["grande", "grand", "grandes", "grands"], "a": 0, "why": "“La maison est grande” — maison é feminino."}, {"q": "Nous ___ amis.", "hint": "Nível Básico — pensa com calma.", "opts": ["sommes", "suis", "est", "sont"], "a": 0, "why": "“Nous sommes amis” — nós somos amigos."}], "medio": [{"q": "Hier, nous ___ au football.", "hint": "Nível Médio — pensa com calma.", "opts": ["avons joué", "jouons hier", "jouerons hier", "jouant"], "a": 0, "why": "Passado: hier, nous avons joué au football."}, {"q": "Demain, elle ___ à l'école tôt.", "hint": "Nível Médio — pensa com calma.", "opts": ["ira", "est allée demain", "va hier", "aller"], "a": 0, "why": "Futuro: demain, elle ira à l'école."}, {"q": "Tu peux ___ la fenêtre, s'il te plaît ?", "hint": "Nível Médio — pensa com calma.", "opts": ["ouvrir", "ouvres", "a ouvert", "ouvrant"], "a": 0, "why": "Depois de “tu peux”, infinitivo: ouvrir."}, {"q": "Quand j'étais enfant, je ___ dans le parc.", "hint": "Nível Médio — pensa com calma.", "opts": ["jouais", "j'ai joué demain", "je joue hier", "je jouerai hier"], "a": 0, "why": "Hábito no passado: quand j'étais enfant, je jouais."}, {"q": "Je cherche un sac ___.", "hint": "Nível Médio — pensa com calma.", "opts": ["pas cher", "pas chère", "pas chers", "pas chères"], "a": 0, "why": "“Sac” é masculino singular: un sac pas cher."}], "avancado": [{"q": "Je veux que tu ___ demain.", "hint": "Nível Avançado — pensa com calma.", "opts": ["viennes", "viens hier", "venir", "viendras hier"], "a": 0, "why": "Depois de “je veux que”, subjuntivo: je veux que tu viennes."}, {"q": "Si j'avais su, je t'___ aidé.", "hint": "Nível Avançado — pensa com calma.", "opts": ["aurais", "avais hier", "aurai hier", "ai"], "a": 0, "why": "Condicional perfeito: si j'avais su, je t'aurais aidé."}, {"q": "Je cherche un livre qui ___ intéressant.", "hint": "Nível Avançado — pensa com calma.", "opts": ["soit", "est hier", "être", "était demain"], "a": 0, "why": "Coisa procurada pede subjuntivo: qui soit intéressant."}, {"q": "Quand je ___ à la maison, je t'appelle.", "hint": "Nível Avançado — pensa com calma.", "opts": ["arriverai", "arrive hier", "arriver", "arrivais demain"], "a": 0, "why": "Depois de “quand” com futuro, usa-se futuro: quand j'arriverai."}, {"q": "Le rapport a été ___ par la professeure.", "hint": "Nível Avançado — pensa com calma.", "opts": ["écrit", "écrivit", "écrire", "écrivant"], "a": 0, "why": "Passiva: le rapport a été écrit."}, {"q": "Je suis content que tu ___ venu.", "hint": "Nível Avançado — pensa com calma.", "opts": ["sois", "es hier", "être", "seras hier"], "a": 0, "why": "Emoção + que pede subjuntivo: content que tu sois venu."}, {"q": "Bien qu'il ___ fatigué, il a continué.", "hint": "Nível Avançado — pensa com calma.", "opts": ["soit", "est hier", "être", "était demain"], "a": 0, "why": "“Bien que” pede subjuntivo: bien qu'il soit fatigué."}, {"q": "Elle m'a demandé de ___ la porte.", "hint": "Nível Avançado — pensa com calma.", "opts": ["fermer", "ferme hier", "fermé demain", "fermant"], "a": 0, "why": "“Demander de” + infinitivo: de fermer la porte."}, {"q": "Je ne crois pas qu'il ___ raison.", "hint": "Nível Avançado — pensa com calma.", "opts": ["ait", "a hier", "avoir", "avait demain"], "a": 0, "why": "“Je ne crois pas que” pede subjuntivo: qu'il ait raison."}, {"q": "Dès que tu ___ , on commence.", "hint": "Nível Avançado — pensa com calma.", "opts": ["auras fini", "as fini hier", "finir", "finissais demain"], "a": 0, "why": "“Dès que” com futuro pede futuro anterior: dès que tu auras fini."}, {"q": "La maison ___ construite en 2020.", "hint": "Nível Avançado — pensa com calma.", "opts": ["a été", "est hier", "être", "étant"], "a": 0, "why": "Passiva: la maison a été construite en 2020."}, {"q": "Il a dit qu'il ___ le lendemain.", "hint": "Nível Avançado — pensa com calma.", "opts": ["viendrait", "vient hier", "venir", "venu demain"], "a": 0, "why": "Discurso indireto: il a dit qu'il viendrait le lendemain."}, {"q": "O que significa “donner un coup de main”?", "hint": "Nível Avançado — pensa com calma.", "opts": ["Ajudar", "Bater a mão", "Lavar as mãos", "Bater palmas"], "a": 0, "why": "“Donner un coup de main” é expressão para ajudar."}, {"q": "O que significa “être crevé”?", "hint": "Nível Avançado — pensa com calma.", "opts": ["Estar muito cansado", "Estar furado", "Estar feliz", "Estar com fome"], "a": 0, "why": "“Être crevé” é estar muito cansado, na fala do dia a dia."}, {"q": "Demain à cette heure, j'___ terminé.", "hint": "Nível Avançado — pensa com calma.", "opts": ["aurai", "ai hier", "avoir", "avais demain"], "a": 0, "why": "Futuro anterior: demain, j'aurai terminé."}, {"q": "___ la pluie, nous sommes sortis.", "hint": "Nível Avançado — pensa com calma.", "opts": ["Malgré", "Bien que", "Parce que", "Si"], "a": 0, "why": "“Malgré” vem antes de substantivo: malgré la pluie."}, {"q": "Le livre ___ je parle est sur la table.", "hint": "Nível Avançado — pensa com calma.", "opts": ["dont", "que", "qui", "où"], "a": 0, "why": "“Parler de” pede “dont”: le livre dont je parle."}, {"q": "Plus tu pratiques, ___ tu apprends.", "hint": "Nível Avançado — pensa com calma.", "opts": ["plus", "très", "beaucoup", "tant"], "a": 0, "why": "Estrutura “plus… plus…”: quanto mais pratica, mais aprende."}]}, "it": {"basico": [{"q": "Como se diz “muito obrigado” em italiano?", "hint": "Nível Básico — pensa com calma.", "opts": ["grazie mille", "ciao", "arrivederci", "per favore"], "a": 0, "why": "“Grazie mille” é muito obrigado em italiano."}, {"q": "Io mi ___ Alex.", "hint": "Nível Básico — pensa com calma.", "opts": ["chiamo", "chiami", "chiama", "chiamano"], "a": 0, "why": "“Mi chiamo Alex” — meu nome é Alex."}, {"q": "La casa è ___.", "hint": "Nível Básico — pensa com calma.", "opts": ["grande", "grandi", "granda", "grando"], "a": 0, "why": "“La casa è grande” — grande não muda com feminino."}, {"q": "Noi ___ amici.", "hint": "Nível Básico — pensa com calma.", "opts": ["siamo", "sono", "è", "siete"], "a": 0, "why": "“Noi siamo amici” — nós somos amigos."}], "medio": [{"q": "Ieri noi ___ a calcio.", "hint": "Nível Médio — pensa com calma.", "opts": ["abbiamo giocato", "giochiamo ieri", "giocheremo ieri", "giocando"], "a": 0, "why": "Passado: ieri abbiamo giocato a calcio."}, {"q": "Domani lei ___ a scuola presto.", "hint": "Nível Médio — pensa com calma.", "opts": ["andrà", "è andata domani", "va ieri", "andare"], "a": 0, "why": "Futuro: domani lei andrà a scuola."}, {"q": "Puoi ___ la finestra, per favore?", "hint": "Nível Médio — pensa com calma.", "opts": ["aprire", "apri", "ha aperto", "aprendo"], "a": 0, "why": "Depois de “puoi”, infinitivo: aprire."}, {"q": "Da bambino, io ___ nel parco.", "hint": "Nível Médio — pensa com calma.", "opts": ["giocavo", "ho giocato domani", "gioco ieri", "giocherò ieri"], "a": 0, "why": "Hábito no passado: da bambino, giocavo nel parco."}, {"q": "Cerco uno zaino ___.", "hint": "Nível Médio — pensa com calma.", "opts": ["economico", "economica", "economici", "economiche"], "a": 0, "why": "“Zaino” é masculino singular: uno zaino economico."}], "avancado": [{"q": "Voglio che tu ___ domani.", "hint": "Nível Avançado — pensa com calma.", "opts": ["venga", "vieni ieri", "venire", "verrai ieri"], "a": 0, "why": "Depois de “voglio che”, congiuntivo: voglio che tu venga."}, {"q": "Se l'avessi saputo, ti ___ aiutato.", "hint": "Nível Avançado — pensa com calma.", "opts": ["avrei", "avevo ieri", "avrò ieri", "ho"], "a": 0, "why": "Condicional perfeito: se l'avessi saputo, ti avrei aiutato."}, {"q": "Cerco un libro che ___ interessante.", "hint": "Nível Avançado — pensa com calma.", "opts": ["sia", "è ieri", "essere", "era domani"], "a": 0, "why": "Coisa procurada pede congiuntivo: che sia interessante."}, {"q": "Quando ___ a casa, ti chiamo.", "hint": "Nível Avançado — pensa com calma.", "opts": ["arriverò", "arrivo ieri", "arrivare", "arrivavo domani"], "a": 0, "why": "Depois de “quando” com futuro, usa-se futuro: quando arriverò."}, {"q": "Il rapporto è stato ___ dall'insegnante.", "hint": "Nível Avançado — pensa com calma.", "opts": ["scritto", "scrisse", "scrivere", "scrivendo"], "a": 0, "why": "Passiva: il rapporto è stato scritto."}, {"q": "Sono contento che tu ___ venuto.", "hint": "Nível Avançado — pensa com calma.", "opts": ["sia", "sei ieri", "essere", "sarai ieri"], "a": 0, "why": "Emoção + che pede congiuntivo: contento che tu sia venuto."}, {"q": "Benché ___ stanco, ha continuato.", "hint": "Nível Avançado — pensa com calma.", "opts": ["fosse", "è ieri", "essere", "era domani"], "a": 0, "why": "“Benché” pede congiuntivo: benché fosse stanco."}, {"q": "Mi ha chiesto di ___ la porta.", "hint": "Nível Avançado — pensa com calma.", "opts": ["chiudere", "chiudo ieri", "chiuso domani", "chiudendo"], "a": 0, "why": "“Chiedere di” + infinitivo: di chiudere la porta."}, {"q": "Non credo che lui ___ ragione.", "hint": "Nível Avançado — pensa com calma.", "opts": ["abbia", "ha ieri", "avere", "aveva domani"], "a": 0, "why": "“Non credo che” pede congiuntivo: che lui abbia ragione."}, {"q": "Appena ___ , cominciamo.", "hint": "Nível Avançado — pensa com calma.", "opts": ["avrai finito", "hai finito ieri", "finire", "finivi domani"], "a": 0, "why": "“Appena” com futuro pede futuro anterior: appena avrai finito."}, {"q": "La casa ___ costruita nel 2020.", "hint": "Nível Avançado — pensa com calma.", "opts": ["è stata", "è ieri", "essere", "essendo"], "a": 0, "why": "Passiva: la casa è stata costruita nel 2020."}, {"q": "Ha detto che ___ il giorno dopo.", "hint": "Nível Avançado — pensa com calma.", "opts": ["sarebbe venuto", "viene ieri", "venire", "venuto domani"], "a": 0, "why": "Discurso indireto: ha detto che sarebbe venuto il giorno dopo."}, {"q": "O que significa “dare una mano”?", "hint": "Nível Avançado — pensa com calma.", "opts": ["Ajudar", "Dar a mão de verdade", "Lavar as mãos", "Bater palmas"], "a": 0, "why": "“Dare una mano” é expressão para ajudar."}, {"q": "O que significa “essere a pezzi”?", "hint": "Nível Avançado — pensa com calma.", "opts": ["Estar muito cansado", "Estar quebrado de verdade", "Estar feliz", "Estar com fome"], "a": 0, "why": "“Essere a pezzi” é estar muito cansado."}, {"q": "Domani a quest'ora ___ finito.", "hint": "Nível Avançado — pensa com calma.", "opts": ["avrò", "ho ieri", "avere", "avevo domani"], "a": 0, "why": "Futuro anterior: domani, avrò finito."}, {"q": "___ la pioggia, siamo usciti.", "hint": "Nível Avançado — pensa com calma.", "opts": ["Nonostante", "Benché", "Perché", "Se"], "a": 0, "why": "“Nonostante” vem antes de substantivo: nonostante la pioggia."}, {"q": "Il libro ___ parlo è sul tavolo.", "hint": "Nível Avançado — pensa com calma.", "opts": ["di cui", "che", "chi", "dove"], "a": 0, "why": "“Parlare di” pede “di cui”: il libro di cui parlo."}, {"q": "Più pratichi, ___ impari.", "hint": "Nível Avançado — pensa com calma.", "opts": ["più", "molto", "tanto", "così"], "a": 0, "why": "Estrutura “più… più…”: quanto mais pratica, mais aprende."}]}};
+  var LEVEL_BANKS = {};
+  ["en","es","fr","it"].forEach(function(lang){
+    var data = LANGS[lang];
+    var quizBank = data.quiz;
+    function quizOf(level){
+      var idx = (QUIZ_CLASS[lang] && QUIZ_CLASS[lang][level]) || [];
+      var items = idx.map(function(i){ return quizBank[i]; }).filter(Boolean);
+      var extra = (QUIZ_NEW[lang] && QUIZ_NEW[lang][level]) || [];
+      return items.concat(extra);
+    }
+    LEVEL_BANKS[lang] = {
+      basico: {
+        quiz: quizOf("basico"),
+        ask: ASK_BANK[lang],
+        phrases: {"en": [{"en": "Hello! How are you?", "pt": "Olá! Tudo bem?"}, {"en": "My name is Alex.", "pt": "Meu nome é Alex."}, {"en": "I am from Brazil.", "pt": "Eu sou do Brasil."}, {"en": "I like music.", "pt": "Eu gosto de música."}, {"en": "Where is the school?", "pt": "Onde fica a escola?"}, {"en": "Thank you very much!", "pt": "Muito obrigado(a)!"}, {"en": "See you tomorrow!", "pt": "Até amanhã!"}], "es": [{"en": "¡Hola! ¿Cómo estás?", "pt": "Olá! Tudo bem?"}, {"en": "Me llamo Alex.", "pt": "Meu nome é Alex."}, {"en": "Soy de Brasil.", "pt": "Eu sou do Brasil."}, {"en": "Me gusta la música.", "pt": "Eu gosto de música."}, {"en": "¿Dónde está la escuela?", "pt": "Onde fica a escola?"}, {"en": "¡Muchas gracias!", "pt": "Muito obrigado(a)!"}, {"en": "¡Hasta mañana!", "pt": "Até amanhã!"}], "fr": [{"en": "Bonjour ! Comment vas-tu ?", "pt": "Olá! Tudo bem?"}, {"en": "Je m'appelle Alex.", "pt": "Meu nome é Alex."}, {"en": "Je suis du Brésil.", "pt": "Eu sou do Brasil."}, {"en": "J'aime la musique.", "pt": "Eu gosto de música."}, {"en": "Où est l'école ?", "pt": "Onde fica a escola?"}, {"en": "Merci beaucoup !", "pt": "Muito obrigado(a)!"}, {"en": "À demain !", "pt": "Até amanhã!"}], "it": [{"en": "Ciao! Come stai?", "pt": "Olá! Tudo bem?"}, {"en": "Mi chiamo Alex.", "pt": "Meu nome é Alex."}, {"en": "Vengo dal Brasile.", "pt": "Eu sou do Brasil."}, {"en": "Mi piace la musica.", "pt": "Eu gosto de música."}, {"en": "Dov'è la scuola?", "pt": "Onde fica a escola?"}, {"en": "Grazie mille!", "pt": "Muito obrigado(a)!"}, {"en": "A domani!", "pt": "Até amanhã!"}]}[lang],
+        game: {"en": [{"before": "Hello, my name", "blank": "is", "after": "Alex.", "pt": "Olá, meu nome é Alex.", "chips": ["is", "are", "am"], "tip": "A palavra certa é “is”: Olá, meu nome é Alex."}, {"before": "I", "blank": "am", "after": "from Brazil.", "pt": "Eu sou do Brasil.", "chips": ["am", "is", "are"], "tip": "A palavra certa é “am”: Eu sou do Brasil."}, {"before": "She", "blank": "is", "after": "my sister.", "pt": "Ela é minha irmã.", "chips": ["is", "am", "are"], "tip": "A palavra certa é “is”: Ela é minha irmã."}, {"before": "We", "blank": "are", "after": "happy today.", "pt": "Nós estamos felizes hoje.", "chips": ["are", "is", "am"], "tip": "A palavra certa é “are”: Nós estamos felizes hoje."}, {"before": "I like", "blank": "music", "after": "very much.", "pt": "Eu gosto muito de música.", "chips": ["music", "table", "run"], "tip": "A palavra certa é “music”: Eu gosto muito de música."}, {"before": "The cat is", "blank": "small", "after": ".", "pt": "O gato é pequeno.", "chips": ["small", "big house", "quickly"], "tip": "A palavra certa é “small”: O gato é pequeno."}, {"before": "I have", "blank": "two", "after": "brothers.", "pt": "Eu tenho dois irmãos.", "chips": ["two", "to", "too much"], "tip": "A palavra certa é “two”: Eu tenho dois irmãos."}, {"before": "Good", "blank": "morning", "after": "!", "pt": "Bom dia!", "chips": ["morning", "night sleep", "bye"], "tip": "A palavra certa é “morning”: Bom dia!"}, {"before": "Thank", "blank": "you", "after": "very much!", "pt": "Muito obrigado(a)!", "chips": ["you", "me", "yours"], "tip": "A palavra certa é “you”: Muito obrigado(a)!"}], "es": [{"before": "Hola, me", "blank": "llamo", "after": "Alex.", "pt": "Olá, meu nome é Alex.", "chips": ["llamo", "llamas", "llama"], "tip": "A palavra certa é “llamo”: Olá, meu nome é Alex."}, {"before": "Yo", "blank": "soy", "after": "de Brasil.", "pt": "Eu sou do Brasil.", "chips": ["soy", "eres", "es"], "tip": "A palavra certa é “soy”: Eu sou do Brasil."}, {"before": "Ella", "blank": "es", "after": "mi hermana.", "pt": "Ela é minha irmã.", "chips": ["es", "soy", "son"], "tip": "A palavra certa é “es”: Ela é minha irmã."}, {"before": "Nosotros", "blank": "estamos", "after": "felices hoy.", "pt": "Nós estamos felizes hoje.", "chips": ["estamos", "estoy", "está"], "tip": "A palavra certa é “estamos”: Nós estamos felizes hoje."}, {"before": "Me gusta la", "blank": "música", "after": ".", "pt": "Eu gosto de música.", "chips": ["música", "mesa", "correr"], "tip": "A palavra certa é “música”: Eu gosto de música."}, {"before": "El gato es", "blank": "pequeño", "after": ".", "pt": "O gato é pequeno.", "chips": ["pequeño", "pequeña casa", "rápidamente"], "tip": "A palavra certa é “pequeño”: O gato é pequeno."}, {"before": "Tengo", "blank": "dos", "after": "hermanos.", "pt": "Eu tenho dois irmãos.", "chips": ["dos", "de", "muy"], "tip": "A palavra certa é “dos”: Eu tenho dois irmãos."}, {"before": "Buenos", "blank": "días", "after": "!", "pt": "Bom dia!", "chips": ["días", "noches dormir", "adiós"], "tip": "A palavra certa é “días”: Bom dia!"}, {"before": "Muchas", "blank": "gracias", "after": "!", "pt": "Muito obrigado(a)!", "chips": ["gracias", "gracioso", "por"], "tip": "A palavra certa é “gracias”: Muito obrigado(a)!"}], "fr": [{"before": "Bonjour, je", "blank": "m'appelle", "after": "Alex.", "pt": "Olá, meu nome é Alex.", "chips": ["m'appelle", "t'appelles", "s'appelle"], "tip": "A palavra certa é “m'appelle”: Olá, meu nome é Alex."}, {"before": "Je", "blank": "suis", "after": "du Brésil.", "pt": "Eu sou do Brasil.", "chips": ["suis", "es", "est"], "tip": "A palavra certa é “suis”: Eu sou do Brasil."}, {"before": "Elle", "blank": "est", "after": "ma sœur.", "pt": "Ela é minha irmã.", "chips": ["est", "suis", "sont"], "tip": "A palavra certa é “est”: Ela é minha irmã."}, {"before": "Nous", "blank": "sommes", "after": "contents aujourd'hui.", "pt": "Nós estamos felizes hoje.", "chips": ["sommes", "suis", "est"], "tip": "A palavra certa é “sommes”: Nós estamos felizes hoje."}, {"before": "J'aime la", "blank": "musique", "after": ".", "pt": "Eu gosto de música.", "chips": ["musique", "table", "courir"], "tip": "A palavra certa é “musique”: Eu gosto de música."}, {"before": "Le chat est", "blank": "petit", "after": ".", "pt": "O gato é pequeno.", "chips": ["petit", "petite maison", "vite"], "tip": "A palavra certa é “petit”: O gato é pequeno."}, {"before": "J'ai", "blank": "deux", "after": "frères.", "pt": "Eu tenho dois irmãos.", "chips": ["deux", "de", "très"], "tip": "A palavra certa é “deux”: Eu tenho dois irmãos."}, {"before": "Merci", "blank": "beaucoup", "after": "!", "pt": "Muito obrigado(a)!", "chips": ["beaucoup", "bonjour", "pour"], "tip": "A palavra certa é “beaucoup”: Muito obrigado(a)!"}, {"before": "À", "blank": "demain", "after": "!", "pt": "Até amanhã!", "chips": ["demain", "hier", "matin dormir"], "tip": "A palavra certa é “demain”: Até amanhã!"}], "it": [{"before": "Ciao, mi", "blank": "chiamo", "after": "Alex.", "pt": "Olá, meu nome é Alex.", "chips": ["chiamo", "chiami", "chiama"], "tip": "A palavra certa é “chiamo”: Olá, meu nome é Alex."}, {"before": "Io", "blank": "vengo", "after": "dal Brasile.", "pt": "Eu sou do Brasil.", "chips": ["vengo", "vieni", "viene"], "tip": "A palavra certa é “vengo”: Eu sou do Brasil."}, {"before": "Lei", "blank": "è", "after": "mia sorella.", "pt": "Ela é minha irmã.", "chips": ["è", "sono", "siamo"], "tip": "A palavra certa é “è”: Ela é minha irmã."}, {"before": "Noi", "blank": "siamo", "after": "felici oggi.", "pt": "Nós estamos felizes hoje.", "chips": ["siamo", "sono", "è"], "tip": "A palavra certa é “siamo”: Nós estamos felizes hoje."}, {"before": "Mi piace la", "blank": "musica", "after": ".", "pt": "Eu gosto de música.", "chips": ["musica", "tavolo", "correre"], "tip": "A palavra certa é “musica”: Eu gosto de música."}, {"before": "Il gatto è", "blank": "piccolo", "after": ".", "pt": "O gato é pequeno.", "chips": ["piccolo", "piccola casa", "velocemente"], "tip": "A palavra certa é “piccolo”: O gato é pequeno."}, {"before": "Ho", "blank": "due", "after": "fratelli.", "pt": "Eu tenho dois irmãos.", "chips": ["due", "di", "molto"], "tip": "A palavra certa é “due”: Eu tenho dois irmãos."}, {"before": "Grazie", "blank": "mille", "after": "!", "pt": "Muito obrigado(a)!", "chips": ["mille", "ciao", "per"], "tip": "A palavra certa é “mille”: Muito obrigado(a)!"}, {"before": "A", "blank": "domani", "after": "!", "pt": "Até amanhã!", "chips": ["domani", "ieri", "dormire"], "tip": "A palavra certa é “domani”: Até amanhã!"}]}[lang],
+        talk: {"en": [{"q": "Hello, {name}! How are you?", "qPt": "Olá! Como você está?", "keys": ["fine", "good", "great", "happy"], "any": false, "model": "I'm fine, thank you!", "modelPt": "Estou bem, obrigado!", "praise": "Great!", "sugg": ["I'm fine, thank you!", "I'm great!"]}, {"q": "What's your name?", "qPt": "Qual é o seu nome?", "keys": [], "any": true, "model": "My name is Alex.", "modelPt": "Meu nome é Alex.", "praise": "Nice to meet you!", "sugg": ["My name is Alex.", "I'm Alex."]}, {"q": "What is your favorite color?", "qPt": "Qual é a sua cor favorita?", "keys": ["blue", "red", "green", "yellow", "pink", "orange", "purple", "black", "white"], "any": false, "model": "My favorite color is blue.", "modelPt": "Minha cor favorita é azul.", "praise": "Beautiful color!", "sugg": ["My favorite color is blue.", "I like green."]}, {"q": "Do you like cats or dogs?", "qPt": "Você gosta de gatos ou de cachorros?", "keys": ["cat", "dog"], "any": false, "model": "I like dogs.", "modelPt": "Eu gosto de cachorros.", "praise": "So cute!", "sugg": ["I like dogs.", "I like cats."]}, {"q": "What is your favorite food?", "qPt": "Qual é a sua comida favorita?", "keys": ["pizza", "rice", "beans", "fruit", "bread", "cake", "pasta"], "any": false, "model": "My favorite food is pizza.", "modelPt": "Minha comida favorita é pizza.", "praise": "Yummy!", "sugg": ["My favorite food is pizza.", "I like fruit."]}, {"q": "Goodbye! See you tomorrow!", "qPt": "Tchau! Até amanhã!", "keys": ["bye", "goodbye", "see you", "tomorrow"], "any": false, "model": "Goodbye! See you tomorrow!", "modelPt": "Tchau! Até amanhã!", "praise": "See you soon!", "sugg": ["Goodbye!", "See you tomorrow!"]}], "es": [{"q": "¡Hola, {name}! ¿Cómo estás?", "qPt": "Olá! Como você está?", "keys": ["bien", "feliz", "genial", "contento"], "any": false, "model": "¡Estoy bien, gracias!", "modelPt": "Estou bem, obrigado!", "praise": "¡Genial!", "sugg": ["¡Estoy bien, gracias!", "¡Muy bien!"]}, {"q": "¿Cómo te llamas?", "qPt": "Qual é o seu nome?", "keys": [], "any": true, "model": "Me llamo Alex.", "modelPt": "Meu nome é Alex.", "praise": "¡Encantada!", "sugg": ["Me llamo Alex.", "Soy Alex."]}, {"q": "¿Cuál es tu color favorito?", "qPt": "Qual é a sua cor favorita?", "keys": ["azul", "rojo", "verde", "amarillo", "rosa", "naranja", "morado", "negro", "blanco"], "any": false, "model": "Mi color favorito es el azul.", "modelPt": "Minha cor favorita é azul.", "praise": "¡Qué bonito!", "sugg": ["Mi color favorito es el azul.", "Me gusta el verde."]}, {"q": "¿Te gustan los gatos o los perros?", "qPt": "Você gosta de gatos ou de cachorros?", "keys": ["gato", "perro"], "any": false, "model": "Me gustan los perros.", "modelPt": "Eu gosto de cachorros.", "praise": "¡Qué lindo!", "sugg": ["Me gustan los perros.", "Me gustan los gatos."]}, {"q": "¿Cuál es tu comida favorita?", "qPt": "Qual é a sua comida favorita?", "keys": ["pizza", "arroz", "frijoles", "fruta", "pan", "pastel", "pasta"], "any": false, "model": "Mi comida favorita es la pizza.", "modelPt": "Minha comida favorita é pizza.", "praise": "¡Qué rico!", "sugg": ["Mi comida favorita es la pizza.", "Me gusta la fruta."]}, {"q": "¡Adiós! ¡Hasta mañana!", "qPt": "Tchau! Até amanhã!", "keys": ["adios", "hasta", "manana"], "any": false, "model": "¡Adiós! ¡Hasta mañana!", "modelPt": "Tchau! Até amanhã!", "praise": "¡Hasta pronto!", "sugg": ["¡Adiós!", "¡Hasta mañana!"]}], "fr": [{"q": "Bonjour, {name} ! Comment vas-tu ?", "qPt": "Olá! Como você está?", "keys": ["bien", "content", "super", "heureux"], "any": false, "model": "Je vais bien, merci !", "modelPt": "Estou bem, obrigado!", "praise": "Super !", "sugg": ["Je vais bien, merci !", "Très bien !"]}, {"q": "Comment t'appelles-tu ?", "qPt": "Qual é o seu nome?", "keys": [], "any": true, "model": "Je m'appelle Alex.", "modelPt": "Meu nome é Alex.", "praise": "Enchantée !", "sugg": ["Je m'appelle Alex.", "Moi, c'est Alex."]}, {"q": "Quelle est ta couleur préférée ?", "qPt": "Qual é a sua cor favorita?", "keys": ["bleu", "rouge", "vert", "jaune", "rose", "orange", "violet", "noir", "blanc"], "any": false, "model": "Ma couleur préférée est le bleu.", "modelPt": "Minha cor favorita é azul.", "praise": "Très joli !", "sugg": ["Ma couleur préférée est le bleu.", "J'aime le vert."]}, {"q": "Tu aimes les chats ou les chiens ?", "qPt": "Você gosta de gatos ou de cachorros?", "keys": ["chat", "chien"], "any": false, "model": "J'aime les chiens.", "modelPt": "Eu gosto de cachorros.", "praise": "Trop mignon !", "sugg": ["J'aime les chiens.", "J'aime les chats."]}, {"q": "Quel est ton plat préféré ?", "qPt": "Qual é a sua comida favorita?", "keys": ["pizza", "riz", "fruits", "pain", "gateau", "pates"], "any": false, "model": "Mon plat préféré est la pizza.", "modelPt": "Minha comida favorita é pizza.", "praise": "Miam !", "sugg": ["Mon plat préféré est la pizza.", "J'aime les fruits."]}, {"q": "Au revoir ! À demain !", "qPt": "Tchau! Até amanhã!", "keys": ["revoir", "demain", "salut"], "any": false, "model": "Au revoir ! À demain !", "modelPt": "Tchau! Até amanhã!", "praise": "À bientôt !", "sugg": ["Au revoir !", "À demain !"]}], "it": [{"q": "Ciao, {name}! Come stai?", "qPt": "Olá! Como você está?", "keys": ["bene", "felice", "contento", "benissimo"], "any": false, "model": "Sto bene, grazie!", "modelPt": "Estou bem, obrigado!", "praise": "Benissimo!", "sugg": ["Sto bene, grazie!", "Molto bene!"]}, {"q": "Come ti chiami?", "qPt": "Qual é o seu nome?", "keys": [], "any": true, "model": "Mi chiamo Alex.", "modelPt": "Meu nome é Alex.", "praise": "Piacere!", "sugg": ["Mi chiamo Alex.", "Sono Alex."]}, {"q": "Qual è il tuo colore preferito?", "qPt": "Qual é a sua cor favorita?", "keys": ["blu", "rosso", "verde", "giallo", "rosa", "arancione", "viola", "nero", "bianco"], "any": false, "model": "Il mio colore preferito è il blu.", "modelPt": "Minha cor favorita é azul.", "praise": "Bellissimo!", "sugg": ["Il mio colore preferito è il blu.", "Mi piace il verde."]}, {"q": "Ti piacciono i gatti o i cani?", "qPt": "Você gosta de gatos ou de cachorros?", "keys": ["gatto", "gatti", "cane", "cani"], "any": false, "model": "Mi piacciono i cani.", "modelPt": "Eu gosto de cachorros.", "praise": "Che carino!", "sugg": ["Mi piacciono i cani.", "Mi piacciono i gatti."]}, {"q": "Qual è il tuo cibo preferito?", "qPt": "Qual é a sua comida favorita?", "keys": ["pizza", "riso", "frutta", "pane", "torta", "pasta"], "any": false, "model": "Il mio cibo preferito è la pizza.", "modelPt": "Minha comida favorita é pizza.", "praise": "Che buono!", "sugg": ["Il mio cibo preferito è la pizza.", "Mi piace la frutta."]}, {"q": "Arrivederci! A domani!", "qPt": "Tchau! Até amanhã!", "keys": ["arrivederci", "domani", "ciao"], "any": false, "model": "Arrivederci! A domani!", "modelPt": "Tchau! Até amanhã!", "praise": "A presto!", "sugg": ["Arrivederci!", "A domani!"]}]}[lang],
+        stress: STRESS_BANK[lang],
+        traps: {"en": [{"en": "I am hungry.", "pt": "Eu estou com fome.", "tip": "Dica: “hungry” é fome; “angry” é bravo — o som do começo muda tudo!", "wrong": ["i am angry"], "wrongWord": "“I am angry”", "wrongWordSafe": "“I am angry”", "harshClean": true, "harsh": "Não é assim não! Dica: “hungry” é fome; “angry” é bravo — o som do começo muda tudo! Repete certo agora: I am hungry.", "gentle": "Quase! Dica: “hungry” é fome; “angry” é bravo — o som do começo muda tudo! Repete comigo: I am hungry."}, {"en": "I see three trees.", "pt": "Eu vejo três árvores.", "tip": "Dica: “three” (três) começa com o som do “th”, com a língua nos dentes.", "wrong": ["i see free trees"], "wrongWord": "“free trees”", "wrongWordSafe": "“free trees”", "harshClean": true, "harsh": "Não é assim não! Dica: “three” (três) começa com o som do “th”, com a língua nos dentes. Repete certo agora: I see three trees.", "gentle": "Quase! Dica: “three” (três) começa com o som do “th”, com a língua nos dentes. Repete comigo: I see three trees."}, {"en": "The glass is full.", "pt": "O copo está cheio.", "tip": "Dica: “full” é cheio, com som curto no fim.", "wrong": ["the glass is fool"], "wrongWord": "“fool”", "wrongWordSafe": "“fool”", "harshClean": true, "harsh": "Não é assim não! Dica: “full” é cheio, com som curto no fim. Repete certo agora: The glass is full.", "gentle": "Quase! Dica: “full” é cheio, com som curto no fim. Repete comigo: The glass is full."}, {"en": "She is my sister.", "pt": "Ela é minha irmã.", "tip": "Dica: “sister” é irmã — termina com som de “tãr” bem leve.", "wrong": ["she is my mister"], "wrongWord": "“mister”", "wrongWordSafe": "“mister”", "harshClean": true, "harsh": "Não é assim não! Dica: “sister” é irmã — termina com som de “tãr” bem leve. Repete certo agora: She is my sister.", "gentle": "Quase! Dica: “sister” é irmã — termina com som de “tãr” bem leve. Repete comigo: She is my sister."}], "es": [{"en": "Quiero un perro.", "pt": "Eu quero um cachorro.", "tip": "Dica: “perro” (cachorro) tem o R bem forte; “pero” é “mas”!", "wrong": ["quiero un pero"], "wrongWord": "“pero”", "wrongWordSafe": "“pero”", "harshClean": true, "harsh": "Não é assim não! Dica: “perro” (cachorro) tem o R bem forte; “pero” é “mas”! Repete certo agora: Quiero un perro.", "gentle": "Quase! Dica: “perro” (cachorro) tem o R bem forte; “pero” é “mas”! Repete comigo: Quiero un perro."}, {"en": "Mi casa es grande.", "pt": "Minha casa é grande.", "tip": "Dica: “casa” é casa, com S suave.", "wrong": ["mi caza es grande"], "wrongWord": "“caza”", "wrongWordSafe": "“caza”", "harshClean": true, "harsh": "Não é assim não! Dica: “casa” é casa, com S suave. Repete certo agora: Mi casa es grande.", "gentle": "Quase! Dica: “casa” é casa, com S suave. Repete comigo: Mi casa es grande."}, {"en": "La mesa es nueva.", "pt": "A mesa é nova.", "tip": "Dica: “mesa” é mesa; “misa” é missa!", "wrong": ["la misa es nueva"], "wrongWord": "“misa”", "wrongWordSafe": "“misa”", "harshClean": true, "harsh": "Não é assim não! Dica: “mesa” é mesa; “misa” é missa! Repete certo agora: La mesa es nueva.", "gentle": "Quase! Dica: “mesa” é mesa; “misa” é missa! Repete comigo: La mesa es nueva."}, {"en": "Tengo un ojo cerrado.", "pt": "Estou com um olho fechado.", "tip": "Dica: “ojo” é olho; “hoja” é folha!", "wrong": ["tengo una hoja cerrada", "tengo un hoja"], "wrongWord": "“hoja”", "wrongWordSafe": "“hoja”", "harshClean": true, "harsh": "Não é assim não! Dica: “ojo” é olho; “hoja” é folha! Repete certo agora: Tengo un ojo cerrado.", "gentle": "Quase! Dica: “ojo” é olho; “hoja” é folha! Repete comigo: Tengo un ojo cerrado."}], "fr": [{"en": "Je mange du pain.", "pt": "Eu como pão.", "tip": "Dica: “pain” é pão; “pin” é pinheiro — o som nasal muda!", "wrong": ["je mange du pin"], "wrongWord": "“pin”", "wrongWordSafe": "“pin”", "harshClean": true, "harsh": "Não é assim não! Dica: “pain” é pão; “pin” é pinheiro — o som nasal muda! Repete certo agora: Je mange du pain.", "gentle": "Quase! Dica: “pain” é pão; “pin” é pinheiro — o som nasal muda! Repete comigo: Je mange du pain."}, {"en": "J'ai faim.", "pt": "Eu estou com fome.", "tip": "Dica: “faim” é fome; “fin” é fim!", "wrong": ["j'ai fin"], "wrongWord": "“fin”", "wrongWordSafe": "“fin”", "harshClean": true, "harsh": "Não é assim não! Dica: “faim” é fome; “fin” é fim! Repete certo agora: J'ai faim.", "gentle": "Quase! Dica: “faim” é fome; “fin” é fim! Repete comigo: J'ai faim."}, {"en": "La mer est bleue.", "pt": "O mar é azul.", "tip": "Dica: “mer” é mar; “mère” é mãe!", "wrong": ["la mere est bleue"], "wrongWord": "“mère”", "wrongWordSafe": "“mère”", "harshClean": true, "harsh": "Não é assim não! Dica: “mer” é mar; “mère” é mãe! Repete certo agora: La mer est bleue.", "gentle": "Quase! Dica: “mer” é mar; “mère” é mãe! Repete comigo: La mer est bleue."}, {"en": "Le chat dort.", "pt": "O gato dorme.", "tip": "Dica: “chat” é gato, sem som do T no fim!", "wrong": ["le chien dort"], "wrongWord": "“chien” (cachorro)", "wrongWordSafe": "“chien” (cachorro)", "harshClean": true, "harsh": "Não é assim não! Dica: “chat” é gato, sem som do T no fim! Repete certo agora: Le chat dort.", "gentle": "Quase! Dica: “chat” é gato, sem som do T no fim! Repete comigo: Le chat dort."}], "it": [{"en": "Il cane dorme.", "pt": "O cachorro dorme.", "tip": "Dica: “cane” é cachorro; “carne” é carne!", "wrong": ["la carne dorme"], "wrongWord": "“carne”", "wrongWordSafe": "“carne”", "harshClean": true, "harsh": "Não é assim não! Dica: “cane” é cachorro; “carne” é carne! Repete certo agora: Il cane dorme.", "gentle": "Quase! Dica: “cane” é cachorro; “carne” é carne! Repete comigo: Il cane dorme."}, {"en": "La casa è grande.", "pt": "A casa é grande.", "tip": "Dica: “casa” é casa; “cassa” é caixa!", "wrong": ["la cassa e grande"], "wrongWord": "“cassa”", "wrongWordSafe": "“cassa”", "harshClean": true, "harsh": "Não é assim não! Dica: “casa” é casa; “cassa” é caixa! Repete certo agora: La casa è grande.", "gentle": "Quase! Dica: “casa” é casa; “cassa” é caixa! Repete comigo: La casa è grande."}, {"en": "Il sole è caldo.", "pt": "O sol está quente.", "tip": "Dica: “sole” é sol; “sale” é sal!", "wrong": ["il sale e caldo"], "wrongWord": "“sale”", "wrongWordSafe": "“sale”", "harshClean": true, "harsh": "Não é assim não! Dica: “sole” é sol; “sale” é sal! Repete certo agora: Il sole è caldo.", "gentle": "Quase! Dica: “sole” é sol; “sale” é sal! Repete comigo: Il sole è caldo."}, {"en": "Il mare è blu.", "pt": "O mar é azul.", "tip": "Dica: “mare” é mar; “madre” é mãe!", "wrong": ["la madre e blu"], "wrongWord": "“madre”", "wrongWordSafe": "“madre”", "harshClean": true, "harsh": "Não é assim não! Dica: “mare” é mar; “madre” é mãe! Repete certo agora: Il mare è blu.", "gentle": "Quase! Dica: “mare” é mar; “madre” é mãe! Repete comigo: Il mare è blu."}]}[lang]
+      },
+      medio: {
+        quiz: quizOf("medio"),
+        ask: {"en": [{"w": "yesterday", "pt": "ontem", "kind": "meaning"}, {"w": "tomorrow", "pt": "amanhã", "kind": "say"}, {"w": "ticket", "pt": "passagem", "kind": "meaning"}, {"w": "station", "pt": "estação", "kind": "say"}, {"w": "market", "pt": "mercado", "kind": "meaning"}, {"w": "cheap", "pt": "barato", "kind": "say"}, {"w": "expensive", "pt": "caro", "kind": "meaning"}, {"w": "backpack", "pt": "mochila", "kind": "say"}, {"w": "notebook", "pt": "caderno", "kind": "meaning"}, {"w": "teacher", "pt": "professor", "kind": "say"}, {"w": "library", "pt": "biblioteca", "kind": "meaning"}, {"w": "soccer", "pt": "futebol", "kind": "say"}, {"w": "beach", "pt": "praia", "kind": "meaning"}, {"w": "mountain", "pt": "montanha", "kind": "say"}, {"w": "river", "pt": "rio", "kind": "meaning"}, {"w": "rain", "pt": "chuva", "kind": "say"}, {"w": "snow", "pt": "neve", "kind": "meaning"}, {"w": "birthday", "pt": "aniversário", "kind": "say"}, {"w": "gift", "pt": "presente", "kind": "meaning"}, {"w": "neighbor", "pt": "vizinho", "kind": "say"}, {"w": "city", "pt": "cidade", "kind": "meaning"}, {"w": "street", "pt": "rua", "kind": "say"}, {"w": "bridge", "pt": "ponte", "kind": "meaning"}, {"w": "key", "pt": "chave", "kind": "say"}], "es": [{"w": "ayer", "pt": "ontem", "kind": "meaning"}, {"w": "mañana", "pt": "amanhã", "kind": "say"}, {"w": "billete", "pt": "passagem", "kind": "meaning"}, {"w": "estación", "pt": "estação", "kind": "say"}, {"w": "mercado", "pt": "mercado", "kind": "meaning"}, {"w": "barato", "pt": "barato", "kind": "say"}, {"w": "caro", "pt": "caro", "kind": "meaning"}, {"w": "mochila", "pt": "mochila", "kind": "say"}, {"w": "cuaderno", "pt": "caderno", "kind": "meaning"}, {"w": "profesor", "pt": "professor", "kind": "say"}, {"w": "biblioteca", "pt": "biblioteca", "kind": "meaning"}, {"w": "fútbol", "pt": "futebol", "kind": "say"}, {"w": "playa", "pt": "praia", "kind": "meaning"}, {"w": "montaña", "pt": "montanha", "kind": "say"}, {"w": "río", "pt": "rio", "kind": "meaning"}, {"w": "lluvia", "pt": "chuva", "kind": "say"}, {"w": "nieve", "pt": "neve", "kind": "meaning"}, {"w": "cumpleaños", "pt": "aniversário", "kind": "say"}, {"w": "regalo", "pt": "presente", "kind": "meaning"}, {"w": "vecino", "pt": "vizinho", "kind": "say"}, {"w": "ciudad", "pt": "cidade", "kind": "meaning"}, {"w": "calle", "pt": "rua", "kind": "say"}, {"w": "puente", "pt": "ponte", "kind": "meaning"}, {"w": "llave", "pt": "chave", "kind": "say"}], "fr": [{"w": "hier", "pt": "ontem", "kind": "meaning"}, {"w": "demain", "pt": "amanhã", "kind": "say"}, {"w": "billet", "pt": "passagem", "kind": "meaning"}, {"w": "gare", "pt": "estação", "kind": "say"}, {"w": "marché", "pt": "mercado", "kind": "meaning"}, {"w": "pas cher", "pt": "barato", "kind": "say"}, {"w": "cher", "pt": "caro", "kind": "meaning"}, {"w": "sac à dos", "pt": "mochila", "kind": "say"}, {"w": "cahier", "pt": "caderno", "kind": "meaning"}, {"w": "professeur", "pt": "professor", "kind": "say"}, {"w": "bibliothèque", "pt": "biblioteca", "kind": "meaning"}, {"w": "football", "pt": "futebol", "kind": "say"}, {"w": "plage", "pt": "praia", "kind": "meaning"}, {"w": "montagne", "pt": "montanha", "kind": "say"}, {"w": "rivière", "pt": "rio", "kind": "meaning"}, {"w": "pluie", "pt": "chuva", "kind": "say"}, {"w": "neige", "pt": "neve", "kind": "meaning"}, {"w": "anniversaire", "pt": "aniversário", "kind": "say"}, {"w": "cadeau", "pt": "presente", "kind": "meaning"}, {"w": "voisin", "pt": "vizinho", "kind": "say"}, {"w": "ville", "pt": "cidade", "kind": "meaning"}, {"w": "rue", "pt": "rua", "kind": "say"}, {"w": "pont", "pt": "ponte", "kind": "meaning"}, {"w": "clé", "pt": "chave", "kind": "say"}], "it": [{"w": "ieri", "pt": "ontem", "kind": "meaning"}, {"w": "domani", "pt": "amanhã", "kind": "say"}, {"w": "biglietto", "pt": "passagem", "kind": "meaning"}, {"w": "stazione", "pt": "estação", "kind": "say"}, {"w": "mercato", "pt": "mercado", "kind": "meaning"}, {"w": "economico", "pt": "barato", "kind": "say"}, {"w": "costoso", "pt": "caro", "kind": "meaning"}, {"w": "zaino", "pt": "mochila", "kind": "say"}, {"w": "quaderno", "pt": "caderno", "kind": "meaning"}, {"w": "insegnante", "pt": "professor", "kind": "say"}, {"w": "biblioteca", "pt": "biblioteca", "kind": "meaning"}, {"w": "calcio", "pt": "futebol", "kind": "say"}, {"w": "spiaggia", "pt": "praia", "kind": "meaning"}, {"w": "montagna", "pt": "montanha", "kind": "say"}, {"w": "fiume", "pt": "rio", "kind": "meaning"}, {"w": "pioggia", "pt": "chuva", "kind": "say"}, {"w": "neve", "pt": "neve", "kind": "meaning"}, {"w": "compleanno", "pt": "aniversário", "kind": "say"}, {"w": "regalo", "pt": "presente", "kind": "meaning"}, {"w": "vicino", "pt": "vizinho", "kind": "say"}, {"w": "città", "pt": "cidade", "kind": "meaning"}, {"w": "strada", "pt": "rua", "kind": "say"}, {"w": "ponte", "pt": "ponte", "kind": "meaning"}, {"w": "chiave", "pt": "chave", "kind": "say"}]}[lang],
+        phrases: data.phrases,
+        chat: data.chat,
+        game: data.game,
+        talk: data.talk,
+        stress: {"en": [{"t": "Yesterday the bus arrived at eight", "pt": "Ontem o ônibus chegou às oito."}, {"t": "Tomorrow we are going to travel with our family", "pt": "Amanhã vamos viajar com a família."}, {"t": "Can you help me with the homework", "pt": "Você pode me ajudar com a lição?"}, {"t": "I bought a new notebook at the store", "pt": "Eu comprei um caderno novo na loja."}, {"t": "She plays soccer with her friends on Saturday", "pt": "Ela joga futebol com os amigos no sábado."}, {"t": "We want to visit the beach on vacation", "pt": "Nós queremos visitar a praia nas férias."}, {"t": "The market is near the station", "pt": "O mercado fica perto da estação."}, {"t": "I study a little every day", "pt": "Eu estudo um pouco todos os dias."}], "es": [{"t": "Ayer el autobús llegó a las ocho", "pt": "Ontem o ônibus chegou às oito."}, {"t": "Mañana vamos a viajar con la familia", "pt": "Amanhã vamos viajar com a família."}, {"t": "¿Puedes ayudarme con la tarea", "pt": "Você pode me ajudar com a lição?"}, {"t": "Compré un cuaderno nuevo en la tienda", "pt": "Eu comprei um caderno novo na loja."}, {"t": "Ella juega al fútbol con sus amigos el sábado", "pt": "Ela joga futebol com os amigos no sábado."}, {"t": "Queremos visitar la playa en las vacaciones", "pt": "Nós queremos visitar a praia nas férias."}, {"t": "El mercado está cerca de la estación", "pt": "O mercado fica perto da estação."}, {"t": "Estudio un poco todos los días", "pt": "Eu estudo um pouco todos os dias."}], "fr": [{"t": "Hier le bus est arrivé à huit heures", "pt": "Ontem o ônibus chegou às oito."}, {"t": "Demain nous allons voyager en famille", "pt": "Amanhã vamos viajar com a família."}, {"t": "Peux-tu m'aider avec les devoirs", "pt": "Você pode me ajudar com a lição?"}, {"t": "J'ai acheté un nouveau cahier au magasin", "pt": "Eu comprei um caderno novo na loja."}, {"t": "Elle joue au football avec ses amis le samedi", "pt": "Ela joga futebol com os amigos no sábado."}, {"t": "Nous voulons visiter la plage pendant les vacances", "pt": "Nós queremos visitar a praia nas férias."}, {"t": "Le marché est près de la gare", "pt": "O mercado fica perto da estação."}, {"t": "J'étudie un peu chaque jour", "pt": "Eu estudo um pouco todos os dias."}], "it": [{"t": "Ieri l'autobus è arrivato alle otto", "pt": "Ontem o ônibus chegou às oito."}, {"t": "Domani viaggeremo con la famiglia", "pt": "Amanhã vamos viajar com a família."}, {"t": "Puoi aiutarmi con i compiti", "pt": "Você pode me ajudar com a lição?"}, {"t": "Ho comprato un quaderno nuovo al negozio", "pt": "Eu comprei um caderno novo na loja."}, {"t": "Lei gioca a calcio con gli amici il sabato", "pt": "Ela joga futebol com os amigos no sábado."}, {"t": "Vogliamo visitare la spiaggia in vacanza", "pt": "Nós queremos visitar a praia nas férias."}, {"t": "Il mercato è vicino alla stazione", "pt": "O mercado fica perto da estação."}, {"t": "Studio un po' ogni giorno", "pt": "Eu estudo um pouco todos os dias."}]}[lang],
+        traps: {"en": [{"en": "Actually, I live in Brazil.", "pt": "Na verdade, eu moro no Brasil.", "tip": "Dica: “actually” é “na verdade”, não é “atualmente”!", "wrong": ["currently i live in brazil", "actualy"], "wrongWord": "“currently” no lugar de “actually”", "wrongWordSafe": "“currently” no lugar de “actually”", "harshClean": true, "harsh": "Não é assim não! Dica: “actually” é “na verdade”, não é “atualmente”! Repete certo agora: Actually, I live in Brazil.", "gentle": "Quase! Dica: “actually” é “na verdade”, não é “atualmente”! Repete comigo: Actually, I live in Brazil."}, {"en": "He likes to pretend.", "pt": "Ele gosta de fingir.", "tip": "Dica: “pretend” é fingir, não é “pretender”!", "wrong": ["he likes to intend"], "wrongWord": "“intend”", "wrongWordSafe": "“intend”", "harshClean": true, "harsh": "Não é assim não! Dica: “pretend” é fingir, não é “pretender”! Repete certo agora: He likes to pretend.", "gentle": "Quase! Dica: “pretend” é fingir, não é “pretender”! Repete comigo: He likes to pretend."}, {"en": "My parents are teachers.", "pt": "Meus pais são professores.", "tip": "Dica: “parents” são os pais, não todos os parentes!", "wrong": ["my relatives are teachers"], "wrongWord": "“relatives”", "wrongWordSafe": "“relatives”", "harshClean": true, "harsh": "Não é assim não! Dica: “parents” são os pais, não todos os parentes! Repete certo agora: My parents are teachers.", "gentle": "Quase! Dica: “parents” são os pais, não todos os parentes! Repete comigo: My parents are teachers."}, {"en": "I study at the library.", "pt": "Eu estudo na biblioteca.", "tip": "Dica: “library” é biblioteca; livraria é “bookstore”!", "wrong": ["i study at the bookstore"], "wrongWord": "“bookstore”", "wrongWordSafe": "“bookstore”", "harshClean": true, "harsh": "Não é assim não! Dica: “library” é biblioteca; livraria é “bookstore”! Repete certo agora: I study at the library.", "gentle": "Quase! Dica: “library” é biblioteca; livraria é “bookstore”! Repete comigo: I study at the library."}], "es": [{"en": "El tema actual es la escuela.", "pt": "O tema atual é a escola.", "tip": "Dica: “actual” em espanhol é “atual”, não “real”!", "wrong": ["el tema real es la escuela"], "wrongWord": "“real” no lugar de “actual”", "wrongWordSafe": "“real” no lugar de “actual”", "harshClean": true, "harsh": "Não é assim não! Dica: “actual” em espanhol é “atual”, não “real”! Repete certo agora: El tema actual es la escuela.", "gentle": "Quase! Dica: “actual” em espanhol é “atual”, não “real”! Repete comigo: El tema actual es la escuela."}, {"en": "Voy a asistir a la clase.", "pt": "Vou comparecer à aula.", "tip": "Dica: “asistir” é comparecer; ajudar é “ayudar”!", "wrong": ["voy a ayudar a la clase"], "wrongWord": "“ayudar”", "wrongWordSafe": "“ayudar”", "harshClean": true, "harsh": "Não é assim não! Dica: “asistir” é comparecer; ajudar é “ayudar”! Repete certo agora: Voy a asistir a la clase.", "gentle": "Quase! Dica: “asistir” é comparecer; ajudar é “ayudar”! Repete comigo: Voy a asistir a la clase."}, {"en": "Guardo el papel en la carpeta.", "pt": "Guardo o papel na pasta.", "tip": "Dica: “carpeta” é pasta; carpete é “alfombra”!", "wrong": ["guardo el papel en la alfombra"], "wrongWord": "“alfombra”", "wrongWordSafe": "“alfombra”", "harshClean": true, "harsh": "Não é assim não! Dica: “carpeta” é pasta; carpete é “alfombra”! Repete certo agora: Guardo el papel en la carpeta.", "gentle": "Quase! Dica: “carpeta” é pasta; carpete é “alfombra”! Repete comigo: Guardo el papel en la carpeta."}, {"en": "El camino es muy largo.", "pt": "O caminho é muito longo.", "tip": "Dica: “largo” é longo/comprido; largo de largura é “ancho”!", "wrong": ["el camino es muy ancho"], "wrongWord": "“ancho”", "wrongWordSafe": "“ancho”", "harshClean": true, "harsh": "Não é assim não! Dica: “largo” é longo/comprido; largo de largura é “ancho”! Repete certo agora: El camino es muy largo.", "gentle": "Quase! Dica: “largo” é longo/comprido; largo de largura é “ancho”! Repete comigo: El camino es muy largo."}], "fr": [{"en": "Le thème actuel est l'école.", "pt": "O tema atual é a escola.", "tip": "Dica: “actuel” é atual, não é “real”!", "wrong": ["le theme reel est l'ecole"], "wrongWord": "“réel” no lugar de “actuel”", "wrongWordSafe": "“réel” no lugar de “actuel”", "harshClean": true, "harsh": "Não é assim não! Dica: “actuel” é atual, não é “real”! Repete certo agora: Le thème actuel est l'école.", "gentle": "Quase! Dica: “actuel” é atual, não é “real”! Repete comigo: Le thème actuel est l'école."}, {"en": "Je vais assister au cours.", "pt": "Vou assistir/comparecer à aula.", "tip": "Dica: “assister” é comparecer; ajudar é “aider”!", "wrong": ["je vais aider au cours"], "wrongWord": "“aider”", "wrongWordSafe": "“aider”", "harshClean": true, "harsh": "Não é assim não! Dica: “assister” é comparecer; ajudar é “aider”! Repete certo agora: Je vais assister au cours.", "gentle": "Quase! Dica: “assister” é comparecer; ajudar é “aider”! Repete comigo: Je vais assister au cours."}, {"en": "J'achète un livre à la librairie.", "pt": "Compro um livro na livraria.", "tip": "Dica: “librairie” é livraria; biblioteca é “bibliothèque”!", "wrong": ["j'achete un livre a la bibliotheque"], "wrongWord": "“bibliothèque”", "wrongWordSafe": "“bibliothèque”", "harshClean": true, "harsh": "Não é assim não! Dica: “librairie” é livraria; biblioteca é “bibliothèque”! Repete certo agora: J'achète un livre à la librairie.", "gentle": "Quase! Dica: “librairie” é livraria; biblioteca é “bibliothèque”! Repete comigo: J'achète un livre à la librairie."}, {"en": "Elle est très sensible.", "pt": "Ela é muito sensível.", "tip": "Dica: “sensible” é sensível; sensato é “sensé”!", "wrong": ["elle est tres sensee"], "wrongWord": "“sensée”", "wrongWordSafe": "“sensée”", "harshClean": true, "harsh": "Não é assim não! Dica: “sensible” é sensível; sensato é “sensé”! Repete certo agora: Elle est très sensible.", "gentle": "Quase! Dica: “sensible” é sensível; sensato é “sensé”! Repete comigo: Elle est très sensible."}], "it": [{"en": "Il tema attuale è la scuola.", "pt": "O tema atual é a escola.", "tip": "Dica: “attuale” é atual, não é “real”!", "wrong": ["il tema reale e la scuola"], "wrongWord": "“reale” no lugar de “attuale”", "wrongWordSafe": "“reale” no lugar de “attuale”", "harshClean": true, "harsh": "Não é assim não! Dica: “attuale” é atual, não é “real”! Repete certo agora: Il tema attuale è la scuola.", "gentle": "Quase! Dica: “attuale” é atual, não é “real”! Repete comigo: Il tema attuale è la scuola."}, {"en": "Vado ad assistere alla lezione.", "pt": "Vou assistir/comparecer à aula.", "tip": "Dica: “assistere” é comparecer; ajudar é “aiutare”!", "wrong": ["vado ad aiutare alla lezione"], "wrongWord": "“aiutare”", "wrongWordSafe": "“aiutare”", "harshClean": true, "harsh": "Não é assim não! Dica: “assistere” é comparecer; ajudar é “aiutare”! Repete certo agora: Vado ad assistere alla lezione.", "gentle": "Quase! Dica: “assistere” é comparecer; ajudar é “aiutare”! Repete comigo: Vado ad assistere alla lezione."}, {"en": "Compro un libro in libreria.", "pt": "Compro um livro na livraria.", "tip": "Dica: “libreria” é livraria; biblioteca é “biblioteca”!", "wrong": ["compro un libro in biblioteca"], "wrongWord": "“biblioteca”", "wrongWordSafe": "“biblioteca”", "harshClean": true, "harsh": "Não é assim não! Dica: “libreria” é livraria; biblioteca é “biblioteca”! Repete certo agora: Compro un libro in libreria.", "gentle": "Quase! Dica: “libreria” é livraria; biblioteca é “biblioteca”! Repete comigo: Compro un libro in libreria."}, {"en": "La mia camera è piccola.", "pt": "Meu quarto é pequeno.", "tip": "Dica: “camera” é quarto; câmera de foto é “macchina fotografica”!", "wrong": ["la mia macchina fotografica e piccola"], "wrongWord": "“macchina fotografica”", "wrongWordSafe": "“macchina fotografica”", "harshClean": true, "harsh": "Não é assim não! Dica: “camera” é quarto; câmera de foto é “macchina fotografica”! Repete certo agora: La mia camera è piccola.", "gentle": "Quase! Dica: “camera” é quarto; câmera de foto é “macchina fotografica”! Repete comigo: La mia camera è piccola."}]}[lang]
+      },
+      avancado: {
+        quiz: quizOf("avancado"),
+        ask: {"en": [{"w": "responsibility", "pt": "responsabilidade", "kind": "meaning"}, {"w": "environment", "pt": "meio ambiente", "kind": "say"}, {"w": "knowledge", "pt": "conhecimento", "kind": "meaning"}, {"w": "experience", "pt": "experiência", "kind": "say"}, {"w": "opportunity", "pt": "oportunidade", "kind": "meaning"}, {"w": "challenge", "pt": "desafio", "kind": "say"}, {"w": "development", "pt": "desenvolvimento", "kind": "meaning"}, {"w": "society", "pt": "sociedade", "kind": "say"}, {"w": "technology", "pt": "tecnologia", "kind": "meaning"}, {"w": "freedom", "pt": "liberdade", "kind": "say"}, {"w": "justice", "pt": "justiça", "kind": "meaning"}, {"w": "courage", "pt": "coragem", "kind": "say"}, {"w": "patience", "pt": "paciência", "kind": "meaning"}, {"w": "curiosity", "pt": "curiosidade", "kind": "say"}, {"w": "imagination", "pt": "imaginação", "kind": "meaning"}, {"w": "memory", "pt": "memória", "kind": "say"}, {"w": "decision", "pt": "decisão", "kind": "meaning"}, {"w": "opinion", "pt": "opinião", "kind": "say"}, {"w": "success", "pt": "sucesso", "kind": "meaning"}, {"w": "effort", "pt": "esforço", "kind": "say"}, {"w": "respect", "pt": "respeito", "kind": "meaning"}, {"w": "a piece of cake", "pt": "muito fácil (expressão)", "kind": "say"}, {"w": "to rain cats and dogs", "pt": "chover muito (expressão)", "kind": "meaning"}, {"w": "to cost an arm and a leg", "pt": "custar muito caro (expressão)", "kind": "say"}], "es": [{"w": "responsabilidad", "pt": "responsabilidade", "kind": "meaning"}, {"w": "medio ambiente", "pt": "meio ambiente", "kind": "say"}, {"w": "conocimiento", "pt": "conhecimento", "kind": "meaning"}, {"w": "experiencia", "pt": "experiência", "kind": "say"}, {"w": "oportunidad", "pt": "oportunidade", "kind": "meaning"}, {"w": "desafío", "pt": "desafio", "kind": "say"}, {"w": "desarrollo", "pt": "desenvolvimento", "kind": "meaning"}, {"w": "sociedad", "pt": "sociedade", "kind": "say"}, {"w": "tecnología", "pt": "tecnologia", "kind": "meaning"}, {"w": "libertad", "pt": "liberdade", "kind": "say"}, {"w": "justicia", "pt": "justiça", "kind": "meaning"}, {"w": "valentía", "pt": "coragem", "kind": "say"}, {"w": "paciencia", "pt": "paciência", "kind": "meaning"}, {"w": "curiosidad", "pt": "curiosidade", "kind": "say"}, {"w": "imaginación", "pt": "imaginação", "kind": "meaning"}, {"w": "memoria", "pt": "memória", "kind": "say"}, {"w": "decisión", "pt": "decisão", "kind": "meaning"}, {"w": "opinión", "pt": "opinião", "kind": "say"}, {"w": "éxito", "pt": "sucesso", "kind": "meaning"}, {"w": "esfuerzo", "pt": "esforço", "kind": "say"}, {"w": "respeto", "pt": "respeito", "kind": "meaning"}, {"w": "pan comido", "pt": "muito fácil (expressão)", "kind": "say"}, {"w": "llover a cántaros", "pt": "chover muito (expressão)", "kind": "meaning"}, {"w": "costar un ojo de la cara", "pt": "custar muito caro (expressão)", "kind": "say"}], "fr": [{"w": "responsabilité", "pt": "responsabilidade", "kind": "meaning"}, {"w": "environnement", "pt": "meio ambiente", "kind": "say"}, {"w": "connaissance", "pt": "conhecimento", "kind": "meaning"}, {"w": "expérience", "pt": "experiência", "kind": "say"}, {"w": "opportunité", "pt": "oportunidade", "kind": "meaning"}, {"w": "défi", "pt": "desafio", "kind": "say"}, {"w": "développement", "pt": "desenvolvimento", "kind": "meaning"}, {"w": "société", "pt": "sociedade", "kind": "say"}, {"w": "technologie", "pt": "tecnologia", "kind": "meaning"}, {"w": "liberté", "pt": "liberdade", "kind": "say"}, {"w": "justice", "pt": "justiça", "kind": "meaning"}, {"w": "courage", "pt": "coragem", "kind": "say"}, {"w": "patience", "pt": "paciência", "kind": "meaning"}, {"w": "curiosité", "pt": "curiosidade", "kind": "say"}, {"w": "imagination", "pt": "imaginação", "kind": "meaning"}, {"w": "mémoire", "pt": "memória", "kind": "say"}, {"w": "décision", "pt": "decisão", "kind": "meaning"}, {"w": "opinion", "pt": "opinião", "kind": "say"}, {"w": "succès", "pt": "sucesso", "kind": "meaning"}, {"w": "effort", "pt": "esforço", "kind": "say"}, {"w": "respect", "pt": "respeito", "kind": "meaning"}, {"w": "un jeu d'enfant", "pt": "muito fácil (expressão)", "kind": "say"}, {"w": "pleuvoir des cordes", "pt": "chover muito (expressão)", "kind": "meaning"}, {"w": "coûter les yeux de la tête", "pt": "custar muito caro (expressão)", "kind": "say"}], "it": [{"w": "responsabilità", "pt": "responsabilidade", "kind": "meaning"}, {"w": "ambiente", "pt": "meio ambiente", "kind": "say"}, {"w": "conoscenza", "pt": "conhecimento", "kind": "meaning"}, {"w": "esperienza", "pt": "experiência", "kind": "say"}, {"w": "opportunità", "pt": "oportunidade", "kind": "meaning"}, {"w": "sfida", "pt": "desafio", "kind": "say"}, {"w": "sviluppo", "pt": "desenvolvimento", "kind": "meaning"}, {"w": "società", "pt": "sociedade", "kind": "say"}, {"w": "tecnologia", "pt": "tecnologia", "kind": "meaning"}, {"w": "libertà", "pt": "liberdade", "kind": "say"}, {"w": "giustizia", "pt": "justiça", "kind": "meaning"}, {"w": "coraggio", "pt": "coragem", "kind": "say"}, {"w": "pazienza", "pt": "paciência", "kind": "meaning"}, {"w": "curiosità", "pt": "curiosidade", "kind": "say"}, {"w": "immaginazione", "pt": "imaginação", "kind": "meaning"}, {"w": "memoria", "pt": "memória", "kind": "say"}, {"w": "decisione", "pt": "decisão", "kind": "meaning"}, {"w": "opinione", "pt": "opinião", "kind": "say"}, {"w": "successo", "pt": "sucesso", "kind": "meaning"}, {"w": "sforzo", "pt": "esforço", "kind": "say"}, {"w": "rispetto", "pt": "respeito", "kind": "meaning"}, {"w": "un gioco da ragazzi", "pt": "muito fácil (expressão)", "kind": "say"}, {"w": "piovere a catinelle", "pt": "chover muito (expressão)", "kind": "meaning"}, {"w": "costare un occhio della testa", "pt": "custar muito caro (expressão)", "kind": "say"}]}[lang],
+        phrases: {"en": [{"en": "Although it was raining, we decided to go for a walk.", "pt": "Embora estivesse chovendo, decidimos sair para caminhar."}, {"en": "I was wondering if you could help me with this.", "pt": "Eu estava me perguntando se você poderia me ajudar com isto."}, {"en": "By the time we arrived, the movie had already started.", "pt": "Quando chegamos, o filme já tinha começado."}, {"en": "It's worth practicing a little every day.", "pt": "Vale a pena praticar um pouco todos os dias."}, {"en": "As soon as I finish, I'll call you.", "pt": "Assim que eu terminar, te ligo."}, {"en": "Despite the challenge, she kept going.", "pt": "Apesar do desafio, ela continuou."}, {"en": "I'd rather read a book than watch TV tonight.", "pt": "Prefiro ler um livro a assistir TV esta noite."}], "es": [{"en": "Aunque estaba lloviendo, decidimos salir a caminar.", "pt": "Embora estivesse chovendo, decidimos sair para caminhar."}, {"en": "Me preguntaba si podrías ayudarme con esto.", "pt": "Eu estava me perguntando se você poderia me ajudar com isto."}, {"en": "Cuando llegamos, la película ya había empezado.", "pt": "Quando chegamos, o filme já tinha começado."}, {"en": "Vale la pena practicar un poco cada día.", "pt": "Vale a pena praticar um pouco todos os dias."}, {"en": "En cuanto termine, te llamo.", "pt": "Assim que eu terminar, te ligo."}, {"en": "A pesar del desafío, ella siguió adelante.", "pt": "Apesar do desafio, ela continuou."}, {"en": "Prefiero leer un libro que ver la televisión esta noche.", "pt": "Prefiro ler um livro a assistir TV esta noite."}], "fr": [{"en": "Bien qu'il pleuve, nous avons décidé de nous promener.", "pt": "Embora estivesse chovendo, decidimos sair para caminhar."}, {"en": "Je me demandais si tu pouvais m'aider avec ça.", "pt": "Eu estava me perguntando se você poderia me ajudar com isto."}, {"en": "Quand nous sommes arrivés, le film avait déjà commencé.", "pt": "Quando chegamos, o filme já tinha começado."}, {"en": "Ça vaut la peine de pratiquer un peu chaque jour.", "pt": "Vale a pena praticar um pouco todos os dias."}, {"en": "Dès que j'aurai fini, je t'appellerai.", "pt": "Assim que eu terminar, te ligo."}, {"en": "Malgré le défi, elle a continué.", "pt": "Apesar do desafio, ela continuou."}, {"en": "Je préfère lire un livre plutôt que regarder la télévision ce soir.", "pt": "Prefiro ler um livro a assistir TV esta noite."}], "it": [{"en": "Anche se pioveva, abbiamo deciso di fare una passeggiata.", "pt": "Embora estivesse chovendo, decidimos sair para caminhar."}, {"en": "Mi chiedevo se potessi aiutarmi con questo.", "pt": "Eu estava me perguntando se você poderia me ajudar com isto."}, {"en": "Quando siamo arrivati, il film era già iniziato.", "pt": "Quando chegamos, o filme já tinha começado."}, {"en": "Vale la pena esercitarsi un po' ogni giorno.", "pt": "Vale a pena praticar um pouco todos os dias."}, {"en": "Appena avrò finito, ti chiamerò.", "pt": "Assim que eu terminar, te ligo."}, {"en": "Nonostante la sfida, lei ha continuato.", "pt": "Apesar do desafio, ela continuou."}, {"en": "Preferisco leggere un libro piuttosto che guardare la TV stasera.", "pt": "Prefiro ler um livro a assistir TV esta noite."}]}[lang],
+        game: {"en": [{"before": "Although it was raining, we", "blank": "still", "after": "went out.", "pt": "Embora estivesse chovendo, mesmo assim saímos.", "chips": ["still", "already yesterday", "never tomorrow"], "tip": "A palavra certa é “still”: Embora estivesse chovendo, mesmo assim saímos."}, {"before": "If I had known, I", "blank": "would have", "after": "helped you.", "pt": "Se eu soubesse, eu teria te ajudado.", "chips": ["would have", "will", "am"], "tip": "A palavra certa é “would have”: Se eu soubesse, eu teria te ajudado."}, {"before": "By the time we arrived, the film", "blank": "had", "after": "started.", "pt": "Quando chegamos, o filme já tinha começado.", "chips": ["had", "has yesterday", "is"], "tip": "A palavra certa é “had”: Quando chegamos, o filme já tinha começado."}, {"before": "He apologized", "blank": "for", "after": "being late.", "pt": "Ele pediu desculpas por se atrasar.", "chips": ["for", "of", "to"], "tip": "A palavra certa é “for”: Ele pediu desculpas por se atrasar."}, {"before": "The report has", "blank": "been", "after": "finished.", "pt": "O relatório foi terminado.", "chips": ["been", "be", "being yesterday"], "tip": "A palavra certa é “been”: O relatório foi terminado."}, {"before": "It's worth", "blank": "practicing", "after": "every day.", "pt": "Vale a pena praticar todos os dias.", "chips": ["practicing", "practice yesterday", "practiced tomorrow"], "tip": "A palavra certa é “practicing”: Vale a pena praticar todos os dias."}, {"before": "Despite", "blank": "being", "after": "tired, he continued.", "pt": "Apesar de estar cansado, ele continuou.", "chips": ["being", "be", "was yesterday"], "tip": "A palavra certa é “being”: Apesar de estar cansado, ele continuou."}, {"before": "I'd rather", "blank": "stay", "after": "at home tonight.", "pt": "Prefiro ficar em casa esta noite.", "chips": ["stay", "stays", "stayed yesterday"], "tip": "A palavra certa é “stay”: Prefiro ficar em casa esta noite."}, {"before": "As soon as she", "blank": "arrives", "after": ", I'll call you.", "pt": "Assim que ela chegar, te ligo.", "chips": ["arrives", "arrived yesterday", "arrive tomorrow"], "tip": "A palavra certa é “arrives”: Assim que ela chegar, te ligo."}], "es": [{"before": "Aunque llovía, aun", "blank": "así", "after": "salimos.", "pt": "Embora estivesse chovendo, mesmo assim saímos.", "chips": ["así", "ayer", "mañana"], "tip": "A palavra certa é “así”: Embora estivesse chovendo, mesmo assim saímos."}, {"before": "Si lo hubiera sabido, te", "blank": "habría", "after": "ayudado.", "pt": "Se eu soubesse, eu teria te ajudado.", "chips": ["habría", "habré ayer", "he"], "tip": "A palavra certa é “habría”: Se eu soubesse, eu teria te ajudado."}, {"before": "Me alegro de que", "blank": "hayas", "after": "venido.", "pt": "Fico feliz que você tenha vindo.", "chips": ["hayas", "has ayer", "haber"], "tip": "A palavra certa é “hayas”: Fico feliz que você tenha vindo."}, {"before": "Cuando llegamos, la película ya", "blank": "había", "after": "empezado.", "pt": "Quando chegamos, o filme já tinha começado.", "chips": ["había", "ha ayer", "es"], "tip": "A palavra certa é “había”: Quando chegamos, o filme já tinha começado."}, {"before": "Se disculpó", "blank": "por", "after": "llegar tarde.", "pt": "Ele pediu desculpas por se atrasar.", "chips": ["por", "de", "para ayer"], "tip": "A palavra certa é “por”: Ele pediu desculpas por se atrasar."}, {"before": "Vale la pena", "blank": "practicar", "after": "cada día.", "pt": "Vale a pena praticar todos os dias.", "chips": ["practicar", "practiqué ayer", "practicando mañana"], "tip": "A palavra certa é “practicar”: Vale a pena praticar todos os dias."}, {"before": "A pesar de", "blank": "estar", "after": "cansado, siguió.", "pt": "Apesar de estar cansado, ele continuou.", "chips": ["estar", "estoy ayer", "estuve mañana"], "tip": "A palavra certa é “estar”: Apesar de estar cansado, ele continuou."}, {"before": "Prefiero", "blank": "quedarme", "after": "en casa esta noche.", "pt": "Prefiro ficar em casa esta noite.", "chips": ["quedarme", "me quedo ayer", "quedado"], "tip": "A palavra certa é “quedarme”: Prefiro ficar em casa esta noite."}, {"before": "En cuanto", "blank": "termine", "after": ", te llamo.", "pt": "Assim que eu terminar, te ligo.", "chips": ["termine", "terminé ayer", "terminar mañana"], "tip": "A palavra certa é “termine”: Assim que eu terminar, te ligo."}], "fr": [{"before": "Bien qu'il", "blank": "pleuve", "after": ", nous sommes sortis.", "pt": "Embora esteja chovendo, saímos.", "chips": ["pleuve", "pleut hier", "pleuvoir"], "tip": "A palavra certa é “pleuve”: Embora esteja chovendo, saímos."}, {"before": "Si j'avais su, je t'", "blank": "aurais", "after": "aidé.", "pt": "Se eu soubesse, eu teria te ajudado.", "chips": ["aurais", "aurai hier", "ai"], "tip": "A palavra certa é “aurais”: Se eu soubesse, eu teria te ajudado."}, {"before": "Je suis content que tu", "blank": "sois", "after": "venu.", "pt": "Fico feliz que você tenha vindo.", "chips": ["sois", "es hier", "être"], "tip": "A palavra certa é “sois”: Fico feliz que você tenha vindo."}, {"before": "Quand nous sommes arrivés, le film", "blank": "avait", "after": "déjà commencé.", "pt": "Quando chegamos, o filme já tinha começado.", "chips": ["avait", "a hier", "est"], "tip": "A palavra certa é “avait”: Quando chegamos, o filme já tinha começado."}, {"before": "Il s'est excusé", "blank": "du", "after": "retard.", "pt": "Ele pediu desculpas pelo atraso.", "chips": ["du", "de le", "au hier"], "tip": "A palavra certa é “du”: Ele pediu desculpas pelo atraso."}, {"before": "Ça vaut la peine de", "blank": "pratiquer", "after": "chaque jour.", "pt": "Vale a pena praticar todos os dias.", "chips": ["pratiquer", "pratiqué hier", "pratiquant demain"], "tip": "A palavra certa é “pratiquer”: Vale a pena praticar todos os dias."}, {"before": "Malgré la fatigue, il a", "blank": "continué", "after": ".", "pt": "Apesar do cansaço, ele continuou.", "chips": ["continué", "continue hier", "continuer demain"], "tip": "A palavra certa é “continué”: Apesar do cansaço, ele continuou."}, {"before": "Je préfère", "blank": "rester", "after": "à la maison ce soir.", "pt": "Prefiro ficar em casa esta noite.", "chips": ["rester", "reste hier", "resté demain"], "tip": "A palavra certa é “rester”: Prefiro ficar em casa esta noite."}, {"before": "Dès que j'aurai", "blank": "fini", "after": ", je t'appelle.", "pt": "Assim que eu tiver terminado, te ligo.", "chips": ["fini", "finir hier", "finissant"], "tip": "A palavra certa é “fini”: Assim que eu tiver terminado, te ligo."}], "it": [{"before": "Anche se", "blank": "pioveva", "after": ", siamo usciti.", "pt": "Embora estivesse chovendo, saímos.", "chips": ["pioveva", "piove ieri", "piovere"], "tip": "A palavra certa é “pioveva”: Embora estivesse chovendo, saímos."}, {"before": "Se l'avessi saputo, ti", "blank": "avrei", "after": "aiutato.", "pt": "Se eu soubesse, eu teria te ajudado.", "chips": ["avrei", "avrò ieri", "ho"], "tip": "A palavra certa é “avrei”: Se eu soubesse, eu teria te ajudado."}, {"before": "Sono contento che tu", "blank": "sia", "after": "venuto.", "pt": "Fico feliz que você tenha vindo.", "chips": ["sia", "sei ieri", "essere"], "tip": "A palavra certa é “sia”: Fico feliz que você tenha vindo."}, {"before": "Quando siamo arrivati, il film", "blank": "era", "after": "già iniziato.", "pt": "Quando chegamos, o filme já tinha começado.", "chips": ["era", "è ieri", "essere"], "tip": "A palavra certa é “era”: Quando chegamos, o filme já tinha começado."}, {"before": "Si è scusato", "blank": "per", "after": "il ritardo.", "pt": "Ele pediu desculpas pelo atraso.", "chips": ["per", "di", "a ieri"], "tip": "A palavra certa é “per”: Ele pediu desculpas pelo atraso."}, {"before": "Vale la pena", "blank": "esercitarsi", "after": "ogni giorno.", "pt": "Vale a pena praticar todos os dias.", "chips": ["esercitarsi", "esercitato ieri", "esercitando domani"], "tip": "A palavra certa é “esercitarsi”: Vale a pena praticar todos os dias."}, {"before": "Nonostante la stanchezza, ha", "blank": "continuato", "after": ".", "pt": "Apesar do cansaço, ele continuou.", "chips": ["continuato", "continua ieri", "continuare domani"], "tip": "A palavra certa é “continuato”: Apesar do cansaço, ele continuou."}, {"before": "Preferisco", "blank": "restare", "after": "a casa stasera.", "pt": "Prefiro ficar em casa esta noite.", "chips": ["restare", "resto ieri", "restato domani"], "tip": "A palavra certa é “restare”: Prefiro ficar em casa esta noite."}, {"before": "Appena", "blank": "avrò", "after": "finito, ti chiamo.", "pt": "Assim que eu tiver terminado, te ligo.", "chips": ["avrò", "ho ieri", "avere"], "tip": "A palavra certa é “avrò”: Assim que eu tiver terminado, te ligo."}]}[lang],
+        talk: {"en": [{"q": "Hello, {name}! In your opinion, how has technology changed the way we talk?", "qPt": "Na sua opinião, como a tecnologia mudou a forma como conversamos?", "keys": ["technology", "phone", "internet", "faster", "easier", "changed"], "any": false, "model": "In my opinion, technology has made talking faster and easier.", "modelPt": "Na minha opinião, a tecnologia deixou conversar mais rápido e fácil.", "praise": "Interesting point!", "sugg": ["In my opinion, it is faster now.", "Technology helps us talk to family far away."]}, {"q": "Tell me about a trip you took. Where did you go?", "qPt": "Me conta de uma viagem que você fez. Para onde você foi?", "keys": ["went", "trip", "beach", "city", "family", "visited", "traveled"], "any": false, "model": "Last year I traveled to the beach with my family.", "modelPt": "Ano passado viajei para a praia com minha família.", "praise": "Sounds wonderful!", "sugg": ["I went to the beach with my family.", "We visited a new city."]}, {"q": "What would you do if you had more free time?", "qPt": "O que você faria se tivesse mais tempo livre?", "keys": ["would", "read", "travel", "study", "play", "rest"], "any": false, "model": "If I had more free time, I would read more books.", "modelPt": "Se eu tivesse mais tempo livre, leria mais livros.", "praise": "Great plan!", "sugg": ["I would travel more.", "I would study music."]}, {"q": "Why is it important to take care of the environment?", "qPt": "Por que é importante cuidar do meio ambiente?", "keys": ["nature", "planet", "future", "animals", "trees", "clean"], "any": false, "model": "Because we need a clean planet for the future.", "modelPt": "Porque precisamos de um planeta limpo para o futuro.", "praise": "Well said!", "sugg": ["We must protect nature and animals.", "A clean planet is important for everyone."]}, {"q": "What book or movie would you recommend, and why?", "qPt": "Que livro ou filme você recomendaria, e por quê?", "keys": ["book", "movie", "because", "story", "funny", "interesting"], "any": false, "model": "I would recommend this book because the story is interesting.", "modelPt": "Eu recomendaria este livro porque a história é interessante.", "praise": "Good recommendation!", "sugg": ["I recommend it because it is funny.", "The story is really interesting."]}, {"q": "What is the hardest part of learning a new language?", "qPt": "Qual é a parte mais difícil de aprender um idioma novo?", "keys": ["speaking", "listening", "words", "grammar", "pronunciation", "hard"], "any": false, "model": "For me, pronunciation is the hardest part.", "modelPt": "Para mim, a pronúncia é a parte mais difícil.", "praise": "I understand!", "sugg": ["Listening is hard for me.", "Speaking without fear is hard."]}, {"q": "What advice would you give to a friend who wants to learn?", "qPt": "Que conselho você daria a um amigo que quer aprender?", "keys": ["practice", "every day", "patient", "speak", "advice", "little"], "any": false, "model": "I would tell him to practice a little every day.", "modelPt": "Eu diria para ele praticar um pouco todos os dias.", "praise": "Wise advice!", "sugg": ["Practice every day and be patient.", "Speak a little every day."]}, {"q": "It was great talking with you! What are your plans for the weekend?", "qPt": "Foi ótimo conversar com você! Quais são seus planos para o fim de semana?", "keys": ["weekend", "family", "rest", "play", "visit", "study"], "any": false, "model": "This weekend I am going to rest and visit my family.", "modelPt": "Neste fim de semana vou descansar e visitar minha família.", "praise": "Enjoy your weekend!", "sugg": ["I will rest at home.", "I am going to visit my family."]}], "es": [{"q": "¡Hola, {name}! En tu opinión, ¿cómo ha cambiado la tecnología la forma en que conversamos?", "qPt": "Na sua opinião, como a tecnologia mudou a forma como conversamos?", "keys": ["tecnologia", "telefono", "internet", "rapido", "facil", "cambiado"], "any": false, "model": "En mi opinión, la tecnología ha hecho conversar más rápido y fácil.", "modelPt": "Na minha opinião, a tecnologia deixou conversar mais rápido e fácil.", "praise": "¡Interesante!", "sugg": ["En mi opinión, ahora es más rápido.", "La tecnología nos ayuda a hablar con la familia."]}, {"q": "Cuéntame un viaje que hiciste. ¿Adónde fuiste?", "qPt": "Me conta de uma viagem que você fez. Para onde você foi?", "keys": ["fui", "viaje", "playa", "ciudad", "familia", "visite"], "any": false, "model": "El año pasado viajé a la playa con mi familia.", "modelPt": "Ano passado viajei para a praia com minha família.", "praise": "¡Qué bonito!", "sugg": ["Fui a la playa con mi familia.", "Visitamos una ciudad nueva."]}, {"q": "¿Qué harías si tuvieras más tiempo libre?", "qPt": "O que você faria se tivesse mais tempo livre?", "keys": ["haria", "leer", "viajar", "estudiar", "jugar", "descansar"], "any": false, "model": "Si tuviera más tiempo libre, leería más libros.", "modelPt": "Se eu tivesse mais tempo livre, leria mais livros.", "praise": "¡Buen plan!", "sugg": ["Viajaría más.", "Estudiaría música."]}, {"q": "¿Por qué es importante cuidar el medio ambiente?", "qPt": "Por que é importante cuidar do meio ambiente?", "keys": ["naturaleza", "planeta", "futuro", "animales", "arboles", "limpio"], "any": false, "model": "Porque necesitamos un planeta limpio para el futuro.", "modelPt": "Porque precisamos de um planeta limpo para o futuro.", "praise": "¡Muy bien dicho!", "sugg": ["Debemos proteger la naturaleza.", "Un planeta limpio es importante para todos."]}, {"q": "¿Qué libro o película recomendarías, y por qué?", "qPt": "Que livro ou filme você recomendaria, e por quê?", "keys": ["libro", "pelicula", "porque", "historia", "divertido", "interesante"], "any": false, "model": "Recomendaría este libro porque la historia es interesante.", "modelPt": "Eu recomendaria este livro porque a história é interessante.", "praise": "¡Buena recomendación!", "sugg": ["Lo recomiendo porque es divertido.", "La historia es muy interesante."]}, {"q": "¿Cuál es la parte más difícil de aprender un idioma nuevo?", "qPt": "Qual é a parte mais difícil de aprender um idioma novo?", "keys": ["hablar", "escuchar", "palabras", "gramatica", "pronunciacion", "dificil"], "any": false, "model": "Para mí, la pronunciación es la parte más difícil.", "modelPt": "Para mim, a pronúncia é a parte mais difícil.", "praise": "¡Te entiendo!", "sugg": ["Escuchar es difícil para mí.", "Hablar sin miedo es difícil."]}, {"q": "¿Qué consejo le darías a un amigo que quiere aprender?", "qPt": "Que conselho você daria a um amigo que quer aprender?", "keys": ["practicar", "cada dia", "paciencia", "hablar", "consejo", "poco"], "any": false, "model": "Le diría que practique un poco cada día.", "modelPt": "Eu diria para ele praticar um pouco todos os dias.", "praise": "¡Buen consejo!", "sugg": ["Practica cada día con paciencia.", "Habla un poco cada día."]}, {"q": "¡Fue genial hablar contigo! ¿Cuáles son tus planes para el fin de semana?", "qPt": "Foi ótimo conversar com você! Quais são seus planos para o fim de semana?", "keys": ["fin de semana", "familia", "descansar", "jugar", "visitar", "estudiar"], "any": false, "model": "Este fin de semana voy a descansar y visitar a mi familia.", "modelPt": "Neste fim de semana vou descansar e visitar minha família.", "praise": "¡Disfruta el fin de semana!", "sugg": ["Voy a descansar en casa.", "Voy a visitar a mi familia."]}], "fr": [{"q": "Bonjour, {name} ! À ton avis, comment la technologie a-t-elle changé notre façon de discuter ?", "qPt": "Na sua opinião, como a tecnologia mudou a forma como conversamos?", "keys": ["technologie", "telephone", "internet", "rapide", "facile", "change"], "any": false, "model": "À mon avis, la technologie a rendu les conversations plus rapides et plus faciles.", "modelPt": "Na minha opinião, a tecnologia deixou conversar mais rápido e fácil.", "praise": "Intéressant !", "sugg": ["À mon avis, c'est plus rapide maintenant.", "La technologie nous aide à parler à la famille."]}, {"q": "Raconte-moi un voyage que tu as fait. Où es-tu allé ?", "qPt": "Me conta de uma viagem que você fez. Para onde você foi?", "keys": ["voyage", "plage", "ville", "famille", "visite", "suis alle"], "any": false, "model": "L'année dernière, je suis parti à la plage avec ma famille.", "modelPt": "Ano passado viajei para a praia com minha família.", "praise": "Ça a l'air merveilleux !", "sugg": ["Je suis parti à la plage avec ma famille.", "Nous avons visité une nouvelle ville."]}, {"q": "Que ferais-tu si tu avais plus de temps libre ?", "qPt": "O que você faria se tivesse mais tempo livre?", "keys": ["ferais", "lire", "voyager", "etudier", "jouer", "reposer"], "any": false, "model": "Si j'avais plus de temps libre, je lirais plus de livres.", "modelPt": "Se eu tivesse mais tempo livre, leria mais livros.", "praise": "Bon plan !", "sugg": ["Je voyagerais plus.", "J'étudierais la musique."]}, {"q": "Pourquoi est-il important de protéger l'environnement ?", "qPt": "Por que é importante cuidar do meio ambiente?", "keys": ["nature", "planete", "avenir", "animaux", "arbres", "propre"], "any": false, "model": "Parce qu'il nous faut une planète propre pour l'avenir.", "modelPt": "Porque precisamos de um planeta limpo para o futuro.", "praise": "Bien dit !", "sugg": ["Nous devons protéger la nature.", "Une planète propre est importante pour tous."]}, {"q": "Quel livre ou film recommanderais-tu, et pourquoi ?", "qPt": "Que livro ou filme você recomendaria, e por quê?", "keys": ["livre", "film", "parce que", "histoire", "drole", "interessant"], "any": false, "model": "Je recommanderais ce livre parce que l'histoire est intéressante.", "modelPt": "Eu recomendaria este livro porque a história é interessante.", "praise": "Bonne recommandation !", "sugg": ["Je le recommande parce qu'il est drôle.", "L'histoire est très intéressante."]}, {"q": "Quelle est la partie la plus difficile quand on apprend une nouvelle langue ?", "qPt": "Qual é a parte mais difícil de aprender um idioma novo?", "keys": ["parler", "ecouter", "mots", "grammaire", "prononciation", "difficile"], "any": false, "model": "Pour moi, la prononciation est la partie la plus difficile.", "modelPt": "Para mim, a pronúncia é a parte mais difícil.", "praise": "Je comprends !", "sugg": ["Écouter est difficile pour moi.", "Parler sans peur est difficile."]}, {"q": "Quel conseil donnerais-tu à un ami qui veut apprendre ?", "qPt": "Que conselho você daria a um amigo que quer aprender?", "keys": ["pratiquer", "chaque jour", "patience", "parler", "conseil", "peu"], "any": false, "model": "Je lui dirais de pratiquer un peu chaque jour.", "modelPt": "Eu diria para ele praticar um pouco todos os dias.", "praise": "Sage conseil !", "sugg": ["Pratique chaque jour avec patience.", "Parle un peu chaque jour."]}, {"q": "C'était super de discuter avec toi ! Quels sont tes plans pour le week-end ?", "qPt": "Foi ótimo conversar com você! Quais são seus planos para o fim de semana?", "keys": ["week-end", "famille", "reposer", "jouer", "visiter", "etudier"], "any": false, "model": "Ce week-end, je vais me reposer et rendre visite à ma famille.", "modelPt": "Neste fim de semana vou descansar e visitar minha família.", "praise": "Bon week-end !", "sugg": ["Je vais me reposer à la maison.", "Je vais rendre visite à ma famille."]}], "it": [{"q": "Ciao, {name}! Secondo te, come ha cambiato la tecnologia il modo in cui parliamo?", "qPt": "Na sua opinião, como a tecnologia mudou a forma como conversamos?", "keys": ["tecnologia", "telefono", "internet", "veloce", "facile", "cambiato"], "any": false, "model": "Secondo me, la tecnologia ha reso parlare più veloce e più facile.", "modelPt": "Na minha opinião, a tecnologia deixou conversar mais rápido e fácil.", "praise": "Interessante!", "sugg": ["Secondo me, ora è più veloce.", "La tecnologia ci aiuta a parlare con la famiglia."]}, {"q": "Raccontami un viaggio che hai fatto. Dove sei andato?", "qPt": "Me conta de uma viagem que você fez. Para onde você foi?", "keys": ["viaggio", "spiaggia", "citta", "famiglia", "visitato", "andato"], "any": false, "model": "L'anno scorso sono andato al mare con la mia famiglia.", "modelPt": "Ano passado viajei para a praia com minha família.", "praise": "Sembra meraviglioso!", "sugg": ["Sono andato al mare con la famiglia.", "Abbiamo visitato una città nuova."]}, {"q": "Che cosa faresti se avessi più tempo libero?", "qPt": "O que você faria se tivesse mais tempo livre?", "keys": ["farei", "leggere", "viaggiare", "studiare", "giocare", "riposare"], "any": false, "model": "Se avessi più tempo libero, leggerei più libri.", "modelPt": "Se eu tivesse mais tempo livre, leria mais livros.", "praise": "Ottimo piano!", "sugg": ["Viaggerei di più.", "Studierei musica."]}, {"q": "Perché è importante prendersi cura dell'ambiente?", "qPt": "Por que é importante cuidar do meio ambiente?", "keys": ["natura", "pianeta", "futuro", "animali", "alberi", "pulito"], "any": false, "model": "Perché ci serve un pianeta pulito per il futuro.", "modelPt": "Porque precisamos de um planeta limpo para o futuro.", "praise": "Ben detto!", "sugg": ["Dobbiamo proteggere la natura.", "Un pianeta pulito è importante per tutti."]}, {"q": "Quale libro o film consiglieresti, e perché?", "qPt": "Que livro ou filme você recomendaria, e por quê?", "keys": ["libro", "film", "perche", "storia", "divertente", "interessante"], "any": false, "model": "Consiglierei questo libro perché la storia è interessante.", "modelPt": "Eu recomendaria este livro porque a história é interessante.", "praise": "Buon consiglio!", "sugg": ["Lo consiglio perché è divertente.", "La storia è molto interessante."]}, {"q": "Qual è la parte più difficile di imparare una nuova lingua?", "qPt": "Qual é a parte mais difícil de aprender um idioma novo?", "keys": ["parlare", "ascoltare", "parole", "grammatica", "pronuncia", "difficile"], "any": false, "model": "Per me, la pronuncia è la parte più difficile.", "modelPt": "Para mim, a pronúncia é a parte mais difícil.", "praise": "Ti capisco!", "sugg": ["Ascoltare è difficile per me.", "Parlare senza paura è difficile."]}, {"q": "Che consiglio daresti a un amico che vuole imparare?", "qPt": "Que conselho você daria a um amigo que quer aprender?", "keys": ["esercitarsi", "ogni giorno", "pazienza", "parlare", "consiglio", "poco"], "any": false, "model": "Gli direi di esercitarsi un po' ogni giorno.", "modelPt": "Eu diria para ele praticar um pouco todos os dias.", "praise": "Saggio consiglio!", "sugg": ["Esercitati ogni giorno con pazienza.", "Parla un po' ogni giorno."]}, {"q": "È stato bello parlare con te! Quali sono i tuoi piani per il fine settimana?", "qPt": "Foi ótimo conversar com você! Quais são seus planos para o fim de semana?", "keys": ["fine settimana", "famiglia", "riposare", "giocare", "visitare", "studiare"], "any": false, "model": "Questo fine settimana mi riposerò e visiterò la mia famiglia.", "modelPt": "Neste fim de semana vou descansar e visitar minha família.", "praise": "Buon fine settimana!", "sugg": ["Mi riposerò a casa.", "Visiterò la mia famiglia."]}]}[lang],
+        stress: {"en": [{"t": "Although it was raining we decided to walk in the park", "pt": "Embora estivesse chovendo, decidimos caminhar no parque."}, {"t": "Learning a language requires patience and daily practice", "pt": "Aprender um idioma exige paciência e prática diária."}, {"t": "If I had more time I would read more books", "pt": "Se eu tivesse mais tempo, leria mais livros."}, {"t": "Technology has changed the way we talk", "pt": "A tecnologia mudou a forma como conversamos."}, {"t": "It is important to take care of the environment every day", "pt": "É importante cuidar do meio ambiente todos os dias."}, {"t": "When we arrived the movie had already started", "pt": "Quando chegamos, o filme já tinha começado."}, {"t": "She got what she wanted because she never gave up", "pt": "Ela conseguiu o que queria porque nunca desistiu."}, {"t": "Practicing a little every day makes a big difference", "pt": "Praticar um pouco por dia faz uma grande diferença."}], "es": [{"t": "Aunque estaba lloviendo decidimos caminar en el parque", "pt": "Embora estivesse chovendo, decidimos caminhar no parque."}, {"t": "Aprender un idioma requiere paciencia y práctica diaria", "pt": "Aprender um idioma exige paciência e prática diária."}, {"t": "Si tuviera más tiempo leería más libros", "pt": "Se eu tivesse mais tempo, leria mais livros."}, {"t": "La tecnología ha cambiado la forma en que conversamos", "pt": "A tecnologia mudou a forma como conversamos."}, {"t": "Es importante cuidar el medio ambiente todos los días", "pt": "É importante cuidar do meio ambiente todos os dias."}, {"t": "Cuando llegamos la película ya había empezado", "pt": "Quando chegamos, o filme já tinha começado."}, {"t": "Ella consiguió lo que quería porque nunca se rindió", "pt": "Ela conseguiu o que queria porque nunca desistiu."}, {"t": "Practicar un poco cada día marca una gran diferencia", "pt": "Praticar um pouco por dia faz uma grande diferença."}], "fr": [{"t": "Bien qu'il pleuve nous avons décidé de nous promener dans le parc", "pt": "Embora estivesse chovendo, decidimos caminhar no parque."}, {"t": "Apprendre une langue demande de la patience et une pratique quotidienne", "pt": "Aprender um idioma exige paciência e prática diária."}, {"t": "Si j'avais plus de temps je lirais plus de livres", "pt": "Se eu tivesse mais tempo, leria mais livros."}, {"t": "La technologie a changé notre façon de discuter", "pt": "A tecnologia mudou a forma como conversamos."}, {"t": "Il est important de protéger l'environnement chaque jour", "pt": "É importante cuidar do meio ambiente todos os dias."}, {"t": "Quand nous sommes arrivés le film avait déjà commencé", "pt": "Quando chegamos, o filme já tinha começado."}, {"t": "Elle a obtenu ce qu'elle voulait parce qu'elle n'a jamais abandonné", "pt": "Ela conseguiu o que queria porque nunca desistiu."}, {"t": "Pratiquer un peu chaque jour fait une grande différence", "pt": "Praticar um pouco por dia faz uma grande diferença."}], "it": [{"t": "Anche se pioveva abbiamo deciso di passeggiare nel parco", "pt": "Embora estivesse chovendo, decidimos caminhar no parque."}, {"t": "Imparare una lingua richiede pazienza e pratica quotidiana", "pt": "Aprender um idioma exige paciência e prática diária."}, {"t": "Se avessi più tempo leggerei più libri", "pt": "Se eu tivesse mais tempo, leria mais livros."}, {"t": "La tecnologia ha cambiato il modo in cui parliamo", "pt": "A tecnologia mudou a forma como conversamos."}, {"t": "È importante prendersi cura dell'ambiente ogni giorno", "pt": "É importante cuidar do meio ambiente todos os dias."}, {"t": "Quando siamo arrivati il film era già iniziato", "pt": "Quando chegamos, o filme já tinha começado."}, {"t": "Lei ha ottenuto ciò che voleva perché non si è mai arresa", "pt": "Ela conseguiu o que queria porque nunca desistiu."}, {"t": "Esercitarsi un po' ogni giorno fa una grande differenza", "pt": "Praticar um pouco por dia faz uma grande diferença."}]}[lang],
+        traps: {"en": [], "es": [{"en": "No es café, sino té.", "pt": "Não é café, e sim chá.", "tip": "Dica: “sino” junto é “e sim”; “si no” separado é “se não”!", "wrong": ["no es cafe si no te"], "wrongWord": "“si no” separado", "wrongWordSafe": "“si no” separado", "harshClean": true, "harsh": "Não é assim não! Dica: “sino” junto é “e sim”; “si no” separado é “se não”! Repete certo agora: No es café, sino té.", "gentle": "Quase! Dica: “sino” junto é “e sim”; “si no” separado é “se não”! Repete comigo: No es café, sino té."}, {"en": "Estudia porque quiere aprender.", "pt": "Ele estuda porque quer aprender.", "tip": "Dica: “porque” junto responde o motivo; “por qué” separado pergunta!", "wrong": ["estudia por que quiere aprender"], "wrongWord": "“por qué” na resposta", "wrongWordSafe": "“por qué” na resposta", "harshClean": true, "harsh": "Não é assim não! Dica: “porque” junto responde o motivo; “por qué” separado pergunta! Repete certo agora: Estudia porque quiere aprender.", "gentle": "Quase! Dica: “porque” junto responde o motivo; “por qué” separado pergunta! Repete comigo: Estudia porque quiere aprender."}, {"en": "El trabajo está hecho.", "pt": "O trabalho está feito.", "tip": "Dica: “hecho” é feito; “echo” é “eu jogo/ponho”!", "wrong": ["el trabajo esta echo"], "wrongWord": "“echo”", "wrongWordSafe": "“echo”", "harshClean": true, "harsh": "Não é assim não! Dica: “hecho” é feito; “echo” é “eu jogo/ponho”! Repete certo agora: El trabajo está hecho.", "gentle": "Quase! Dica: “hecho” é feito; “echo” é “eu jogo/ponho”! Repete comigo: El trabajo está hecho."}, {"en": "Vaya a la escuela temprano.", "pt": "Vá para a escola cedo.", "tip": "Dica: “vaya” é vá (do verbo ir); “valla” é cerca!", "wrong": ["valla a la escuela temprano"], "wrongWord": "“valla”", "wrongWordSafe": "“valla”", "harshClean": true, "harsh": "Não é assim não! Dica: “vaya” é vá (do verbo ir); “valla” é cerca! Repete certo agora: Vaya a la escuela temprano.", "gentle": "Quase! Dica: “vaya” é vá (do verbo ir); “valla” é cerca! Repete comigo: Vaya a la escuela temprano."}], "fr": [{"en": "Quoiqu'il pleuve, on sort.", "pt": "Embora esteja chovendo, a gente sai.", "tip": "Dica: “quoique” junto é “embora”; “quoi que” separado é “o que quer que”!", "wrong": ["quoi qu'il pleuve on sort"], "wrongWord": "“quoi que” separado", "wrongWordSafe": "“quoi que” separado", "harshClean": true, "harsh": "Não é assim não! Dica: “quoique” junto é “embora”; “quoi que” separado é “o que quer que”! Repete certo agora: Quoiqu'il pleuve, on sort.", "gentle": "Quase! Dica: “quoique” junto é “embora”; “quoi que” separado é “o que quer que”! Repete comigo: Quoiqu'il pleuve, on sort."}, {"en": "Je préfère partir plus tôt.", "pt": "Prefiro sair mais cedo.", "tip": "Dica: “plus tôt” é mais cedo; “plutôt” é “em vez disso/antes”!", "wrong": ["je prefere partir plutot"], "wrongWord": "“plutôt”", "wrongWordSafe": "“plutôt”", "harshClean": true, "harsh": "Não é assim não! Dica: “plus tôt” é mais cedo; “plutôt” é “em vez disso/antes”! Repete certo agora: Je préfère partir plus tôt.", "gentle": "Quase! Dica: “plus tôt” é mais cedo; “plutôt” é “em vez disso/antes”! Repete comigo: Je préfère partir plus tôt."}, {"en": "Il est censé arriver à huit heures.", "pt": "Ele deve chegar às oito.", "tip": "Dica: “censé” é “suposto/deve”; “sensé” é sensato!", "wrong": ["il est sense arriver a huit heures"], "wrongWord": "“sensé”", "wrongWordSafe": "“sensé”", "harshClean": true, "harsh": "Não é assim não! Dica: “censé” é “suposto/deve”; “sensé” é sensato! Repete certo agora: Il est censé arriver à huit heures.", "gentle": "Quase! Dica: “censé” é “suposto/deve”; “sensé” é sensato! Repete comigo: Il est censé arriver à huit heures."}, {"en": "J'en veux davantage.", "pt": "Eu quero mais disso.", "tip": "Dica: “davantage” junto é “mais”; “d'avantage” é “de vantagem”!", "wrong": ["j'en veux d'avantage"], "wrongWord": "“d'avantage”", "wrongWordSafe": "“d'avantage”", "harshClean": true, "harsh": "Não é assim não! Dica: “davantage” junto é “mais”; “d'avantage” é “de vantagem”! Repete certo agora: J'en veux davantage.", "gentle": "Quase! Dica: “davantage” junto é “mais”; “d'avantage” é “de vantagem”! Repete comigo: J'en veux davantage."}], "it": [{"en": "Non è affatto facile.", "pt": "Não é nada fácil.", "tip": "Dica: “affatto” com negação reforça: “nada mesmo”!", "wrong": ["e affatto facile"], "wrongWord": "sem o “non”", "wrongWordSafe": "sem o “non”", "harshClean": true, "harsh": "Não é assim não! Dica: “affatto” com negação reforça: “nada mesmo”! Repete certo agora: Non è affatto facile.", "gentle": "Quase! Dica: “affatto” com negação reforça: “nada mesmo”! Repete comigo: Non è affatto facile."}, {"en": "Non sono stanco, anzi, voglio uscire.", "pt": "Não estou cansado; pelo contrário, quero sair.", "tip": "Dica: “anzi” é “pelo contrário”, não é “antes”!", "wrong": ["non sono stanco prima voglio uscire"], "wrongWord": "“prima”", "wrongWordSafe": "“prima”", "harshClean": true, "harsh": "Não é assim não! Dica: “anzi” é “pelo contrário”, não é “antes”! Repete certo agora: Non sono stanco, anzi, voglio uscire.", "gentle": "Quase! Dica: “anzi” é “pelo contrário”, não é “antes”! Repete comigo: Non sono stanco, anzi, voglio uscire."}, {"en": "Non ho mica capito.", "pt": "Eu não entendi mesmo.", "tip": "Dica: “mica” reforça a negação na fala do dia a dia!", "wrong": ["ho mica capito"], "wrongWord": "sem o “non”", "wrongWordSafe": "sem o “non”", "harshClean": true, "harsh": "Não é assim não! Dica: “mica” reforça a negação na fala do dia a dia! Repete certo agora: Non ho mica capito.", "gentle": "Quase! Dica: “mica” reforça a negação na fala do dia a dia! Repete comigo: Non ho mica capito."}, {"en": "Purtroppo, il treno è in ritardo.", "pt": "Infelizmente, o trem está atrasado.", "tip": "Dica: “purtroppo” é “infelizmente” — palavra longa, fala devagar!", "wrong": ["per fortuna il treno e in ritardo"], "wrongWord": "“per fortuna”", "wrongWordSafe": "“per fortuna”", "harshClean": true, "harsh": "Não é assim não! Dica: “purtroppo” é “infelizmente” — palavra longa, fala devagar! Repete certo agora: Purtroppo, il treno è in ritardo.", "gentle": "Quase! Dica: “purtroppo” é “infelizmente” — palavra longa, fala devagar! Repete comigo: Purtroppo, il treno è in ritardo."}]}[lang]
+      }
+    };
+    ["basico","avancado"].forEach(function(level){
+      LEVEL_BANKS[lang][level].chat = chatFromTalk(LEVEL_BANKS[lang][level].talk);
+    });
+  });
+  /* Armadilhas avancadas de ingles: as 9 classicas do video, com a versao
+     gentil limpa (sem palavrão escrito/falado com a Luna sem filtro desligada). */
+  LEVEL_BANKS.en.avancado.traps = TRAPS;
+  applyLevelContent();
+
+
   function updateLangUI(){
     var L = langMeta(), data = LANGS[curLang];
     if ($("brandSub")) $("brandSub").textContent = "Protótipo MVP · " + L.name;
@@ -8142,7 +8508,7 @@ function mathAnswerSpeech(q){
     if ($("trailAlphaDesc")) $("trailAlphaDesc").textContent = data.alphabet.length + " letras com pronúncia guiada em português, exemplo e tradução · toque para ouvir cada letra";
     if ($("trailLessonTitle")) $("trailLessonTitle").textContent = L.lesson;
     if ($("practiceLessonTitle")) $("practiceLessonTitle").textContent = L.lesson;
-    if ($("quizIntro")) $("quizIntro").textContent = QUIZ.length + " perguntas novas por tentativa, sorteadas de um banco de " + LANGS[curLang].quiz.length + " em " + L.lower + ". O app guarda as que você já respondeu e só traz perguntas novas — quando acabarem, o ciclo recomeça com tudo misturado de novo. No fim, você descobre seu nível (A1 a B2), revisa os erros e por onde começar. A Luna lê cada pergunta em voz alta — toque em “Ouvir a pergunta” para escutar de novo — e lê a correção em português a cada resposta. E, se errar, ela ainda xinga (de brincadeira).";
+    if ($("quizIntro")){ var _lv = (typeof studyLevelOf === "function") ? studyLevelOf(curLang) : "basico"; var _bank = (typeof levelBank === "function" && levelBank("quiz")) || LANGS[curLang].quiz; $("quizIntro").textContent = QUIZ.length + " perguntas novas por tentativa, no nível " + STUDY_LEVEL_META[_lv].nome + " " + STUDY_LEVEL_META[_lv].icone + ", sorteadas de um banco de " + _bank.length + " em " + L.lower + ". O app guarda as que você já respondeu e só traz perguntas novas — quando acabarem, o ciclo recomeça com tudo misturado de novo. Dá para trocar de nível na tela inicial quando quiser. A Luna lê cada pergunta em voz alta — toque em “Ouvir a pergunta” para escutar de novo — e lê a correção em português a cada resposta."; }
     if ($("speakTitle")) $("speakTitle").textContent = "Lição de fala — " + L.lesson;
     if ($("speakSub")) $("speakSub").textContent = "Três etapas em " + L.lower + ": repita as frases em voz alta, converse com a Luna e feche com o jogo de completar. Fale no microfone ou digite, se preferir.";
     if ($("talkSub")) $("talkSub").textContent = "A Luna fala com você de verdade em " + L.lower + ": ela pergunta, você responde falando ou digitando, e ela responde em voz alta — corrigindo em português com carinho.";
@@ -8170,7 +8536,9 @@ function mathAnswerSpeech(q){
     var changed = code !== curLang;
     curLang = code;
     var data = LANGS[code];
-    QUIZ = data.quiz; PHRASES = data.phrases; CHAT = data.chat; GAME = data.game; ALPHABET = data.alphabet;
+    ALPHABET = data.alphabet;
+    if (typeof applyLevelContent === "function") applyLevelContent();
+    else { QUIZ = data.quiz; PHRASES = data.phrases; CHAT = data.chat; GAME = data.game; }
     cancelSpeech();
     /* Recomeça quiz e lição no idioma novo (XP e moedas continuam) */
     resetQuiz();
@@ -8428,12 +8796,15 @@ function mathAnswerSpeech(q){
     btn.classList.add("picked");
     onbAnswers[st.key] = o.v;
     if (st.key === "deadline"){ onbAnswers.weeks = o.weeks; onbAnswers.deadlineLabel = o.label; }
-    if (st.key === "level") onbAnswers.levelLabel = o.label;
+    if (st.key === "level"){ onbAnswers.levelLabel = o.label;
+      var _map = { zero:"basico", palavras:"basico", basico:"medio", conversa:"avancado", quase:"avancado" };
+      if (_map[o.v] && typeof setStudyLevel === "function") setStudyLevel(curLang, _map[o.v], false);
+    }
     if (st.key === "goal") onbAnswers.goalLabel = o.label;
     if (st.key === "block") onbAnswers.blockLabel = o.label;
     if (st.key === "minutes") onbAnswers.minutesPerDay = o.v;
     if (st.key === "tone"){
-      state.swear = (o.v === "pesado");
+      state.swear = (o.v === "pesado"); state.swearChosen = true;
       var tg = $("swearToggle");
       if (tg){ tg.textContent = state.swear ? "Luna sem filtro: ligada" : "Luna sem filtro: desligada"; tg.setAttribute("aria-pressed", state.swear ? "true" : "false"); tg.classList.toggle("off", !state.swear); }
       saveProgressLocal();
@@ -8995,23 +9366,33 @@ function mathAnswerSpeech(q){
     if (typeof currentUser !== 'undefined' && currentUser) return false;
     return ambientSayPt('Entra na sua conta primeiro, tá? Digita seu e-mail e sua senha aqui — nunca fala sua senha em voz alta. Depois eu monto seu estudo na hora.').then(function(){ return true; });
   }
-  /* Pedido de estudo por voz, de qualquer tela. */
+  /* Pedido de estudo por voz, de qualquer tela (v4.4: com nível). */
+  function detectLevelWord(text){
+    var t = ' ' + normalize(text || '') + ' ';
+    if (/\b(basico|iniciante|comecinho|do zero)\b/.test(t)) return 'basico';
+    if (/\b(medio|intermediario)\b/.test(t)) return 'medio';
+    if (/\b(avancado|dificil|desafio)\b/.test(t)) return 'avancado';
+    return null;
+  }
   function detectStudyIntent(text){
     var t = ' ' + normalize(text || '') + ' ';
     if (/\b(nao quero|nao vou|agora nao)\b/.test(t)) return null;
     var wants = /\b(monta|montar|cria|criar|prepara|preparar|quero|queria|vamos|bora|comeca|comecar|inicia|iniciar|abre|abrir|estudar|estudo|estudos|aula|treinar|treino|aprender|ensina|ensinar|study|learn|practice|lesson)\b/.test(t);
     if (!wants) return null;
-    if (/\b(matematica|math|matematicas|tabuada)\b/.test(t)) return { kind:'math', lesson:/\baula\b/.test(t), solve:/\b(resolver|problema)\b/.test(t) };
-    if (/\b(ingles|english)\b/.test(t)) return { kind:'lang', lang:'en' };
-    if (/\b(espanhol|spanish|espanol)\b/.test(t)) return { kind:'lang', lang:'es' };
-    if (/\b(frances|french|francais)\b/.test(t)) return { kind:'lang', lang:'fr' };
-    if (/\b(italiano|italian)\b/.test(t)) return { kind:'lang', lang:'it' };
+    var level = detectLevelWord(text);
+    if (/\b(matematica|math|matematicas|tabuada)\b/.test(t)) return { kind:'math', level:level, lesson:/\baula\b/.test(t), solve:/\b(resolver|problema)\b/.test(t) };
+    if (/\b(ingles|english)\b/.test(t)) return { kind:'lang', lang:'en', level:level };
+    if (/\b(espanhol|spanish|espanol)\b/.test(t)) return { kind:'lang', lang:'es', level:level };
+    if (/\b(frances|french|francais)\b/.test(t)) return { kind:'lang', lang:'fr', level:level };
+    if (/\b(italiano|italian)\b/.test(t)) return { kind:'lang', lang:'it', level:level };
+    if (level && /\b(nivel|estudo|estudar|aula|treino)\b/.test(t)) return { kind:'level', level:level };
     return null;
   }
   function startStudyFromVoice(intent, heard){
     var name = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? firstNameOf(currentUser.name) : '';
     if (intent.kind === 'math'){
-      var msg = 'Pronto' + (name ? ', ' + name : '') + '! Montei seu estudo de matemática. Vamos começar!';
+      if (intent.level && typeof setMathStudyLevel === 'function') setMathStudyLevel(intent.level, false);
+      var msg = 'Pronto' + (name ? ', ' + name : '') + '! Montei seu estudo de matemática no nível ' + STUDY_LEVEL_META[mathStudyLevel()].nome + '. Vamos começar!';
       return ambientSayPt(msg).then(function(){
         go('math');
         if (intent.solve){ mathStartSolve(); return; }
@@ -9023,8 +9404,9 @@ function mathAnswerSpeech(q){
       });
     }
     setLanguage(intent.lang, false);
+    if (intent.level && typeof setStudyLevel === 'function') setStudyLevel(intent.lang, intent.level, false);
     var L = langMeta();
-    var msg2 = 'Pronto' + (name ? ', ' + name : '') + '! Montei seu estudo de ' + L.lower + '. Vamos começar — responde falando!';
+    var msg2 = 'Pronto' + (name ? ', ' + name : '') + '! Montei seu estudo de ' + L.lower + ' no nível ' + STUDY_LEVEL_META[studyLevelOf(intent.lang)].nome + '. Vamos começar — responde falando!';
     return ambientSayPt(msg2).then(function(){ go('talk'); startAskTalk(); });
   }
   function ambientHandle(text){
@@ -9054,7 +9436,46 @@ function mathAnswerSpeech(q){
         return ambientSayPt('Olá! É só digitar seu e-mail e sua senha aqui na tela. Nunca fala sua senha em voz alta, tá? Se ainda não tem conta, fala “criar conta”.');
       }
     }
+    /* v4.4: "quero subir de nível" e "muda para o nível médio" (de qualquer tela). */
+    if (!/\b(nao quero|nao vou|agora nao)\b/.test(t) && /\b(subir|sobe|aumentar|passar|ir)\b[^.]*\bnivel\b/.test(t)){
+      var reqUp = ambientRequireLogin(); if (reqUp) return reqUp;
+      var isMathUp = /\b(matematica|contas|tabuada)\b/.test(t) || view === 'math';
+      var langUp = /\b(ingles|english)\b/.test(t) ? 'en' : /\b(espanhol)\b/.test(t) ? 'es' : /\b(frances)\b/.test(t) ? 'fr' : /\b(italiano)\b/.test(t) ? 'it' : curLang;
+      if (isMathUp){
+        var nxM = nextStudyLevel(mathStudyLevel());
+        if (!nxM) return ambientSayPt('Você já está no nível Avançado de matemática, o mais alto! Continua voando!');
+        setMathStudyLevel(nxM, false);
+        return ambientSayPt('Parabéns! Subi sua matemática para o nível ' + STUDY_LEVEL_META[nxM].nome + '. Vamos praticar!');
+      }
+      var nxL = nextStudyLevel(studyLevelOf(langUp));
+      if (!nxL) return ambientSayPt('Você já está no nível Avançado de ' + LANG_META[langUp].lower + ', o mais alto! Continua voando!');
+      if (langUp !== curLang) setLanguage(langUp, false);
+      setStudyLevel(langUp, nxL, false);
+      return ambientSayPt('Parabéns! Subi seu ' + LANG_META[langUp].lower + ' para o nível ' + STUDY_LEVEL_META[nxL].nome + '. Vamos praticar!');
+    }
+    var lvlWord = detectLevelWord(text);
+    if (lvlWord && /\b(muda|mudar|troca|trocar|coloca|colocar|poe|quero|vai|passa)\b/.test(t) && /\bnivel\b/.test(t) && !/\b(estudo|estudar|aula|treino|monta|montar)\b/.test(t)){
+      var reqLv = ambientRequireLogin(); if (reqLv) return reqLv;
+      var isMathLv = /\b(matematica|contas|tabuada)\b/.test(t) || view === 'math';
+      var langLv = /\b(ingles|english)\b/.test(t) ? 'en' : /\b(espanhol)\b/.test(t) ? 'es' : /\b(frances)\b/.test(t) ? 'fr' : /\b(italiano)\b/.test(t) ? 'it' : curLang;
+      if (isMathLv){
+        setMathStudyLevel(lvlWord, false);
+        return ambientSayPt('Pronto! Matemática no nível ' + STUDY_LEVEL_META[lvlWord].nome + '. É só pedir um estudo ou tocar em treinar.');
+      }
+      if (langLv !== curLang) setLanguage(langLv, false);
+      setStudyLevel(langLv, lvlWord, false);
+      return ambientSayPt('Pronto! ' + LANG_META[langLv].name + ' no nível ' + STUDY_LEVEL_META[lvlWord].nome + '. É só pedir um estudo ou tocar em praticar.');
+    }
     var intent = detectStudyIntent(text);
+    if (intent && intent.kind === 'level'){
+      var reqOnly = ambientRequireLogin(); if (reqOnly) return reqOnly;
+      if (view === 'math'){
+        setMathStudyLevel(intent.level, false);
+        return startStudyFromVoice({ kind:'math', level:intent.level }, text);
+      }
+      setStudyLevel(curLang, intent.level, false);
+      return startStudyFromVoice({ kind:'lang', lang:curLang, level:intent.level }, text);
+    }
     if (!intent && /\b(monta|montar|cria|criar|prepara|preparar|quero estudar|vamos estudar|comeca um estudo|inicia um estudo)\b/.test(t) && !/\b(nao quero|nao vou|agora nao)\b/.test(t)) intent = { kind:'ask' };
     if (intent){
       var req = ambientRequireLogin();
@@ -9219,6 +9640,14 @@ function mathAnswerSpeech(q){
     ambientDeliver:ambientDeliver, ambientHandle:ambientHandle, ambientCanListen:ambientCanListen,
     ambientModeOwnsMic:ambientModeOwnsMic, ambientCurrentView:ambientCurrentView,
     detectStudyIntent:detectStudyIntent, startStudyFromVoice:startStudyFromVoice,
+    detectLevelWord:detectLevelWord, studyLevelOf:studyLevelOf, setStudyLevel:setStudyLevel,
+    mathStudyLevel:mathStudyLevel, setMathStudyLevel:setMathStudyLevel, registerLevelHit:registerLevelHit,
+    levelHitsOf:levelHitsOf, levelBank:levelBank, LEVEL_BANKS:LEVEL_BANKS, STUDY_LEVEL_META:STUDY_LEVEL_META,
+    normalizeMathLevel:normalizeMathLevel, mathTopicAllowed:mathTopicAllowed,
+    getQuiz:function(){ return QUIZ; }, getPhrases:function(){ return PHRASES; },
+    getGame:function(){ return GAME; }, getTraps:function(){ return TRAPS; },
+    getChat:function(){ return CHAT; }, askPhrases:askPhrases, stressPhrases:stressPhrases, talkSteps:talkSteps,
+    setLanguage:setLanguage,
     lunaSpeechBusy:lunaSpeechBusy, buscarVozFixa:buscarVozFixa, LUNA_API_BASE:LUNA_API_BASE
   };
 
