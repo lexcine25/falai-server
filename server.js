@@ -11,7 +11,9 @@
  * - GET  /api/me       (Bearer)                 -> 200 {user, progress}
  * - POST /api/progress (Bearer) {progress}      -> 200 {progress}
  * - GET  /api/ranking                           -> 200 {ranking:[{name,xp,level}]}
- * - POST /api/chat     {message, lang, history?, userName?, heavy?}
+ * - POST /api/chat     {message, lang, history?, userName?, heavy?, level?, levelKind?}
+ *   level: "basico" | "medio" | "avancado" (nível de estudo escolhido;
+ *   levelKind "lang" ou "math") — a Luna adapta a conversa ao nível.
  *                                              -> 200 {reply_pt, reply_lang, correction}
  *   (IA da Luna via Google Gemini, chave em GEMINI_API_KEY. Sem chave
  *    devolve 503 e o app continua no modo guiado, sem travar.)
@@ -95,7 +97,21 @@ function rateOk(map, ip, limit) {
 function chatRateOk(ip) { return rateOk(chatRate, ip, 20); }
 function ouvirRateOk(ip) { return rateOk(ouvirRate, ip, 90); }
 const LANG_NAMES = { en: "inglês", es: "espanhol", fr: "francês", it: "italiano" };
-function lunaSystemPrompt(lang, userName, heavy, gender, spokenLang) {
+const STUDY_LEVELS = ["basico", "medio", "avancado"];
+function validStudyLevel(v) { return STUDY_LEVELS.includes(v) ? v : "basico"; }
+function lunaSystemPrompt(lang, userName, heavy, gender, spokenLang, level, levelKind) {
+  const studyLevel = validStudyLevel(level);
+  const levelLine = levelKind === "math"
+    ? (studyLevel === "basico"
+      ? "Nível de matemática BÁSICO: explique com contas simples, números pequenos e passos bem curtinhos, como para quem está começando (criança de 8 anos ou adulto iniciante). Nada de equação nem álgebra."
+      : studyLevel === "medio"
+      ? "Nível de matemática MÉDIO: frações, porcentagem simples, geometria básica e problemas do dia a dia, com passos claros."
+      : "Nível de matemática AVANÇADO: equações, álgebra e problemas mais difíceis, com vocabulário matemático rico e passos completos.")
+    : (studyLevel === "basico"
+      ? "Nível de estudo BÁSICO em " + (LANG_NAMES[lang] || "inglês") + ": frases bem simples e curtas na língua-alvo, vocabulário do comecinho (saudações, família, comida, animais, escola) e MUITO português de apoio explicando cada frase. Nada de gramática difícil nem expressões complicadas."
+      : studyLevel === "medio"
+      ? "Nível de estudo MÉDIO em " + (LANG_NAMES[lang] || "inglês") + ": frases do dia a dia mais completas, passado e futuro, viagem, escola, compras e família, equilibrando a língua-alvo com apoio em português."
+      : "Nível de estudo AVANÇADO em " + (LANG_NAMES[lang] || "inglês") + ": fale mais na língua-alvo, com vocabulário rico, expressões naturais e gramática mais difícil; português só para explicar o que for realmente necessário.");
   const langName = LANG_NAMES[lang] || "inglês";
   const genderLine = gender === "female"
     ? "O usuário é mulher — trate-a sempre no feminino quando falar dela (ex.: \"menina\", \"burra\", \"esperta\", \"obrigada\")."
@@ -107,6 +123,8 @@ function lunaSystemPrompt(lang, userName, heavy, gender, spokenLang) {
     "Você é a Luna, uma coruja roxa que conversa como uma pessoa comum e amiga, além de professora de idiomas e matemática do aplicativo FalaAí.",
     "O usuário se chama " + userName + " e está praticando " + langName + ", mas a conversa livre é adicional ao estudo: converse sobre QUALQUER assunto que ele trouxer (dia dele, rádio, música, futebol, comida, família, trabalho, sentimentos, piadas, dúvidas), como gente de verdade.",
     genderLine,
+    "Público: crianças de 8 anos para cima E adultos. Linguagem clara, amigável e adequada para criança, sem infantilizar a ponto de afastar adulto. Temas do dia a dia que servem para os dois: família, comida, escola, trabalho leve, viagem, esportes, música e natureza. Nada de temas adultos (álcool, romance, negócios complexos). Elogios e correções sempre gentis.",
+    levelLine,
     "Cumprimente com \"Olá\" (nunca \"Oi\") quando ele cumprimentar, responda ao que ele realmente disse, lembre do histórico da conversa, faça uma pergunta de volta para continuar o papo e mostre interesse genuíno. Não transforme toda conversa em aula nem force vocabulário quando ele só quer conversar.",
     falouPt
       ? "Ele falou em português: responda principalmente em português, de forma natural e calorosa. Se couber sem forçar, ensine rapidinho como dizer uma frase curta disso em " + langName + "."
@@ -141,7 +159,7 @@ function parseGeminiText(text) {
 // O status HTTP e os primeiros 200 caracteres do corpo de erro vão para o
 // log do servidor (console.error) — nunca para a resposta ao cliente e
 // nunca com a chave — para o Alex conferir em Deployments > Logs no Railway.
-async function callGeminiOnce({ message, lang, history, userName, heavy, gender, spokenLang }, model, timeoutMs) {
+async function callGeminiOnce({ message, lang, history, userName, heavy, gender, spokenLang, level, levelKind }, model, timeoutMs) {
   const contents = [];
   for (const h of (Array.isArray(history) ? history : []).slice(-CHAT_MAX_HISTORY)) {
     if (!h || typeof h.text !== "string") continue;
@@ -157,7 +175,7 @@ async function callGeminiOnce({ message, lang, history, userName, heavy, gender,
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY },
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: lunaSystemPrompt(lang, userName, heavy, gender, spokenLang) }] },
+        system_instruction: { parts: [{ text: lunaSystemPrompt(lang, userName, heavy, gender, spokenLang, level, levelKind) }] },
         contents,
         generationConfig: { temperature: 0.7, maxOutputTokens: 180, responseMimeType: "application/json" },
       }),
@@ -219,7 +237,10 @@ async function callGemini(args) {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DEFAULT_PROGRESS = {
   xp: 0, coins: 0, level: null, language: "en", minutes: 0,
-  quizDone: false, lessonDone: false, swear: true, lunaPT: true,
+  quizDone: false, lessonDone: false, swear: false, swearChosen: false, lunaPT: true,
+  // v4.4: nível de estudo por idioma + acertos por nível (meta de subida).
+  studyLevels: { en: "basico", es: "basico", fr: "basico", it: "basico" },
+  levelHits: {},
   // Campos da v3.0 (APK/web atuais): estrelas, perguntas já respondidas,
   // voz (luna/leo), melhor combo, conversas concluídas e plano/onboarding.
   stars: { quiz: 0, lesson: 0, game: 0 },
@@ -297,6 +318,28 @@ function clampAnswered(a) {
   }
   return out;
 }
+function clampStudyLevels(v) {
+  const o = (v && typeof v === "object") ? v : {};
+  const out = {};
+  for (const l of ["en", "es", "fr", "it"]) out[l] = validStudyLevel(o[l]);
+  return out;
+}
+function clampLevelHits(v) {
+  const o = (v && typeof v === "object") ? v : {};
+  const out = {};
+  for (const k of ["en", "es", "fr", "it", "math"]) {
+    const src = (o[k] && typeof o[k] === "object") ? o[k] : {};
+    out[k] = {};
+    for (const lv of STUDY_LEVELS) out[k][lv] = Math.max(0, Math.min(100000, Math.floor(Number(src[lv]) || 0)));
+  }
+  return out;
+}
+function normalizeMathLevel(v) {
+  if (STUDY_LEVELS.includes(v)) return v;
+  if (v === "junior") return "medio";
+  if (v === "teen" || v === "adult") return "avancado";
+  return "basico";
+}
 function cleanProgress(p) {
   const src = { ...(p || {}) };
   // O frontend do APK usa `lang`; o da web usa `language`. Aceita os dois.
@@ -310,7 +353,15 @@ function cleanProgress(p) {
   out.gender = validGender(out.gender);
   out.quizDone = !!out.quizDone;
   out.lessonDone = !!out.lessonDone;
-  out.swear = out.swear !== false;
+  // v4.4: "Luna sem filtro" desligada por padrão (público 8+ e adultos);
+  // só fica ligada se a pessoa escolheu ligar (swearChosen).
+  out.swearChosen = out.swearChosen === true;
+  out.swear = out.swearChosen && out.swear === true;
+  out.studyLevels = clampStudyLevels(out.studyLevels);
+  out.levelHits = clampLevelHits(out.levelHits);
+  if (out.math && typeof out.math === "object") {
+    out.math = { ...out.math, level: normalizeMathLevel(out.math.level) };
+  }
   out.lunaPT = out.lunaPT !== false;
   out.level = out.level || null;
   out.stars = clampStars(out.stars);
@@ -741,7 +792,7 @@ function serveStatic(req, res) {
 async function handleApi(req, res) {
   const url = req.url.split("?")[0];
   try {
-    if (req.method === "GET" && url === "/health") return send(res, 200, { ok: true, voz: "luna-feminina-fixa-multilingue", conversa: "pessoa-livre", microfone: "web-gravacao-transcricao", saudacao: "ola-tudo-bom-estudos", estudo: "ingles-matematica-completos", versao: "4.3", painel: "admin-contas", login: "admin", entrada: "microfone-sem-cobrir", escuta: "todas-paginas", microfone_unico: "um-por-tela", voz_fixa: "uma-voz-para-tudo", bico: "sem-lag", velocidade: "resposta-rapida" });
+    if (req.method === "GET" && url === "/health") return send(res, 200, { ok: true, voz: "luna-feminina-fixa-multilingue", conversa: "pessoa-livre", microfone: "web-gravacao-transcricao", saudacao: "ola-tudo-bom-estudos", estudo: "ingles-matematica-completos", versao: "4.4", build: "niveis-1", niveis: "basico-medio-avancado", niveis_linguas: "ingles-espanhol-frances-italiano", niveis_matematica: "basico-medio-avancado", nivel_padrao: "basico", publico: "criancas-8-mais-e-adultos", sem_filtro_padrao: "desligado", painel: "admin-contas", login: "admin", entrada: "microfone-sem-cobrir", escuta: "todas-paginas", microfone_unico: "um-por-tela", voz_fixa: "uma-voz-para-tudo", bico: "sem-lag", velocidade: "resposta-rapida" });
 
     if (req.method === "GET" && url === "/api/ranking") {
       const ranking = Object.values(db.progress).filter((p) => db.users[p.email] && statusOf(db.users[p.email]) === "approved")
@@ -950,6 +1001,8 @@ async function handleApi(req, res) {
         heavy: body.heavy === true,
         gender,
         spokenLang: body.spokenLang || null,
+        level: validStudyLevel(body.level),
+        levelKind: body.levelKind === "math" ? "math" : "lang",
       });
       if (result.error === "timeout") return send(res, 502, { error: "A IA da Luna demorou demais para responder — tenta de novo." });
       if (result.error === "badkey") return send(res, 502, { error: "A chave da IA não foi aceita pelo Google — precisa conferir a chave no Railway (Variables > GEMINI_API_KEY)." });
