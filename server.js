@@ -799,7 +799,7 @@ function serveStatic(req, res) {
 async function handleApi(req, res) {
   const url = req.url.split("?")[0];
   try {
-    if (req.method === "GET" && url === "/health") return send(res, 200, { ok: true, voz: "luna-feminina-fixa-multilingue", conversa: "pessoa-livre", microfone: "web-gravacao-transcricao", saudacao: "ola-tudo-bom-estudos", estudo: "ingles-matematica-completos", versao: "4.8", build: "espera-completa-1", espera: "fala-completa", hora: "hora-certa-falada", lembrete: "5-minutos-sem-estudar", interacao: "igual-bara-conversa-livre", liberacao: "equipe", niveis: "basico-medio-avancado", niveis_linguas: "ingles-espanhol-frances-italiano", niveis_matematica: "basico-medio-avancado", nivel_padrao: "basico", publico: "criancas-8-mais-e-adultos", sem_filtro_padrao: "desligado", painel: "admin-contas", login: "admin", entrada: "microfone-sem-cobrir", escuta: "todas-paginas", microfone_unico: "um-por-tela", voz_fixa: "uma-voz-para-tudo", bico: "sem-lag", velocidade: "resposta-rapida" });
+    if (req.method === "GET" && url === "/health") return send(res, 200, { ok: true, voz: "luna-feminina-fixa-multilingue", conversa: "pessoa-livre", microfone: "web-gravacao-transcricao", saudacao: "ola-tudo-bom-estudos", estudo: "ingles-matematica-completos", versao: "4.8", build: "whatsapp-liberacao-1", whatsapp_liberacao: "botao-wa-me", espera: "fala-completa", hora: "hora-certa-falada", lembrete: "5-minutos-sem-estudar", interacao: "igual-bara-conversa-livre", liberacao: "equipe", niveis: "basico-medio-avancado", niveis_linguas: "ingles-espanhol-frances-italiano", niveis_matematica: "basico-medio-avancado", nivel_padrao: "basico", publico: "criancas-8-mais-e-adultos", sem_filtro_padrao: "desligado", painel: "admin-contas", login: "admin", entrada: "microfone-sem-cobrir", escuta: "todas-paginas", microfone_unico: "um-por-tela", voz_fixa: "uma-voz-para-tudo", bico: "sem-lag", velocidade: "resposta-rapida" });
 
     if (req.method === "GET" && url === "/api/ranking") {
       const ranking = Object.values(db.progress).filter((p) => db.users[p.email] && statusOf(db.users[p.email]) === "approved")
@@ -830,7 +830,7 @@ async function handleApi(req, res) {
         return send(res, 201, { token, user: publicUser(user), progress: cleanProgress(db.progress[em]) });
       }
       return send(res, 202, { pending: true, user: publicUser(user),
-        message: "Conta criada! Agora é só aguardar a equipe liberar seu acesso no painel. Depois é só entrar com seu e-mail e senha." });
+        message: "Conta criada! Agora é só aguardar a equipe liberar seu acesso. Para pedir a liberação, toque no botão do WhatsApp abaixo. Depois é só entrar com seu e-mail e senha." });
     }
 
     if (req.method === "POST" && url === "/api/login") {
@@ -843,10 +843,10 @@ async function handleApi(req, res) {
         return send(res, 401, { error: "E-mail ou senha incorretos. Confira e tente de novo." });
       }
       if (statusOf(user) === "pending") {
-        return send(res, 403, { status: "pending", error: "Sua conta foi criada e está aguardando a equipe liberar. Tenta entrar de novo depois que ela liberar." });
+        return send(res, 403, { status: "pending", error: "Sua conta está aguardando a equipe liberar. Toque no botão do WhatsApp abaixo para pedir a liberação." });
       }
       if (statusOf(user) === "blocked") {
-        return send(res, 403, { status: "blocked", error: "Esta conta está bloqueada. Fala com a equipe para liberar seu acesso." });
+        return send(res, 403, { status: "blocked", error: "Esta conta está bloqueada. Toque no botão do WhatsApp abaixo para falar com a equipe." });
       }
       const token = newToken();
       db.sessions[token] = { email: em, createdAt: Date.now() };
