@@ -99,6 +99,12 @@ function ouvirRateOk(ip) { return rateOk(ouvirRate, ip, 90); }
 const LANG_NAMES = { en: "inglês", es: "espanhol", fr: "francês", it: "italiano" };
 const STUDY_LEVELS = ["basico", "medio", "avancado"];
 function validStudyLevel(v) { return STUDY_LEVELS.includes(v) ? v : "basico"; }
+function brasiliaNowLine() {
+  const now = new Date();
+  const data = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now);
+  const hora = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
+  return "AGORA no horário de Brasília (America/Sao_Paulo) é " + data + ", " + hora + ". Você SABE a hora, o dia da semana e a data completa: se perguntarem que horas são, que dia é hoje ou a data, responda certo com esses dados, sem dizer que não sabe. Use também para cumprimentar certo (bom dia/tarde/noite) e falar de hoje/amanhã/ontem.";
+}
 function lunaSystemPrompt(lang, userName, heavy, gender, spokenLang, level, levelKind) {
   const studyLevel = validStudyLevel(level);
   const levelLine = levelKind === "math"
@@ -121,6 +127,7 @@ function lunaSystemPrompt(lang, userName, heavy, gender, spokenLang, level, leve
   const falouPt = spokenLang === "pt";
   return [
     "Você é a Luna, uma coruja roxa que conversa como uma pessoa comum e amiga, além de professora de idiomas e matemática do aplicativo FalaAí.",
+    brasiliaNowLine(),
     "O usuário se chama " + userName + " e está praticando " + langName + ", mas a conversa livre é adicional ao estudo: converse sobre QUALQUER assunto que ele trouxer (dia dele, rádio, música, futebol, comida, família, trabalho, sentimentos, piadas, dúvidas), como gente de verdade.",
     genderLine,
     "Público: crianças de 8 anos para cima E adultos. Linguagem clara, amigável e adequada para criança, sem infantilizar a ponto de afastar adulto. Temas do dia a dia que servem para os dois: família, comida, escola, trabalho leve, viagem, esportes, música e natureza. Nada de temas adultos (álcool, romance, negócios complexos). Elogios e correções sempre gentis.",
@@ -792,7 +799,7 @@ function serveStatic(req, res) {
 async function handleApi(req, res) {
   const url = req.url.split("?")[0];
   try {
-    if (req.method === "GET" && url === "/health") return send(res, 200, { ok: true, voz: "luna-feminina-fixa-multilingue", conversa: "pessoa-livre", microfone: "web-gravacao-transcricao", saudacao: "ola-tudo-bom-estudos", estudo: "ingles-matematica-completos", versao: "4.8", build: "lembrete-5min-1", hora: "hora-certa-falada", lembrete: "5-minutos-sem-estudar", interacao: "igual-bara-conversa-livre", liberacao: "equipe", niveis: "basico-medio-avancado", niveis_linguas: "ingles-espanhol-frances-italiano", niveis_matematica: "basico-medio-avancado", nivel_padrao: "basico", publico: "criancas-8-mais-e-adultos", sem_filtro_padrao: "desligado", painel: "admin-contas", login: "admin", entrada: "microfone-sem-cobrir", escuta: "todas-paginas", microfone_unico: "um-por-tela", voz_fixa: "uma-voz-para-tudo", bico: "sem-lag", velocidade: "resposta-rapida" });
+    if (req.method === "GET" && url === "/health") return send(res, 200, { ok: true, voz: "luna-feminina-fixa-multilingue", conversa: "pessoa-livre", microfone: "web-gravacao-transcricao", saudacao: "ola-tudo-bom-estudos", estudo: "ingles-matematica-completos", versao: "4.8", build: "espera-completa-1", espera: "fala-completa", hora: "hora-certa-falada", lembrete: "5-minutos-sem-estudar", interacao: "igual-bara-conversa-livre", liberacao: "equipe", niveis: "basico-medio-avancado", niveis_linguas: "ingles-espanhol-frances-italiano", niveis_matematica: "basico-medio-avancado", nivel_padrao: "basico", publico: "criancas-8-mais-e-adultos", sem_filtro_padrao: "desligado", painel: "admin-contas", login: "admin", entrada: "microfone-sem-cobrir", escuta: "todas-paginas", microfone_unico: "um-por-tela", voz_fixa: "uma-voz-para-tudo", bico: "sem-lag", velocidade: "resposta-rapida" });
 
     if (req.method === "GET" && url === "/api/ranking") {
       const ranking = Object.values(db.progress).filter((p) => db.users[p.email] && statusOf(db.users[p.email]) === "approved")
