@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>FalaAí — Luna v4.7</title>
+<title>FalaAí — Luna v4.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
@@ -1232,7 +1232,7 @@
             <button type="button" class="btn btn-primary" id="voiceTestBtn">▶ Ouvir teste da Luna</button>
             <button type="button" class="btn btn-ghost" id="voiceAutoBtn" disabled>Voz fixa ativada ✓</button>
           </div>
-          <p class="voice-note" id="voiceNote">Voz fixa da Luna em português, inglês, espanhol, francês e italiano — a mesma pessoa falando tudo, sem trocar no meio. <small>FalaAí v4.7 build interacao-1 · escuta em todas as páginas · resposta rápida</small></p>
+          <p class="voice-note" id="voiceNote">Voz fixa da Luna em português, inglês, espanhol, francês e italiano — a mesma pessoa falando tudo, sem trocar no meio. <small>FalaAí v4.8 build lembrete-5min-1 · escuta em todas as páginas · resposta rápida</small></p>
         </div>
 
         <div class="card">
@@ -2673,7 +2673,7 @@
     if (note) note.innerHTML = (leo
       ? "O Léo fala sempre com a <strong>mesma voz masculina fixa</strong> em português e nos idiomas de estudo — sem trocar no meio da conversa."
       : "A Luna fala sempre com a <strong>mesma voz feminina fixa</strong> em português e nos idiomas de estudo — sem trocar no meio da conversa.")
-      + " <small>FalaAí v4.7 build interacao-1 · escuta em todas as páginas · resposta rápida</small>";
+      + " <small>FalaAí v4.8 build lembrete-5min-1 · escuta em todas as páginas · resposta rápida</small>";
   }
   function getVoiceForLang(lang){
     var prefix = (lang||"").toLowerCase().replace("_","-").slice(0,2);
@@ -6244,6 +6244,18 @@
     if (!heard || !freeMode) return;
     clearFreeBigErr(); /* erro da IA da troca anterior não fica na tela */
     /* v4.0: pedido de estudo dentro da conversa livre monta o estudo. */
+    if (isHoraPergunta(normalize(heard))){
+      addXp(5, 1, 0); saveProgressLocal();
+      addTalkMsg("me", heard, null, false);
+      var horaMsg = horaCertaTexto() + ' E aí, como está seu dia?';
+      var btH = $("talkBubbleText"); if (btH) btH.textContent = horaMsg;
+      var bpH = $("talkBubblePt"); if (bpH) bpH.textContent = 'Pode continuar conversando comigo.';
+      addTalkMsg("luna", horaMsg, null, false);
+      talkLunaSay(horaMsg);
+      speakPT(horaMsg);
+      scheduleFreeMic();
+      return;
+    }
     var studyIntent = (typeof detectStudyIntent === 'function') ? detectStudyIntent(heard) : null;
     if (studyIntent){
       addXp(5, 1, 0); saveProgressLocal();
@@ -9362,7 +9374,7 @@ function mathAnswerSpeech(q){
     text = String(text || '').trim();
     if (!text || Ambient.busy){ if (!Ambient.busy) ambientRestart(400); return; }
     if (ambientEcho(text)){ ambientStopRecognition(false); ambientRestart(700); return; }
-    Ambient.heardText = text; Ambient.failures = 0;
+    Ambient.heardText = text; Ambient.failures = 0; if(typeof studyReminderNote==='function') studyReminderNote();
     ambientStopRecognition(false);
     Ambient.busy = true; Ambient.busySince = Date.now();
     ambientSetUI('thinking','Você disse: “' + text + '”');
@@ -9393,6 +9405,63 @@ function mathAnswerSpeech(q){
     });
   }
   function ambientSayPt(text){ return ambientSpeakParts([[text, 'pt-BR']], text); }
+  /* Lembrete de estudo: depois de 5 minutos com o app/site aberto sem
+     estudar nem conversar, ela chama pelo nome. Nao interrompe estudo,
+     conversa em andamento, fala dela nem processamento; se estiver
+     ocupada, o relogio recomeca e ela so chama quando estiver livre.
+     Repete a cada 5 minutos enquanto continuar sem estudar. */
+  var StudyReminder={lastActivity:Date.now(),speaking:false,timer:null};
+  function studyReminderNote(){ StudyReminder.lastActivity=Date.now(); }
+  function studyReminderName(){
+    var n=(typeof currentUser!=='undefined' && currentUser && currentUser.name?String(currentUser.name):'').trim().split(/\s+/)[0]||'';
+    return n.replace(/[^A-Za-zÀ-ÿ'-]/g,'');
+  }
+  function studyReminderBusy(){
+    if(!(typeof currentUser!=='undefined' && currentUser) || document.hidden || ambientCurrentView()==='auth') return true;
+    if(Ambient.busy || StudyReminder.speaking) return true;
+    if(typeof lunaSpeechBusy==='function' && lunaSpeechBusy()) return true;
+    if((typeof freeBusy!=='undefined' && freeBusy) || (typeof talkBusy!=='undefined' && talkBusy) ||
+       (typeof stressBusy!=='undefined' && stressBusy) || (typeof askBusy!=='undefined' && askBusy) ||
+       (typeof chatBusy!=='undefined' && chatBusy) || (typeof onbBusy!=='undefined' && onbBusy)) return true;
+    if(typeof listenTurns!=='undefined' && listenTurns.length>0 && !(typeof freeMode!=='undefined' && freeMode)) return true;
+    if(ambientOverlayOwnsMic() && !(typeof freeMode!=='undefined' && freeMode)) return true;
+    return false;
+  }
+  function studyReminderCheck(){
+    if(studyReminderBusy()){ studyReminderNote(); return; }
+    if(Date.now()-StudyReminder.lastActivity<5*60*1000) return;
+    StudyReminder.speaking=true; studyReminderNote();
+    var nome=studyReminderName();
+    var msg=(nome?nome+', ':'')+'vamos estudar? Você está perdendo tempo.';
+    var wasFree=(typeof freeMode!=='undefined' && freeMode);
+    if(wasFree && typeof freeStopMic==='function') freeStopMic();
+    if(typeof ambientStopRecognition==='function') ambientStopRecognition(false);
+    if(ambientCurrentView()==='talk'){
+      var bt=$('talkBubbleText'); if(bt) bt.textContent=msg;
+      var bp=$('talkBubblePt'); if(bp) bp.textContent='Fala “monta um estudo de inglês básico” ou toca num modo para começar.';
+      if(typeof addTalkMsg==='function') addTalkMsg('luna',msg,null,false);
+      if(typeof talkLunaSay==='function') talkLunaSay(msg);
+    }
+    var done=function(){
+      StudyReminder.speaking=false; studyReminderNote();
+      if(wasFree && typeof freeMode!=='undefined' && freeMode && typeof scheduleFreeMic==='function') scheduleFreeMic();
+      else if(typeof ambientSyncSoon==='function') ambientSyncSoon(300);
+    };
+    try{ ambientSayPt(msg).then(done).catch(done); }catch(e){ done(); }
+  }
+  function studyReminderInit(){
+    if(StudyReminder.timer) return;
+    studyReminderNote();
+    ['pointerdown','keydown','input','touchstart'].forEach(function(ev){
+      document.addEventListener(ev,function(){
+        var v=ambientCurrentView();
+        if(v!=='home' && v!=='ranking' && v!=='auth') studyReminderNote();
+        else if(ambientOverlayOwnsMic()) studyReminderNote();
+      },{passive:true});
+    });
+    StudyReminder.timer=setInterval(studyReminderCheck,15000);
+  }
+
   function ambientRequireLogin(){
     if (typeof currentUser !== 'undefined' && currentUser) return false;
     return ambientSayPt('Entra na sua conta primeiro, tá? Digita seu e-mail e sua senha aqui — nunca fala sua senha em voz alta. Depois eu monto seu estudo na hora.').then(function(){ return true; });
@@ -9440,6 +9509,30 @@ function mathAnswerSpeech(q){
     var msg2 = 'Pronto' + (name ? ', ' + name : '') + '! Montei seu estudo de ' + L.lower + ' no nível ' + STUDY_LEVEL_META[studyLevelOf(intent.lang)].nome + '. Vamos começar — responde falando!';
     return ambientSayPt(msg2).then(function(){ go('talk'); startAskTalk(); });
   }
+
+/* Hora certa falada: responde a hora de verdade do aparelho, em
+   qualquer tela/conversa, sem depender da IA (que nao sabe a hora). */
+  function isHoraPergunta(t){
+  return /\b(que horas sao|que hora e|que horas e|quantas horas sao|sao que horas|qual e a hora|qual a hora|me fala a hora|me diz a hora|me conta a hora|fala a hora|diz a hora|hora certa|que horario e|qual o horario|horas agora|what time is it|tell me the time|current time|que hora es|quelle heure|che ora|che ore sono)\b/.test(t||'');
+  }
+  function horaCertaTexto(){
+  var n=new Date(), h=n.getHours(), m=n.getMinutes();
+  try{
+    var partes=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(n);
+    for(var i=0;i<partes.length;i++){
+      if(partes[i].type==='hour') h=parseInt(partes[i].value,10)%24;
+      if(partes[i].type==='minute') m=parseInt(partes[i].value,10);
+    }
+  }catch(e){}
+  if(m===0 && h===0) return 'Agora é meia-noite em ponto.';
+  if(m===0 && h===12) return 'Agora é meio-dia em ponto.';
+  var periodo = h<6 ? 'da madrugada' : h<12 ? 'da manhã' : h<18 ? 'da tarde' : 'da noite';
+  var h12=h%12; if(h12===0) h12=12;
+  var horaTxt=h12+(h12===1?' hora':' horas');
+  var minTxt = m===0 ? ' em ponto' : (m===1 ? ' e um minuto' : ' e '+m+' minutos');
+  return (h12===1?'Agora é ':'Agora são ')+horaTxt+minTxt+' '+periodo+'.';
+  }
+
   function ambientHandle(text){
     var t = normalize(text), view = ambientCurrentView();
     if (/^(para|pare|pausa|pausar|desliga|desligar|silencio|fica quieta)\b.*\b(ouvir|escuta|microfone)\b/.test(t) || /^(para de ouvir|pausa o microfone|desliga o microfone)$/.test(t)){
@@ -9561,9 +9654,8 @@ function mathAnswerSpeech(q){
     }
     if (/^(repete|repita|fala de novo|diz de novo)\b/.test(t) && Ambient.lastReply)
       return ambientSayPt(Ambient.lastReply);
-    if (/\b(que horas sao|que hora e|qual e a hora)\b/.test(t)){
-      var now = new Date();
-      return ambientSayPt('Agora são ' + now.getHours() + ' horas e ' + now.getMinutes() + ' minutos. E aí, como está seu dia?');
+    if (isHoraPergunta(t)){
+      return ambientSayPt(horaCertaTexto() + ' E aí, como está seu dia?');
     }
     if (/\b(o que voce faz|como voce funciona|me ajuda|ajuda)\b/.test(t))
       return ambientSayPt('Eu converso com você em qualquer tela, corrijo quando precisa e monto seu estudo. Fala por exemplo: “monta um estudo de inglês”, “quero estudar matemática” ou só conversa comigo.');
@@ -9599,6 +9691,7 @@ function mathAnswerSpeech(q){
   /* Botão fixo + retomada automática. */
   (function ambientInit(){
     var btn = $("ambientBtn");
+    studyReminderInit();
     if (btn) btn.onclick = function(){
       warmUpLunaServer();
       if (!Ambient.enabled || Ambient.paused || Ambient.permissionDenied) ambientEnable();
