@@ -799,14 +799,14 @@ function serveStatic(req, res) {
 async function handleApi(req, res) {
   const url = req.url.split("?")[0];
   try {
-    if (req.method === "GET" && url === "/health") return send(res, 200, { ok: true, voz: "luna-feminina-fixa-multilingue", conversa: "pessoa-livre", microfone: "web-gravacao-transcricao", saudacao: "ola-tudo-bom-estudos", estudo: "ingles-matematica-completos", versao: "4.9", build:"bloqueia-versao-antiga-1", versao_minima: "4.9", antigas: "bloqueadas", whatsapp_liberacao: "link-externo-sem-numero", espera: "fala-completa", hora: "hora-certa-falada", lembrete: "5-minutos-sem-estudar", interacao: "igual-bara-conversa-livre", liberacao: "equipe", niveis: "basico-medio-avancado", niveis_linguas: "ingles-espanhol-frances-italiano", niveis_matematica: "basico-medio-avancado", nivel_padrao: "basico", publico: "criancas-8-mais-e-adultos", sem_filtro_padrao: "desligado", painel: "admin-contas", login: "admin", entrada: "sem-microfone-no-login", conversa_tela: "limpa-igual-bara", escuta: "todas-paginas", microfone_unico: "um-por-tela", voz_fixa: "uma-voz-para-tudo", bico: "sem-lag", velocidade: "resposta-rapida" });
+    if (req.method === "GET" && url === "/health") return send(res, 200, { ok: true, voz: "luna-feminina-fixa-multilingue", conversa: "pessoa-livre", microfone: "web-gravacao-transcricao", saudacao: "ola-tudo-bom-estudos", estudo: "ingles-matematica-completos", versao: "4.8", build: "antigas-sem-conta-bloqueadas-1", antigas_sem_conta: "bloqueadas", whatsapp_liberacao: "link-externo-sem-numero", espera: "fala-completa", hora: "hora-certa-falada", lembrete: "5-minutos-sem-estudar", interacao: "igual-bara-conversa-livre", liberacao: "equipe", niveis: "basico-medio-avancado", niveis_linguas: "ingles-espanhol-frances-italiano", niveis_matematica: "basico-medio-avancado", nivel_padrao: "basico", publico: "criancas-8-mais-e-adultos", sem_filtro_padrao: "desligado", painel: "admin-contas", login: "admin", entrada: "sem-microfone-no-login", conversa_tela: "limpa-igual-bara", escuta: "todas-paginas", microfone_unico: "um-por-tela", voz_fixa: "uma-voz-para-tudo", bico: "sem-lag", velocidade: "resposta-rapida" });
 
-    // Bloqueio de versões antigas (pedido do Alex 2026-12-20): só a
-    // Luna nova (v4.9+) funciona. App antigo não manda X-App-Version
-    // e recebe 426 pedindo atualização. Painel /api/admin/ fica livre.
-    if (url.startsWith("/api/") && !url.startsWith("/api/admin/")) {
-      const v = parseFloat(req.headers["x-app-version"] || "0");
-      if (!(v >= 4.9)) return send(res, 426, { error: "Esta versão da Luna é antiga e foi bloqueada. Baixe a Luna nova (v4.9) e instale por cima.", update_required: true, versao_minima: "4.9", download: "https://web-production-feb36d4b.up.railway.app/FalaAi.apk?v=4.9" });
+    // Antigas sem conta bloqueadas (Alex 2026-12-20): as novas
+    // (Bara v3.4 / Luna v4.8, perfeitas, sem mexer) mandam o token
+    // da conta liberada. Sem conta liberada, conversa/voz/ouvir
+    // param — versão antiga aberta sem conta não usa a Luna.
+    if (url === "/api/chat" || url === "/api/voz" || url === "/api/ouvir") {
+      if (!authEmail(req)) return send(res, 401, { error: "Entre com sua conta liberada para usar a Luna. Se ainda não tem a nova, baixe aqui: https://web-production-feb36d4b.up.railway.app/FalaAi.apk?v=4.8", conta_necessaria: true, download: "https://web-production-feb36d4b.up.railway.app/FalaAi.apk?v=4.8" });
     }
 
     if (req.method === "GET" && url === "/api/ranking") {
