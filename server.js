@@ -343,6 +343,7 @@ function statusOf(user) {
 }
 const ADMIN_SALT_INICIAL = "e7187e23dc90fbedc58a38f802f4d8e0";
 const ADMIN_HASH_INICIAL = "1ed1ecf29de08aa622631a37c249b3031218906a699838c212882e651f6e47ae1b1c198141ecbb9ef2fd52cbb33b04268723a97f8d7576a0688fc9013867b8ad";
+const ADMIN_USUARIO = "admin"; // login fixo do painel do Alex
 const adminRate = new Map();
 function adminCredencial() {
   if (db.admin && db.admin.salt && db.admin.hash) return db.admin;
@@ -356,6 +357,9 @@ function adminCodigoOk(codigo) {
       Buffer.from(hashPassword(codigo, cred.salt), "hex"),
       Buffer.from(cred.hash, "hex"));
   } catch (e) { return false; }
+}
+function adminLoginOk(usuario, senha) {
+  return typeof usuario === "string" && usuario.trim().toLowerCase() === ADMIN_USUARIO && adminCodigoOk(senha);
 }
 function adminTokenHash(token) {
   return crypto.createHash("sha256").update(String(token || "")).digest("hex");
@@ -737,7 +741,7 @@ function serveStatic(req, res) {
 async function handleApi(req, res) {
   const url = req.url.split("?")[0];
   try {
-    if (req.method === "GET" && url === "/health") return send(res, 200, { ok: true, voz: "luna-feminina-fixa-multilingue", conversa: "pessoa-livre", microfone: "web-gravacao-transcricao", saudacao: "ola-tudo-bom-estudos", estudo: "ingles-matematica-completos", versao: "4.2", painel: "admin-contas", entrada: "microfone-sem-cobrir", escuta: "todas-paginas", microfone_unico: "um-por-tela", voz_fixa: "uma-voz-para-tudo", bico: "sem-lag", velocidade: "resposta-rapida" });
+    if (req.method === "GET" && url === "/health") return send(res, 200, { ok: true, voz: "luna-feminina-fixa-multilingue", conversa: "pessoa-livre", microfone: "web-gravacao-transcricao", saudacao: "ola-tudo-bom-estudos", estudo: "ingles-matematica-completos", versao: "4.3", painel: "admin-contas", login: "admin", entrada: "microfone-sem-cobrir", escuta: "todas-paginas", microfone_unico: "um-por-tela", voz_fixa: "uma-voz-para-tudo", bico: "sem-lag", velocidade: "resposta-rapida" });
 
     if (req.method === "GET" && url === "/api/ranking") {
       const ranking = Object.values(db.progress).filter((p) => db.users[p.email] && statusOf(db.users[p.email]) === "approved")
@@ -798,12 +802,12 @@ async function handleApi(req, res) {
       const ip = (req.socket && req.socket.remoteAddress) || "unknown";
       if (!rateOk(adminRate, ip, 8)) return send(res, 429, { error: "Muitas tentativas. Espera um minuto e tenta de novo." });
       const body = await readBody(req);
-      if (!adminCodigoOk(body.code)) return send(res, 401, { error: "Código do painel incorreto." });
+      if (!adminLoginOk(body.username, body.password)) return send(res, 401, { error: "Usuário ou senha incorretos." });
       const token = newToken();
       db.adminSessions = db.adminSessions || {};
       db.adminSessions[adminTokenHash(token)] = { createdAt: Date.now() };
       await saveDb();
-      return send(res, 200, { ok: true, token });
+      return send(res, 200, { ok: true, token, username: ADMIN_USUARIO });
     }
     if (url.startsWith("/api/admin/")) {
       if (!adminAutenticado(req)) return send(res, 401, { error: "Entre no painel primeiro." });
@@ -842,7 +846,7 @@ async function handleApi(req, res) {
       }
       if (req.method === "POST" && url === "/api/admin/password") {
         const body = await readBody(req);
-        if (!adminCodigoOk(body.current)) return send(res, 401, { error: "Código atual incorreto." });
+        if (!adminCodigoOk(body.current)) return send(res, 401, { error: "Senha atual incorreta." });
         if (!passwordValid(body.next)) return send(res, 400, { error: "A nova senha precisa de pelo menos 8 caracteres, com maiúscula, minúscula e número." });
         const novoSalt = newSalt();
         db.admin = { salt: novoSalt, hash: hashPassword(body.next, novoSalt), changedAt: new Date().toISOString() };
