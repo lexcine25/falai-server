@@ -887,6 +887,22 @@
   body.luna-beak-sync.luna-beak-open .tl-beak{transform:translateY(-1px) scaleY(1.12)}
   body.luna-beak-sync.luna-beak-open .tl-beak-lower{transform:translateY(4px)}
   @media (prefers-reduced-motion: reduce){ .ambient-btn.listening{animation:none} }
+
+  /* v4.8 tela Conversar limpa (pedido Alex: estava bagunçada) */
+  body.auth-locked .ambient-bar{display:none!important}
+  body.view-talk .luna-float,body.view-talk .luna-reopen{display:none!important}
+  #view-talk .card{padding:16px}
+  #talkSub{font-size:.95rem}
+  #talkVideoNote,#talkStressNote,#talkFreeNote{display:none!important}
+  #view-talk .talk-head{margin:4px 0 8px!important}
+  #view-talk .talk-luna .stage{width:150px;height:150px}
+  .talk-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .talk-modes .btn{width:100%;min-height:56px;white-space:normal;line-height:1.25;padding:10px 8px}
+  .talk-modes #voiceTalkBtn,.talk-modes #freeBtn{grid-column:1/-1}
+  .talk-modes .talk-secondary{grid-column:1/-1;display:flex;gap:8px}
+  .talk-modes .talk-secondary .btn{flex:1;min-height:44px;font-size:.85rem}
+  @media(max-width:420px){.talk-modes{grid-template-columns:1fr 1fr}}
+  #view-talk .mic-btn{background:#22c55e;color:#06280f;box-shadow:0 4px 0 #15803d}
 </style>
 </head>
 <body class="auth-locked">
@@ -1466,7 +1482,7 @@
       <section class="view" id="view-talk">
         <div class="card">
           <h2 style="font-size:1.5rem" id="talkTitle">Conversar com a Luna</h2>
-          <p style="color:var(--muted); font-weight:700; margin-top:4px" id="talkSub">A Luna fala com você de verdade: ela pergunta, você responde falando ou digitando, e ela responde em voz alta — no idioma escolhido, corrigindo em português com carinho. Toque em “Luna em tela cheia” para ver a Luna gigante falando.</p>
+          <p style="color:var(--muted); font-weight:700; margin-top:4px" id="talkSub">Escolha um modo e fale com a Luna. Ela responde em voz alta e corrige com carinho.</p>
           <p class="heard" id="talkVideoNote" style="text-align:left">🎬 <strong>Modo vídeo:</strong> toque em “Conversar igual ao vídeo” — a Luna fica <strong style="color:#16a34a">verde ouvindo você</strong>, vira <strong style="color:#dc2626">vermelha de raiva</strong> se errar e só deixa você avançar quando falar certo: “I'm fine”, “Wi-Fi”, “I'm on fire” e “I don't care”.</p>
           <p class="heard" id="talkStressNote" style="text-align:left">😤 <strong>Estressar a Luna:</strong> toque em “Estressar a Luna” — você fala <strong>uma palavra de cada vez</strong> no idioma e a Luna mostra cada palavra na tela em letras grandes, muda de cor e de expressão a cada palavra (verde calma, amarelo, vermelho brava) e vai juntando a frase. Se juntar palavras erradas ou sem sentido, ela explode xingando pesado — só com a “Luna sem filtro” ligada.</p>
           <p class="heard" id="talkFreeNote" style="text-align:left">🗣️ <strong>Conversa livre (IA):</strong> toque em “Conversa livre (IA)” — você fala <strong>qualquer coisa</strong> em português ou no idioma e a Luna responde de verdade, corrigindo e conversando. Cada troca vale +5 XP. Sem IA no servidor, ela responde no modo guiado — e mostra o motivo em texto grande na tela.</p>
@@ -1490,7 +1506,7 @@
               <div class="talk-name" id="talkLunaName">🦉 Luna</div>
               <div class="talk-status" id="talkLunaStatus">Pronta para conversar</div>
             </div>
-            <div class="talk-bubble" id="talkBubble"><span id="talkBubbleText">Olá! Toque em “Começar a conversa” e vamos falar.</span><small id="talkBubblePt">A Luna aparece aqui, fala em voz alta e reage a cada resposta sua.</small></div>
+            <div class="talk-bubble" id="talkBubble"><span id="talkBubbleText">Olá! Toque em “Começar a conversa” e vamos falar.</span><small id="talkBubblePt">É só falar ou digitar.</small></div>
           </div>
           <p class="talk-progress" id="talkProgress">Conversa 1 de 10 · 0 conversas concluídas</p>
           <div id="stressPanel" hidden>
@@ -1548,16 +1564,18 @@
             </button>
             <p class="heard" id="talkHeard" style="text-align:left">Responda falando no microfone ou digitando. Cada resposta vale +5 XP — e a Luna elogia quando você acerta.</p>
           </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px">
+          <div class="talk-modes">
             <button class="btn btn-primary" id="voiceTalkBtn">🎙️ Falar com a Luna por voz</button>
-            <button class="btn btn-primary" id="talkStart">▶ Começar a conversa</button>
-            <button class="btn btn-lime" id="talkVideoBtn">🎬 Conversar igual ao vídeo</button>
-            <button class="btn btn-lime" id="stressBtn">😤 Estressar a Luna</button>
+            <button class="btn btn-lime" id="freeBtn">🗣️ Conversa livre</button>
+            <button class="btn btn-primary" id="talkStart">▶ Conversa guiada</button>
             <button class="btn btn-lime" id="askBtn">❓ Perguntas da Luna</button>
-            <button class="btn btn-lime" id="freeBtn">🗣️ Conversa livre (IA)</button>
-            <button class="btn btn-ghost" id="talkHearAgain">🔊 Ouvir a pergunta de novo</button>
-            <button class="btn btn-ghost" id="talkRestart">↻ Recomeçar a conversa</button>
-            <button class="btn btn-lime" id="talkFull">⛶ Luna em tela cheia</button>
+            <button class="btn btn-lime" id="talkVideoBtn">🎬 Igual ao vídeo</button>
+            <button class="btn btn-lime" id="stressBtn">😤 Estressar a Luna</button>
+            <div class="talk-secondary">
+              <button class="btn btn-ghost" id="talkHearAgain">🔊 Ouvir de novo</button>
+              <button class="btn btn-ghost" id="talkRestart">↻ Recomeçar</button>
+              <button class="btn btn-ghost" id="talkFull">⛶ Tela cheia</button>
+            </div>
           </div>
         </div>
       </section>
@@ -2580,7 +2598,7 @@
       math:"Matemática com a Luna! Fala o problema que ela resolve passo a passo, ou estuda no seu nível (Básico, Médio ou Avançado) — sem precisar de internet!"
     };
   }
-  function go(view){
+  function go(view){ document.body.className=document.body.className.replace(/\bview-\S+/g,"").trim(); document.body.classList.add("view-"+view);
     try { stopListenTurns(); } catch(e){}
     if (view !== "talk"){ try { if (typeof exitFreeTalk === "function") exitFreeTalk(true); } catch(e){} try { if (typeof exitStressTalk === "function") exitStressTalk(true); } catch(e){} }
     if (view !== "math"){ try { if (typeof exitMath === "function") exitMath(true); } catch(e){} }
@@ -9067,7 +9085,7 @@ function mathAnswerSpeech(q){
     try { if (window.AndroidSpeech && AndroidSpeech.hasPermission && !AndroidSpeech.hasPermission()) return true; } catch(e){}
     return ambientWebRecordAvailable() || !!AMBIENT_SR;
   }
-  function ambientCanListen(){
+  function ambientCanListen(){ if (ambientCurrentView()==='auth') return false;
     return Ambient.enabled && !Ambient.paused && !Ambient.busy && !document.hidden &&
       !lunaSpeechBusy() && !ambientModeOwnsMic() && ambientSpeechAvailable();
   }
@@ -9077,6 +9095,7 @@ function mathAnswerSpeech(q){
   }
   function ambientSync(){
     ambientUpdateSingleMic();
+    if (ambientCurrentView()==='auth'){ ambientStopRecognition(true); return; }
     if (!Ambient.enabled){ ambientStopRecognition(true); ambientSetUI('off','Toque no microfone uma vez e permita — depois é só falar comigo em qualquer tela.'); return; }
     if (Ambient.paused){ ambientStopRecognition(true); ambientSetUI(Ambient.permissionDenied ? 'error' : 'paused', Ambient.permissionDenied ? 'Microfone bloqueado: permita nas permissões do navegador/app e toque aqui.' : 'Toque no microfone para a Luna voltar a ouvir em todas as páginas.'); return; }
     if (!ambientSpeechAvailable()){ ambientStopRecognition(true); ambientSetUI('error','Este aparelho/navegador não liberou microfone para a Luna.'); return; }
