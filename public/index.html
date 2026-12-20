@@ -585,6 +585,9 @@
   .auth-alert.show{display:block}
   .auth-alert.error{background:rgba(229,72,77,.10); border:2px solid var(--bad)}
   .auth-alert.info{background:rgba(15,181,163,.10); border:2px dashed var(--teal)}
+  .auth-whats{display:none;margin-top:12px;background:#25d366;color:#06351d;font-weight:900;text-align:center;text-decoration:none;border-radius:16px;padding:16px 14px;box-shadow:0 12px 26px rgba(37,211,102,.35)}
+  .auth-whats.show{display:block}
+  .auth-whats:active{transform:scale(.98)}
   .link-btn{background:none; border:none; color:var(--violet); font:inherit; font-weight:900; font-size:.92rem; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:6px; min-height:36px}
   .auth-switch{text-align:center; color:var(--muted); font-weight:700; font-size:.92rem}
   .user-chip{display:none; align-items:center; gap:7px; background:rgba(15,181,163,.12); border:2px solid var(--teal); border-radius:999px; padding:3px 4px 3px 10px; font-weight:900; font-size:.84rem}
@@ -907,6 +910,7 @@
     </div>
 
     <div class="auth-alert" id="authAlert" role="alert" aria-live="polite"></div>
+    <a class="auth-whats" id="authWhats" href="https://wa.me/5527997086521" target="_blank" rel="noopener">💬 Pedir liberação no WhatsApp<br>(27) 99708-6521</a>
 
     <!-- LOGIN -->
     <form class="auth-form" id="loginForm" novalidate>
@@ -2175,10 +2179,20 @@
     if (msg){ err.textContent = msg; err.classList.add("show"); inp.setAttribute("aria-invalid","true"); }
     else { err.textContent = ""; err.classList.remove("show"); inp.removeAttribute("aria-invalid"); }
   }
-  function showAuthAlert(msg, kind){
+  function authWhatsShow(name, email){
+    var a = $("authWhats"); if (!a) return;
+    var txt = "Olá! Criei minha conta no FalaAí (Luna) e estou aguardando liberação. Pode liberar meu acesso?";
+    if (name) txt += "\nNome: " + name;
+    if (email) txt += "\nE-mail: " + email;
+    a.href = "https://wa.me/5527997086521?text=" + encodeURIComponent(txt);
+    a.classList.add("show");
+  }
+  function authWhatsHide(){ var a = $("authWhats"); if (a) a.classList.remove("show"); }
+  function showAuthAlert(msg, kind, whats){
     var a = $("authAlert"); if (!a) return;
-    if (!msg){ a.textContent=""; a.className="auth-alert"; return; }
+    if (!msg){ a.textContent=""; a.className="auth-alert"; authWhatsHide(); return; }
     a.textContent = msg; a.className = "auth-alert show " + (kind||"error");
+    if (whats) authWhatsShow(whats.name || "", whats.email || ""); else authWhatsHide();
   }
   function bytesToHex(buf){
     var b = new Uint8Array(buf); var s = "";
@@ -2397,7 +2411,7 @@
           if (j.pending) {
             if (btn) btn.disabled = false;
             $("signupPass").value = ""; $("signupPass2").value = ""; updateStrength();
-            showAuthAlert(j.message || "Conta criada! Agora é só aguardar a equipe liberar seu acesso. Depois é só entrar com seu e-mail e senha.", "info");
+            showAuthAlert(j.message || "Conta criada! Agora é só aguardar a equipe liberar seu acesso. Depois é só entrar com seu e-mail e senha.", "info", {name:name, email:email});
             return;
           }
           apiSetToken(j.token); apiApplyProgress(j.progress); finishSignup();
@@ -2449,7 +2463,7 @@
           if (err && err.status === 403) {
             if (btn) btn.disabled = false;
             apiSetToken(null);
-            showAuthAlert(err.message);
+            showAuthAlert(err.message, "info", {email:email});
             return;
           }
           if (err && err.status === 401 && accounts[email]) {
@@ -2460,7 +2474,7 @@
               if (hash !== acct.hash) { localLogin(); return; }
               apiCall("/api/register", { name: acct.name, email: email, password: pw, gender: acct.gender || null }).then(function (j) {
                 if (btn) btn.disabled = false;
-                if (j.pending) { showAuthAlert(j.message || "Sua conta foi enviada e está aguardando a equipe liberar.", "info"); return; }
+                if (j.pending) { showAuthAlert(j.message || "Sua conta foi enviada e está aguardando a equipe liberar.", "info", {name:acct.name, email:email}); return; }
                 apiSetToken(j.token); enterApp(j.user.name, email, j.user.gender, {greet:true}); apiApplyProgress(j.progress);
               }).catch(function (e2) {
                 if (btn) btn.disabled = false;
