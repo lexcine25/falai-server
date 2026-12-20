@@ -2116,7 +2116,7 @@
      (file://), cai na conta só neste aparelho. Conta local antiga da
      web continua entrando: se o servidor recusar e houver conta local
      com a mesma senha, entra local e tenta registrar no servidor. */
-  var API_BASE = (location.protocol === "http:" || location.protocol === "https:") ? "" : null;
+  var API_BASE = (location.protocol === "http:" || location.protocol === "https:") ? "" : "https://web-production-feb36d4b.up.railway.app"; /* APK: cadastro/login SEMPRE no servidor p/ aparecer no painel */
   var apiToken = null;
   try { apiToken = localStorage.getItem("falai_token"); } catch (e) {}
   var apiSaveTimer = null;
@@ -2126,7 +2126,7 @@
     return h;
   }
   function apiCall(path, body) {
-    if (API_BASE === null) return Promise.reject(new Error("sem servidor"));
+    
     return fetch(API_BASE + path, {
       method: body ? "POST" : "GET",
       headers: apiHeaders(),
@@ -2184,7 +2184,7 @@
       gender: state.gender || null };
   }
   function apiSaveProgress() {
-    if (API_BASE === null || !apiToken) return;
+    if (!apiToken) return;
     clearTimeout(apiSaveTimer);
     apiSaveTimer = setTimeout(function () {
       apiCall("/api/progress", { progress: apiProgressPayload() }).catch(function () {});
@@ -2354,7 +2354,7 @@
   }
   function doLogout(){
     try { stopListenTurns(); } catch(e){}
-    if (API_BASE !== null && apiToken) apiCall("/api/logout").catch(function(){});
+    if (apiToken) apiCall("/api/logout").catch(function(){});
     apiSetToken(null);
     currentUser = null;
     saveProgressLocal(); /* sair não apaga a conta nem o progresso: fica salvo neste aparelho */
@@ -2409,7 +2409,7 @@
       ok = mark("signupName","err-signupName", name.length < 2, "Digite seu nome (pelo menos 2 letras) para a Luna te chamar direitinho.") && ok;
       ok = mark("signupGender","err-signupGender", gender !== "male" && gender !== "female", "Escolha se você é menina ou menino, para a Luna falar certo com você.") && ok;
       ok = mark("signupEmail","err-signupEmail", !EMAIL_RE.test(email), "Digite um e-mail válido, no formato voce@exemplo.com.") && ok;
-      if (ok && accounts[email]){ setFieldError("signupEmail","err-signupEmail","Este e-mail já tem uma conta. Tente entrar."); firstBad = $("signupEmail"); ok = false; }
+      /* conta local antiga nao bloqueia: servidor decide e painel ve */
       var pwMsg = "";
       if (!passwordValid(pw)){ var c = passwordChecks(pw); if (!c.len) pwMsg = "A senha precisa de pelo menos 8 caracteres."; else if (!c.upper) pwMsg = "Falta uma letra maiúscula na senha (ex.: A, B, C)."; else if (!c.lower) pwMsg = "Falta uma letra minúscula na senha (ex.: a, b, c)."; else if (!c.num) pwMsg = "Falta um número na senha (ex.: 1, 2, 3)."; }
       ok = mark("signupPass","err-signupPass", !!pwMsg, pwMsg) && ok;
@@ -2424,7 +2424,7 @@
         toast(genderize("Conta criada! Bem-vindo(a), " + firstNameOf(name) + "!"));
 
       }
-      if (API_BASE !== null) {
+      if (true) {
         apiCall("/api/register", { name: name, email: email, password: pw, gender: gender }).then(function (j) {
           if (j.pending) {
             if (btn) btn.disabled = false;
@@ -2468,7 +2468,7 @@
 
         });
       }
-      if (API_BASE !== null) {
+      if (true) {
         apiCall("/api/login", { email: email, password: pw }).then(function (j) {
           if (btn) btn.disabled = false;
           apiSetToken(j.token);
@@ -8968,7 +8968,7 @@ function mathAnswerSpeech(q){
 
   /* Restaura a conta salva neste aparelho (contas e progresso no localStorage) */
   (function restoreSession(){
-    if (API_BASE !== null && apiToken) {
+    if (apiToken) {
       apiCall("/api/me").then(function (j) {
         enterApp(j.user.name, j.user.email, j.user.gender); apiApplyProgress(j.progress);
       }).catch(function () {

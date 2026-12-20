@@ -153,7 +153,7 @@ function login(){
 }
 function refresh(){
   var jobs = Object.keys(APPS).filter(function(a){ return tokens[a]; }).map(function(app){
-    return api(app, "/api/admin/users").then(function(j){
+    return api(app, "/api/admin/users?t=" + Date.now()).then(function(j){
       return j.users.map(function(u){ u.app = app; return u; });
     });
   });
@@ -166,7 +166,7 @@ function refresh(){
     });
     users.sort(function(a,b){ return String(b.createdAt||"").localeCompare(String(a.createdAt||"")); });
     render();
-    if (errs.length) msg("Alguma lista não carregou:\n" + errs.join("\n"));
+    if (errs.length) { msg("Alguma lista não carregou:\n" + errs.join("\n") + "\nSe pedir entrar de novo, sai e entra no painel."); if (!users.length && errs.join(" ").indexOf("Entre no painel")>=0){ tokens={}; saveTokens(); $("panel").classList.add("hidden"); $("loginCard").classList.remove("hidden"); } }
   });
 }
 function statusLabel(s){
@@ -260,6 +260,7 @@ $("changeBtn").addEventListener("click", function(){
     msg((allOk ? "Senha do painel trocada nos dois! 🔐\n" : "Troca incompleta:\n") + lines.join("\n"), allOk);
   });
 });
+setInterval(function(){ if (Object.keys(tokens).some(function(a){ return tokens[a]; }) && !document.hidden) refresh(); }, 15000); /* cadastro novo aparece sozinho */
 if (Object.keys(tokens).some(function(a){ return tokens[a]; })) {
   $("loginCard").classList.add("hidden"); $("panel").classList.remove("hidden"); refresh();
 }
