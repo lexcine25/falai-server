@@ -1232,7 +1232,7 @@
             <button type="button" class="btn btn-primary" id="voiceTestBtn">▶ Ouvir teste da Luna</button>
             <button type="button" class="btn btn-ghost" id="voiceAutoBtn" disabled>Voz fixa ativada ✓</button>
           </div>
-          <p class="voice-note" id="voiceNote">Voz fixa da Luna em português, inglês, espanhol, francês e italiano — a mesma pessoa falando tudo, sem trocar no meio. <small>FalaAí v4.8 build lembrete-5min-1 · escuta em todas as páginas · resposta rápida</small></p>
+          <p class="voice-note" id="voiceNote">Voz fixa da Luna em português, inglês, espanhol, francês e italiano — a mesma pessoa falando tudo, sem trocar no meio. <small>FalaAí v4.8 build espera-completa-1 · escuta em todas as páginas · resposta rápida</small></p>
         </div>
 
         <div class="card">
@@ -2673,7 +2673,7 @@
     if (note) note.innerHTML = (leo
       ? "O Léo fala sempre com a <strong>mesma voz masculina fixa</strong> em português e nos idiomas de estudo — sem trocar no meio da conversa."
       : "A Luna fala sempre com a <strong>mesma voz feminina fixa</strong> em português e nos idiomas de estudo — sem trocar no meio da conversa.")
-      + " <small>FalaAí v4.8 build lembrete-5min-1 · escuta em todas as páginas · resposta rápida</small>";
+      + " <small>FalaAí v4.8 build espera-completa-1 · escuta em todas as páginas · resposta rápida</small>";
   }
   function getVoiceForLang(lang){
     var prefix = (lang||"").toLowerCase().replace("_","-").slice(0,2);
@@ -3258,7 +3258,7 @@
         if (turn.stopped || turn.delivered) return;
         var p = (turn.lastPartial || "").trim();
         if (p) deliver(p);
-      }, ms || 1100);
+      }, (function(){ var w=(turn.lastPartial||'').trim().split(/\s+/).filter(Boolean).length; return w<=2?1300:(w<=5?2100:3000); })()); /* espera-completa: curta logo, grande completa */
     }
     function block(reason){
       finish();
@@ -3296,7 +3296,7 @@
       armTimeout();
       try {
         if (window.AndroidSpeech && window.AndroidSpeech.isAvailable && window.AndroidSpeech.isAvailable()){
-          nativeListenCb = {onResult:function(t, a){ deliver(t, a); }, onState:onState, onPartial:function(t){ turn.spoke = true; turn.lastPartial = t || ""; armPartialSettle(1100); if (onPartial) onPartial(t); /* v4.0: parcial julgada rápido */ }, onSpoke:function(){ turn.spoke = true; }, onEnd:function(){ armPartialSettle(700); } /* v4.0 */, onSpokeNotUnderstood:onSpokeNotUnderstood, onBlocked:onBlocked, auto:auto, quiet:quiet, maxSilent:maxSilent, turn:turn, lang:turn.lang};
+          nativeListenCb = {onResult:function(t, a){ deliver(t, a); }, onState:onState, onPartial:function(t){ turn.spoke = true; turn.lastPartial = t || ""; armPartialSettle(2600); if (onPartial) onPartial(t); /* v4.0: parcial julgada rápido */ }, onSpoke:function(){ turn.spoke = true; }, onEnd:function(){ armPartialSettle(700); } /* v4.0 */, onSpokeNotUnderstood:onSpokeNotUnderstood, onBlocked:onBlocked, auto:auto, quiet:quiet, maxSilent:maxSilent, turn:turn, lang:turn.lang};
           setState(true);
           /* v4.0 — silêncio curto nos modos de resposta (confirma logo);
              conversa livre/matemática pedem fastAnswer:false. */
@@ -3323,7 +3323,7 @@
           var res = e.results[i];
           if (res.isFinal){ deliver(res[0].transcript || ""); return; }
           turn.spoke = true; /* v3.7: parcial = a pessoa está falando */
-          turn.lastPartial = res[0].transcript || ""; armPartialSettle(1100); /* v4.0: parcial julgada rápido se o final não chegar */
+          turn.lastPartial = res[0].transcript || ""; armPartialSettle(2600); /* v4.0: parcial julgada rápido se o final não chegar */
           if (onPartial) onPartial(res[0].transcript || "");
         }
       };
@@ -9177,7 +9177,7 @@ function mathAnswerSpeech(q){
     if (Ambient.partialTimer) clearTimeout(Ambient.partialTimer);
     Ambient.partialTimer = setTimeout(function(){
       if (Ambient.active && Ambient.route === 'native' && Ambient.partial) ambientDeliver(Ambient.partial);
-    }, 1100);
+    }, (Ambient.partial.trim().split(/\s+/).filter(Boolean).length<=2?1400:2800));
   }
   function ambientNativeResult(txt){
     txt = String(txt || '').trim() || Ambient.partial;
@@ -9190,7 +9190,7 @@ function mathAnswerSpeech(q){
       if (!Ambient.active || Ambient.route !== 'native') return;
       if (Ambient.partial) ambientDeliver(Ambient.partial);
       else { ambientStopRecognition(false); ambientRestart(500); }
-    }, 700);
+    }, 1800);
   }
   function ambientNativeError(reason){
     if (Ambient.partial && (reason === 'nomatch' || reason === 'timeout' || reason === 'cancelled' || reason === 'client')){
@@ -9288,7 +9288,7 @@ function mathAnswerSpeech(q){
           loudFrames++; lastLoud = now;
           if (loudFrames >= 2 && !spokeAt){ spokeAt = now; ambientSetUI('hearing','Estou te ouvindo... pode falar!'); }
         }
-        if (spokeAt && now - lastLoud > 750 && now - startedAt > 900) finish(true);
+        if (spokeAt && now - lastLoud > ((lastLoud-spokeAt)<1500?1400:2400) && now - startedAt > 900) finish(true);
         else if (!spokeAt && now - startedAt > 18000) finish(false);
         else if (now - startedAt > 30000) finish(!!spokeAt);
       }, 100);
@@ -9513,7 +9513,7 @@ function mathAnswerSpeech(q){
 /* Hora certa falada: responde a hora de verdade do aparelho, em
    qualquer tela/conversa, sem depender da IA (que nao sabe a hora). */
   function isHoraPergunta(t){
-  return /\b(que horas sao|que hora e|que horas e|quantas horas sao|sao que horas|qual e a hora|qual a hora|me fala a hora|me diz a hora|me conta a hora|fala a hora|diz a hora|hora certa|que horario e|qual o horario|horas agora|what time is it|tell me the time|current time|que hora es|quelle heure|che ora|che ore sono)\b/.test(t||'');
+  return /\b(que horas sao|que hora e|que horas e|quantas horas sao|sao que horas|qual e a hora|qual a hora|me fala a hora|me diz a hora|me conta a hora|fala a hora|diz a hora|hora certa|que horario e|qual o horario|horas agora|what time is it|tell me the time|current time|que hora es|quelle heure|che ora|che ore sono|que dia e hoje|qual e o dia|qual o dia|dia da semana|qual e a data|qual a data|data de hoje|que data e hoje|what day is it|what is the date|todays date)\b/.test(t||'');
   }
   function horaCertaTexto(){
   var n=new Date(), h=n.getHours(), m=n.getMinutes();
@@ -9524,13 +9524,14 @@ function mathAnswerSpeech(q){
       if(partes[i].type==='minute') m=parseInt(partes[i].value,10);
     }
   }catch(e){}
-  if(m===0 && h===0) return 'Agora é meia-noite em ponto.';
-  if(m===0 && h===12) return 'Agora é meio-dia em ponto.';
+  var dataTxt=''; try{ dataTxt=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(n); }catch(e){} var hojeTxt=dataTxt?('Hoje é '+dataTxt+'. '):'';
+  if(m===0 && h===0) return hojeTxt+'Agora é meia-noite em ponto.';
+  if(m===0 && h===12) return hojeTxt+'Agora é meio-dia em ponto.';
   var periodo = h<6 ? 'da madrugada' : h<12 ? 'da manhã' : h<18 ? 'da tarde' : 'da noite';
   var h12=h%12; if(h12===0) h12=12;
   var horaTxt=h12+(h12===1?' hora':' horas');
   var minTxt = m===0 ? ' em ponto' : (m===1 ? ' e um minuto' : ' e '+m+' minutos');
-  return (h12===1?'Agora é ':'Agora são ')+horaTxt+minTxt+' '+periodo+'.';
+  return hojeTxt+(h12===1?'Agora é ':'Agora são ')+horaTxt+minTxt+' '+periodo+'.';
   }
 
   function ambientHandle(text){
