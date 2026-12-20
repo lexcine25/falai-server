@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel do Alex — Contas Luna e Bara</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#06231a;color:#eafff3}
+  header{position:sticky;top:0;background:rgba(4,32,24,.96);padding:16px;border-bottom:1px solid #1d5c46;z-index:5}
+  h1{margin:0;font-size:24px} .sub{color:#a9d8c2;margin-top:4px;font-size:14px}
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .card{background:#0a3527;border:1px solid #1d5c46;border-radius:18px;padding:18px;margin:14px 0}
+  label{display:block;font-weight:800;margin:12px 0 6px}
+  input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #2b7a5c;background:#041f16;color:#fff;font-size:16px}
+  button{border:0;border-radius:12px;padding:12px 16px;font-weight:900;font-size:15px;cursor:pointer}
+  button:active{transform:scale(.98)} button:disabled{opacity:.55}
+  .primary{background:#2ee59d;color:#03231a;width:100%;margin-top:16px;padding:16px}
+  .ghost{background:#123f30;color:#c9f5df;border:1px solid #2b7a5c}
+  .approve{background:#2ee59d;color:#03231a}.block{background:#ffb020;color:#2a1a00}.pendingBtn{background:#315f4e;color:#fff}.del{background:#e5484d;color:#fff}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{flex:1;min-width:100px}
+  .tabs button.on{background:#2ee59d;color:#03231a}
+  .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.count{background:#0a3527;border:1px solid #1d5c46;border-radius:16px;padding:14px;text-align:center}
+  .count b{font-size:28px;display:block}.count span{color:#a9d8c2;font-size:13px}
+  .user{background:#0a3527;border:1px solid #1d5c46;border-radius:18px;padding:16px;margin:12px 0}
+  .user h3{margin:0 0 4px;font-size:19px}.email{color:#a9d8c2;word-break:break-all}
+  .meta{color:#a9d8c2;font-size:13px;margin:8px 0;line-height:1.5}
+  .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900;vertical-align:middle;margin-left:6px}
+  .b-pending{background:#ffb020;color:#2a1a00}.b-approved{background:#2ee59d;color:#03231a}.b-blocked{background:#e5484d;color:#fff}
+  .app{font-weight:900;color:#ffd166}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1;min-width:120px}
+  #msg{white-space:pre-wrap;border-radius:14px;padding:12px;margin:12px 0;display:none;font-weight:700}
+  #msg.show{display:block}#msg.ok{background:#0d4d33;border:1px solid #2ee59d}#msg.err{background:#4d1719;border:1px solid #e5484d}
+  .hidden{display:none!important}.small{font-size:13px;color:#a9d8c2;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔐 Painel do Alex</h1>
+  <div class="sub">Contas da Luna e da Bara — liberar, bloquear e administrar</div>
+</header>
+<main>
+  <div id="msg" role="alert"></div>
+
+  <section id="loginCard" class="card">
+    <h2 style="margin-top:0">Entrar no painel</h2>
+    <p class="small">Só você entra aqui, Alex. Digita o código do painel que a Muse te passou.</p>
+    <label for="code">Código do painel</label>
+    <input id="code" type="password" autocomplete="current-password" placeholder="Seu código">
+    <button id="loginBtn" class="primary" type="button">Entrar</button>
+  </section>
+
+  <section id="panel" class="hidden">
+    <div class="counts">
+      <div class="count"><b id="cPending">0</b><span>⏳ Aguardando liberar</span></div>
+      <div class="count"><b id="cApproved">0</b><span>✅ Liberadas</span></div>
+      <div class="count"><b id="cBlocked">0</b><span>⛔ Bloqueadas</span></div>
+    </div>
+
+    <div class="tabs" id="appTabs">
+      <button type="button" data-app="all" class="ghost on">Todas</button>
+      <button type="button" data-app="bara" class="ghost">🦫 Bara</button>
+      <button type="button" data-app="luna" class="ghost">🦉 Luna</button>
+    </div>
+    <div class="tabs" id="statusTabs">
+      <button type="button" data-status="pending" class="ghost on">⏳ Aguardando</button>
+      <button type="button" data-status="approved" class="ghost">✅ Liberadas</button>
+      <button type="button" data-status="blocked" class="ghost">⛔ Bloqueadas</button>
+      <button type="button" data-status="all" class="ghost">Todas</button>
+    </div>
+
+    <label for="search">Procurar por nome ou e-mail</label>
+    <input id="search" type="search" placeholder="Digita aqui…">
+    <div class="row" style="margin-top:12px">
+      <button id="refreshBtn" class="ghost" type="button">🔄 Atualizar lista</button>
+      <button id="logoutBtn" class="ghost" type="button">Sair do painel</button>
+    </div>
+
+    <div id="list"></div>
+
+    <section class="card">
+      <h2 style="margin-top:0">Trocar a senha do painel</h2>
+      <p class="small">Troca nos dois servidores (Bara e Luna) de uma vez. A nova senha precisa de pelo menos 8 caracteres, com maiúscula, minúscula e número.</p>
+      <label for="curPass">Código/senha atual</label>
+      <input id="curPass" type="password" autocomplete="current-password">
+      <label for="newPass">Nova senha do painel</label>
+      <input id="newPass" type="password" autocomplete="new-password">
+      <button id="changeBtn" class="primary" type="button">Trocar senha</button>
+    </section>
+  </section>
+</main>
+<script>
+"use strict";
+var APPS = {
+  bara: { label: "🦫 Bara", base: "https://bara-server-production-29e04c98.up.railway.app" },
+  luna: { label: "🦉 Luna", base: "https://web-production-feb36d4b.up.railway.app" }
+};
+var tokens = {};
+try { tokens = JSON.parse(sessionStorage.getItem("painel_tokens") || "{}"); } catch (e) { tokens = {}; }
+var users = [];
+var appFilter = "all", statusFilter = "pending";
+function $(id){ return document.getElementById(id); }
+function msg(text, ok){
+  var m = $("msg"); m.textContent = text || "";
+  m.className = text ? ("show " + (ok ? "ok" : "err")) : "";
+  if (text) window.scrollTo(0,0);
+}
+function saveTokens(){ try { sessionStorage.setItem("painel_tokens", JSON.stringify(tokens)); } catch(e){} }
+function api(app, path, body){
+  return fetch(APPS[app].base + path, {
+    method: body ? "POST" : "GET",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (tokens[app] || "") },
+    body: body ? JSON.stringify(body) : undefined
+  }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      if (!r.ok) throw new Error(j.error || ("Erro " + r.status));
+      return j;
+    });
+  });
+}
+function login(){
+  var code = $("code").value.trim();
+  if (!code) { msg("Digita o código do painel."); return; }
+  var btn = $("loginBtn"); btn.disabled = true; btn.textContent = "Entrando…";
+  var jobs = Object.keys(APPS).map(function(app){
+    return fetch(APPS[app].base + "/api/admin/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code })
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){
+        if (!r.ok) throw new Error(APPS[app].label + ": " + (j.error || r.status));
+        tokens[app] = j.token;
+      });
+    });
+  });
+  Promise.allSettled(jobs).then(function(results){
+    btn.disabled = false; btn.textContent = "Entrar";
+    var okApps = Object.keys(tokens).filter(function(a){ return tokens[a]; });
+    if (!okApps.length) {
+      msg(results.map(function(r){ return r.status === "rejected" ? r.reason.message : ""; }).join("\n") || "Não consegui entrar.");
+      return;
+    }
+    saveTokens(); $("code").value = "";
+    $("loginCard").classList.add("hidden"); $("panel").classList.remove("hidden");
+    var failed = results.filter(function(r){ return r.status === "rejected"; });
+    msg(failed.length ? ("Entrei, mas um servidor recusou:\n" + failed.map(function(r){ return r.reason.message; }).join("\n")) : "Olá, Alex! Painel aberto. ✅", !failed.length);
+    refresh();
+  });
+}
+function refresh(){
+  var jobs = Object.keys(APPS).filter(function(a){ return tokens[a]; }).map(function(app){
+    return api(app, "/api/admin/users").then(function(j){
+      return j.users.map(function(u){ u.app = app; return u; });
+    });
+  });
+  Promise.allSettled(jobs).then(function(results){
+    users = [];
+    var errs = [];
+    results.forEach(function(r){
+      if (r.status === "fulfilled") users = users.concat(r.value);
+      else errs.push(r.reason.message);
+    });
+    users.sort(function(a,b){ return String(b.createdAt||"").localeCompare(String(a.createdAt||"")); });
+    render();
+    if (errs.length) msg("Alguma lista não carregou:\n" + errs.join("\n"));
+  });
+}
+function statusLabel(s){
+  return s === "approved" ? "✅ Liberada" : s === "blocked" ? "⛔ Bloqueada" : "⏳ Aguardando liberar";
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+function render(){
+  $("cPending").textContent = users.filter(function(u){ return u.status === "pending"; }).length;
+  $("cApproved").textContent = users.filter(function(u){ return u.status === "approved"; }).length;
+  $("cBlocked").textContent = users.filter(function(u){ return u.status === "blocked"; }).length;
+  var q = $("search").value.trim().toLowerCase();
+  var list = users.filter(function(u){
+    if (appFilter !== "all" && u.app !== appFilter) return false;
+    if (statusFilter !== "all" && u.status !== statusFilter) return false;
+    if (q && (u.name + " " + u.email).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  if (!list.length) {
+    $("list").innerHTML = '<div class="card">Nenhuma conta aqui. 🎉</div>';
+    return;
+  }
+  $("list").innerHTML = list.map(function(u){
+    var when = u.createdAt ? new Date(u.createdAt).toLocaleString("pt-BR") : "";
+    return '<article class="user">' +
+      '<div class="app">' + APPS[u.app].label + '</div>' +
+      '<h3>' + esc(u.name) + '<span class="badge b-' + u.status + '">' + statusLabel(u.status) + '</span></h3>' +
+      '<div class="email">' + esc(u.email) + '</div>' +
+      '<div class="meta">Conta criada em ' + esc(when) + ' · ⭐ ' + (u.xp||0) + ' XP · 🪙 ' + (u.coins||0) + ' moedas</div>' +
+      '<div class="actions">' +
+        (u.status !== "approved" ? '<button class="approve" data-act="approved" data-app="' + u.app + '" data-email="' + esc(u.email) + '">✅ Liberar</button>' : "") +
+        (u.status !== "blocked" ? '<button class="block" data-act="blocked" data-app="' + u.app + '" data-email="' + esc(u.email) + '">⛔ Bloquear</button>' : "") +
+        (u.status !== "pending" ? '<button class="pendingBtn" data-act="pending" data-app="' + u.app + '" data-email="' + esc(u.email) + '">⏳ Voltar p/ aguardando</button>' : "") +
+        '<button class="del" data-act="delete" data-app="' + u.app + '" data-email="' + esc(u.email) + '" data-name="' + esc(u.name) + '">🗑️ Excluir</button>' +
+      '</div></article>';
+  }).join("");
+}
+$("list").addEventListener("click", function(ev){
+  var b = ev.target.closest("button[data-act]"); if (!b) return;
+  var app = b.getAttribute("data-app"), email = b.getAttribute("data-email"), act = b.getAttribute("data-act");
+  if (act === "delete" && !confirm("Excluir a conta de " + b.getAttribute("data-name") + " (" + email + ") na " + APPS[app].label + "? Isso apaga a conta e o progresso.")) return;
+  b.disabled = true; b.textContent = "Fazendo…";
+  var job = act === "delete"
+    ? api(app, "/api/admin/users/delete", { email: email })
+    : api(app, "/api/admin/users/status", { email: email, status: act });
+  job.then(function(){
+    msg(act === "approved" ? "✅ Conta liberada: " + email :
+        act === "blocked" ? "⛔ Conta bloqueada: " + email :
+        act === "delete" ? "🗑️ Conta excluída: " + email :
+        "⏳ Conta voltou para aguardando: " + email, true);
+    refresh();
+  }).catch(function(e){ b.disabled = false; msg(e.message); });
+});
+function tabs(id, attr, set){
+  $(id).addEventListener("click", function(ev){
+    var b = ev.target.closest("button"); if (!b) return;
+    Array.prototype.forEach.call($(id).querySelectorAll("button"), function(x){ x.classList.remove("on"); });
+    b.classList.add("on"); set(b.getAttribute(attr)); render();
+  });
+}
+tabs("appTabs", "data-app", function(v){ appFilter = v; });
+tabs("statusTabs", "data-status", function(v){ statusFilter = v; });
+$("search").addEventListener("input", render);
+$("loginBtn").addEventListener("click", login);
+$("code").addEventListener("keydown", function(e){ if (e.key === "Enter") login(); });
+$("refreshBtn").addEventListener("click", function(){ msg("Atualizando…", true); refresh(); });
+$("logoutBtn").addEventListener("click", function(){
+  Object.keys(APPS).forEach(function(app){ if (tokens[app]) api(app, "/api/admin/logout", {}).catch(function(){}); });
+  tokens = {}; saveTokens();
+  $("panel").classList.add("hidden"); $("loginCard").classList.remove("hidden");
+  msg("Você saiu do painel. 👋", true);
+});
+$("changeBtn").addEventListener("click", function(){
+  var cur = $("curPass").value, next = $("newPass").value;
+  if (!cur || !next) { msg("Preenche a senha atual e a nova."); return; }
+  var btn = $("changeBtn"); btn.disabled = true; btn.textContent = "Trocando…";
+  var jobs = Object.keys(APPS).filter(function(a){ return tokens[a]; }).map(function(app){
+    return api(app, "/api/admin/password", { current: cur, next: next })
+      .then(function(){ return APPS[app].label + " ✅"; });
+  });
+  Promise.allSettled(jobs).then(function(results){
+    btn.disabled = false; btn.textContent = "Trocar senha";
+    var lines = results.map(function(r){ return r.status === "fulfilled" ? r.value : ("❌ " + r.reason.message); });
+    var allOk = results.every(function(r){ return r.status === "fulfilled"; });
+    if (allOk) { $("curPass").value = ""; $("newPass").value = ""; }
+    msg((allOk ? "Senha do painel trocada nos dois! 🔐\n" : "Troca incompleta:\n") + lines.join("\n"), allOk);
+  });
+});
+if (Object.keys(tokens).some(function(a){ return tokens[a]; })) {
+  $("loginCard").classList.add("hidden"); $("panel").classList.remove("hidden"); refresh();
+}
+</script>
+</body>
+</html>

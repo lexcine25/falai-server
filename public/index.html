@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>FalaAí — Luna v4.0</title>
+<title>FalaAí — Luna v4.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
@@ -851,7 +851,16 @@
   body.tv .ambient-title{font-size:22px} body.tv .ambient-sub{font-size:18px}
   .ambient-bar.keyboard{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}
   .ambient-bar.single-mic-hidden{display:none!important}
-  body.auth-locked .ambient-bar{z-index:120;bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px)}
+  /* v4.2 — Entrada sem cobrir: na tela de login/cadastro a barra larga
+     cobria o fim do formulário ("Ainda não tem conta?"). Aqui ela vira
+     só um botão redondo de microfone no canto inferior direito, sem
+     texto, e o cartão ganha espaço embaixo para rolar até o fim sem
+     nada por cima. Um microfone só, escuta continua na entrada. */
+  body.auth-locked .ambient-bar{z-index:120;left:auto;right:14px;width:auto;max-width:none;margin:0;padding:6px;border-radius:999px;bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px)}
+  body.auth-locked .ambient-copy{display:none}
+  body.auth-locked .ambient-btn{width:52px;height:52px;min-width:52px;font-size:24px}
+  body.auth-locked .auth-gate{padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 96px)}
+  body.auth-locked .luna-caption{bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 84px)!important;right:84px}
   /* Luna flutuante e legenda acima da barra de escuta, sem cobrir o microfone */
   .luna-float{bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 172px)!important}
   .luna-reopen{bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 172px)!important}
@@ -1188,7 +1197,7 @@
             <button type="button" class="btn btn-primary" id="voiceTestBtn">▶ Ouvir teste da Luna</button>
             <button type="button" class="btn btn-ghost" id="voiceAutoBtn" disabled>Voz fixa ativada ✓</button>
           </div>
-          <p class="voice-note" id="voiceNote">Voz fixa da Luna em português, inglês, espanhol, francês e italiano — a mesma pessoa falando tudo, sem trocar no meio. <small>FalaAí v4.0 · escuta em todas as páginas · resposta rápida</small></p>
+          <p class="voice-note" id="voiceNote">Voz fixa da Luna em português, inglês, espanhol, francês e italiano — a mesma pessoa falando tudo, sem trocar no meio. <small>FalaAí v4.2 build entrada-sem-cobrir-1 · escuta em todas as páginas · resposta rápida</small></p>
         </div>
 
         <div class="card">
@@ -2051,7 +2060,7 @@
       method: body ? "POST" : "GET",
       headers: apiHeaders(),
       body: body ? JSON.stringify(body) : undefined
-    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Erro no servidor"); return j; }); });
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || "Erro no servidor"); e.status = r.status; e.data = j; throw e; } return j; }); });
   }
   function apiSetToken(t) {
     apiToken = t || null;
@@ -2317,6 +2326,12 @@
       }
       if (API_BASE !== null) {
         apiCall("/api/register", { name: name, email: email, password: pw, gender: gender }).then(function (j) {
+          if (j.pending) {
+            if (btn) btn.disabled = false;
+            $("signupPass").value = ""; $("signupPass2").value = ""; updateStrength();
+            showAuthAlert(j.message || "Conta criada! Agora é só aguardar o Alex liberar seu acesso. Depois é só entrar com seu e-mail e senha.", "info");
+            return;
+          }
           apiSetToken(j.token); apiApplyProgress(j.progress); finishSignup();
         }).catch(function (err) {
           if (btn) btn.disabled = false;
@@ -2362,7 +2377,32 @@
           apiApplyProgress(j.progress);
           toast(genderize("Bem-vindo(a) de volta, " + firstNameOf(j.user.name) + "!"));
           if (state.lunaPT) speakPT("Olá de novo, " + firstNameOf(j.user.name) + "! Que bom te ver de novo. Vamos praticar?");
-        }).catch(function () { localLogin(); });
+        }).catch(function (err) {
+          if (err && err.status === 403) {
+            if (btn) btn.disabled = false;
+            apiSetToken(null);
+            showAuthAlert(err.message);
+            return;
+          }
+          if (err && err.status === 401 && accounts[email]) {
+            /* Conta local antiga ainda sem conta no servidor: cadastra
+               no servidor (nasce aguardando liberação do Alex). */
+            var acct = accounts[email];
+            hashPassword(acct.salt, pw).then(function (hash) {
+              if (hash !== acct.hash) { localLogin(); return; }
+              apiCall("/api/register", { name: acct.name, email: email, password: pw, gender: acct.gender || null }).then(function (j) {
+                if (btn) btn.disabled = false;
+                if (j.pending) { showAuthAlert(j.message || "Sua conta foi enviada e está aguardando o Alex liberar.", "info"); return; }
+                apiSetToken(j.token); enterApp(j.user.name, email, j.user.gender); apiApplyProgress(j.progress);
+              }).catch(function (e2) {
+                if (btn) btn.disabled = false;
+                showAuthAlert(e2.message || "Não consegui enviar sua conta para liberação.");
+              });
+            });
+            return;
+          }
+          localLogin();
+        });
         return;
       }
       localLogin();
@@ -2565,7 +2605,7 @@
     if (note) note.innerHTML = (leo
       ? "O Léo fala sempre com a <strong>mesma voz masculina fixa</strong> em português e nos idiomas de estudo — sem trocar no meio da conversa."
       : "A Luna fala sempre com a <strong>mesma voz feminina fixa</strong> em português e nos idiomas de estudo — sem trocar no meio da conversa.")
-      + " <small>FalaAí v4.0 · escuta em todas as páginas · resposta rápida</small>";
+      + " <small>FalaAí v4.2 build entrada-sem-cobrir-1 · escuta em todas as páginas · resposta rápida</small>";
   }
   function getVoiceForLang(lang){
     var prefix = (lang||"").toLowerCase().replace("_","-").slice(0,2);
@@ -2750,7 +2790,7 @@
       var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
       var to = setTimeout(function(){ if (ctrl) try { ctrl.abort(); } catch(e){} }, 12000);
       return fetch(LUNA_API_BASE + "/api/voz", { method:"POST",
-        headers:{ "Content-Type":"application/json" },
+        headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + (apiToken || "") },
         body: JSON.stringify({ text:text, lang:lang || "pt-BR", rate:rate || voiceState.ptRate, persona:persona }),
         signal: ctrl ? ctrl.signal : undefined })
       .then(function(r){ clearTimeout(to); if (!r.ok) throw new Error("voz " + r.status); return r.blob(); })
@@ -5900,7 +5940,7 @@
       if (typeof fetch !== 'function'){ finish({ok:false, reason:'network'}); return; }
       var payload = {message:message, lang:curLang, spokenLang:spokenLang || null, history:(freeHistory || []).slice(0, -1).slice(-4), persona:(state && state.voicePersona) || 'luna', rate:voiceState.ptRate, userName:(typeof currentUser !== "undefined" && currentUser && currentUser.name ? firstNameOf(currentUser.name) : 'Alex'), heavy:!!(state && state.swear), gender:(state && state.gender) || null};
       try{
-        fetch(LUNA_API + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)})
+        fetch(LUNA_API + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + (apiToken || '')}, body:JSON.stringify(payload)})
         .then(function(r){ return r.json().then(function(j){ return {status:r.status, j:j}; }).catch(function(){ return {status:r.status, j:null}; }); })
         .then(function(res){
           if (res.status === 200 && res.j && (res.j.reply_pt || res.j.reply_lang)) finish({ok:true, reply_pt:res.j.reply_pt || res.j.reply_lang, reply_lang:res.j.reply_lang || res.j.reply_pt, correction:res.j.correction || null});
@@ -6939,7 +6979,7 @@ function mathAnswerSpeech(q){
       var finish = function(v){ if (done) return; done = true; clearTimeout(timer); resolve(v); };
       if (typeof fetch !== 'function'){ finish({ok:false, reason:'network'}); return; }
       try{
-        fetch(LUNA_API + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+        fetch(LUNA_API + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + (apiToken || '')}, body:JSON.stringify({
           message:'Resolva passo a passo, em português simples, este problema de matemática: ' + problem + '. Responda só com a explicação e o resultado final.',
           lang:'pt', spokenLang:'pt', history:[], persona:(state && state.voicePersona) || 'luna', rate:voiceState.ptRate, userName:(typeof currentUser !== "undefined" && currentUser && currentUser.name ? firstNameOf(currentUser.name) : 'Alex'), heavy:false, gender:(state && state.gender) || null})})
         .then(function(r){ return r.json().then(function(j){ return {status:r.status, j:j}; }).catch(function(){ return {status:r.status, j:null}; }); })
@@ -8853,7 +8893,7 @@ function mathAnswerSpeech(q){
       var b64 = String(reader.result || '').split(',')[1] || '';
       var ctrl = (window.AbortController ? new AbortController() : null);
       var timer = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 9000) : null;
-      fetch(LUNA_API_BASE + '/api/ouvir', { method:'POST', headers:{ 'Content-Type':'application/json' },
+      fetch(LUNA_API_BASE + '/api/ouvir', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + (apiToken || '') },
         body: JSON.stringify({ audio:b64, mime:blob.type || 'audio/webm', lang:'pt-BR' }),
         signal: ctrl ? ctrl.signal : undefined })
       .then(function(r){ if (timer) clearTimeout(timer); return r.json().catch(function(){ return { ok:false }; }); })
