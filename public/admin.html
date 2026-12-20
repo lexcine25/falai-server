@@ -45,9 +45,12 @@
 
   <section id="loginCard" class="card">
     <h2 style="margin-top:0">Entrar no painel</h2>
-    <p class="small">Só você entra aqui, Alex. Digita o código do painel que a Muse te passou.</p>
-    <label for="code">Código do painel</label>
-    <input id="code" type="password" autocomplete="current-password" placeholder="Seu código">
+    <p class="small">Só você entra aqui, Alex. Login <b>admin</b> e a sua senha do painel.</p>
+    <label for="user">Login</label>
+    <input id="user" type="text" autocomplete="username" value="admin" placeholder="admin">
+    <label for="pass">Senha</label>
+    <input id="pass" type="password" autocomplete="current-password" placeholder="Sua senha">
+    <button id="eyeBtn" class="ghost" type="button" style="margin-top:8px">👁 Mostrar senha</button>
     <button id="loginBtn" class="primary" type="button">Entrar</button>
   </section>
 
@@ -82,7 +85,7 @@
     <section class="card">
       <h2 style="margin-top:0">Trocar a senha do painel</h2>
       <p class="small">Troca nos dois servidores (Bara e Luna) de uma vez. A nova senha precisa de pelo menos 8 caracteres, com maiúscula, minúscula e número.</p>
-      <label for="curPass">Código/senha atual</label>
+      <label for="curPass">Senha atual</label>
       <input id="curPass" type="password" autocomplete="current-password">
       <label for="newPass">Nova senha do painel</label>
       <input id="newPass" type="password" autocomplete="new-password">
@@ -120,13 +123,13 @@ function api(app, path, body){
   });
 }
 function login(){
-  var code = $("code").value.trim();
-  if (!code) { msg("Digita o código do painel."); return; }
+  var user = $("user").value.trim(), pass = $("pass").value;
+  if (!user || !pass) { msg("Digita o login e a senha."); return; }
   var btn = $("loginBtn"); btn.disabled = true; btn.textContent = "Entrando…";
   var jobs = Object.keys(APPS).map(function(app){
     return fetch(APPS[app].base + "/api/admin/login", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: code })
+      body: JSON.stringify({ username: user, password: pass })
     }).then(function(r){
       return r.json().catch(function(){ return {}; }).then(function(j){
         if (!r.ok) throw new Error(APPS[app].label + ": " + (j.error || r.status));
@@ -141,7 +144,7 @@ function login(){
       msg(results.map(function(r){ return r.status === "rejected" ? r.reason.message : ""; }).join("\n") || "Não consegui entrar.");
       return;
     }
-    saveTokens(); $("code").value = "";
+    saveTokens(); $("pass").value = "";
     $("loginCard").classList.add("hidden"); $("panel").classList.remove("hidden");
     var failed = results.filter(function(r){ return r.status === "rejected"; });
     msg(failed.length ? ("Entrei, mas um servidor recusou:\n" + failed.map(function(r){ return r.reason.message; }).join("\n")) : "Olá, Alex! Painel aberto. ✅", !failed.length);
@@ -231,7 +234,9 @@ tabs("appTabs", "data-app", function(v){ appFilter = v; });
 tabs("statusTabs", "data-status", function(v){ statusFilter = v; });
 $("search").addEventListener("input", render);
 $("loginBtn").addEventListener("click", login);
-$("code").addEventListener("keydown", function(e){ if (e.key === "Enter") login(); });
+$("pass").addEventListener("keydown", function(e){ if (e.key === "Enter") login(); });
+$("user").addEventListener("keydown", function(e){ if (e.key === "Enter") login(); });
+$("eyeBtn").addEventListener("click", function(){ var p=$("pass"); p.type = p.type === "password" ? "text" : "password"; this.textContent = p.type === "password" ? "👁 Mostrar senha" : "🙈 Esconder senha"; });
 $("refreshBtn").addEventListener("click", function(){ msg("Atualizando…", true); refresh(); });
 $("logoutBtn").addEventListener("click", function(){
   Object.keys(APPS).forEach(function(app){ if (tokens[app]) api(app, "/api/admin/logout", {}).catch(function(){}); });
