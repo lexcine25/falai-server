@@ -234,7 +234,7 @@ const DEFAULT_PROGRESS = {
 };
 
 // ---------- Banco (JSON) ----------
-let db = { users: {}, sessions: {}, progress: {} };
+let db = { users: {}, sessions: {}, progress: {}, adminSessions: {}, adminLog: [] };
 let writeChain = Promise.resolve();
 
 function loadDb() {
@@ -245,10 +245,12 @@ function loadDb() {
       db.users = db.users || {};
       db.sessions = db.sessions || {};
       db.progress = db.progress || {};
+      db.adminSessions = db.adminSessions || {};
+      db.adminLog = db.adminLog || [];
     }
   } catch (e) {
     console.error("Não consegui ler o banco, começando vazio:", e.message);
-    db = { users: {}, sessions: {}, progress: {} };
+    db = { users: {}, sessions: {}, progress: {}, adminSessions: {}, adminLog: [] };
   }
 }
 
@@ -278,7 +280,7 @@ function firstName(full) {
 function publicUser(user) {
   return { name: user.name, email: user.email,
     gender: (user.gender === "female" || user.gender === "male") ? user.gender : null,
-    createdAt: user.createdAt };
+    createdAt: user.createdAt, status: statusOf(user) };
 }
 function validGender(g) { return (g === "female" || g === "male") ? g : null; }
 function clampStars(s) {
@@ -328,8 +330,59 @@ function authEmail(req) {
   const s = db.sessions[m[1]];
   if (!s) return null;
   if (Date.now() - s.createdAt > TOKEN_TTL_MS) { delete db.sessions[m[1]]; return null; }
+  if (!db.users[s.email] || statusOf(db.users[s.email]) !== "approved") { delete db.sessions[m[1]]; return null; }
   return s.email;
 }
+
+// ---------- Painel do Alex: liberar/bloquear contas ----------
+// Contas antigas (sem status) já nascem liberadas para ninguém ficar
+// de fora; conta NOVA nasce "pending" e só entra depois que o Alex
+// liberar no painel /admin. Bloquear revoga as sessões na hora.
+function statusOf(user) {
+  return user && (user.status === "pending" || user.status === "blocked") ? user.status : "approved";
+}
+const ADMIN_SALT_INICIAL = "e7187e23dc90fbedc58a38f802f4d8e0";
+const ADMIN_HASH_INICIAL = "1ed1ecf29de08aa622631a37c249b3031218906a699838c212882e651f6e47ae1b1c198141ecbb9ef2fd52cbb33b04268723a97f8d7576a0688fc9013867b8ad";
+const adminRate = new Map();
+function adminCredencial() {
+  if (db.admin && db.admin.salt && db.admin.hash) return db.admin;
+  return { salt: ADMIN_SALT_INICIAL, hash: ADMIN_HASH_INICIAL };
+}
+function adminCodigoOk(codigo) {
+  if (typeof codigo !== "string" || !codigo || codigo.length > 200) return false;
+  const cred = adminCredencial();
+  try {
+    return crypto.timingSafeEqual(
+      Buffer.from(hashPassword(codigo, cred.salt), "hex"),
+      Buffer.from(cred.hash, "hex"));
+  } catch (e) { return false; }
+}
+function adminTokenHash(token) {
+  return crypto.createHash("sha256").update(String(token || "")).digest("hex");
+}
+function adminAutenticado(req) {
+  const m = /^Bearer\s+(\S+)$/.exec(req.headers.authorization || "");
+  if (!m) return false;
+  db.adminSessions = db.adminSessions || {};
+  const s = db.adminSessions[adminTokenHash(m[1])];
+  if (!s) return false;
+  if (Date.now() - s.createdAt > 12 * 60 * 60 * 1000) {
+    delete db.adminSessions[adminTokenHash(m[1])];
+    return false;
+  }
+  return true;
+}
+function revogarSessoes(email) {
+  for (const t of Object.keys(db.sessions)) {
+    if (db.sessions[t] && db.sessions[t].email === email) delete db.sessions[t];
+  }
+}
+function registrarAdmin(acao, email) {
+  db.adminLog = Array.isArray(db.adminLog) ? db.adminLog : [];
+  db.adminLog.unshift({ at: new Date().toISOString(), acao, email: email || null });
+  db.adminLog = db.adminLog.slice(0, 100);
+}
+
 
 // ---------- Voz fixa da Luna/Léo (v4.0, portado da Bara v2.4-v2.6) ----------
 // Voz feminina fixa única multilíngue para TUDO (português e idiomas
@@ -671,6 +724,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
 function serveStatic(req, res) {
   let urlPath = decodeURIComponent(req.url.split("?")[0]);
   if (urlPath === "/") urlPath = "/index.html";
+  if (urlPath === "/admin" || urlPath === "/admin/") urlPath = "/admin.html";
   const file = path.normalize(path.join(PUBLIC_DIR, urlPath));
   if (!file.startsWith(PUBLIC_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     res.writeHead(404, { ...CORS_HEADERS, "Content-Type": "text/plain; charset=utf-8" });
@@ -683,10 +737,10 @@ function serveStatic(req, res) {
 async function handleApi(req, res) {
   const url = req.url.split("?")[0];
   try {
-    if (req.method === "GET" && url === "/health") return send(res, 200, { ok: true, voz: "luna-feminina-fixa-multilingue", conversa: "pessoa-livre", microfone: "web-gravacao-transcricao", saudacao: "ola-tudo-bom-estudos", estudo: "ingles-matematica-completos", versao: "4.0", escuta: "todas-paginas", microfone_unico: "um-por-tela", voz_fixa: "uma-voz-para-tudo", bico: "sem-lag", velocidade: "resposta-rapida" });
+    if (req.method === "GET" && url === "/health") return send(res, 200, { ok: true, voz: "luna-feminina-fixa-multilingue", conversa: "pessoa-livre", microfone: "web-gravacao-transcricao", saudacao: "ola-tudo-bom-estudos", estudo: "ingles-matematica-completos", versao: "4.1", painel: "admin-contas", escuta: "todas-paginas", microfone_unico: "um-por-tela", voz_fixa: "uma-voz-para-tudo", bico: "sem-lag", velocidade: "resposta-rapida" });
 
     if (req.method === "GET" && url === "/api/ranking") {
-      const ranking = Object.values(db.progress)
+      const ranking = Object.values(db.progress).filter((p) => db.users[p.email] && statusOf(db.users[p.email]) === "approved")
         .map((p) => {
           const s = p.stars || { quiz: 0, lesson: 0, game: 0 };
           return { name: firstName((db.users[p.email] || {}).name || p.email), xp: p.xp || 0, coins: p.coins || 0, stars: (s.quiz || 0) + (s.lesson || 0) + (s.game || 0), level: p.level || null };
@@ -703,13 +757,18 @@ async function handleApi(req, res) {
       if (!passwordValid(password)) return send(res, 400, { error: "A senha precisa de pelo menos 8 caracteres, com maiúscula, minúscula e número." });
       if (db.users[em]) return send(res, 409, { error: "Este e-mail já tem uma conta. Tente entrar." });
       const salt = newSalt();
-      const user = { name: String(name).trim(), email: em, salt, hash: hashPassword(password, salt), gender: validGender(gender), createdAt: new Date().toISOString() };
+      const user = { name: String(name).trim(), email: em, salt, hash: hashPassword(password, salt), gender: validGender(gender), createdAt: new Date().toISOString(), status: ["radiooliveira2014@gmail.com", "lexcine2022@gmail.com"].includes(em) ? "approved" : "pending" };
       db.users[em] = user;
       db.progress[em] = { ...DEFAULT_PROGRESS, gender: user.gender, email: em, updatedAt: new Date().toISOString() };
-      const token = newToken();
-      db.sessions[token] = { email: em, createdAt: Date.now() };
       await saveDb();
-      return send(res, 201, { token, user: publicUser(user), progress: cleanProgress(db.progress[em]) });
+      if (user.status === "approved") {
+        const token = newToken();
+        db.sessions[token] = { email: em, createdAt: Date.now() };
+        await saveDb();
+        return send(res, 201, { token, user: publicUser(user), progress: cleanProgress(db.progress[em]) });
+      }
+      return send(res, 202, { pending: true, user: publicUser(user),
+        message: "Conta criada! Agora é só aguardar o Alex liberar seu acesso no painel. Depois é só entrar com seu e-mail e senha." });
     }
 
     if (req.method === "POST" && url === "/api/login") {
@@ -721,10 +780,87 @@ async function handleApi(req, res) {
           crypto.timingSafeEqual(Buffer.from(hashPassword(password, user.salt), "hex"), Buffer.from(user.hash, "hex")) === false) {
         return send(res, 401, { error: "E-mail ou senha incorretos. Confira e tente de novo." });
       }
+      if (statusOf(user) === "pending") {
+        return send(res, 403, { status: "pending", error: "Sua conta foi criada e está aguardando o Alex liberar. Tenta entrar de novo depois que ele liberar." });
+      }
+      if (statusOf(user) === "blocked") {
+        return send(res, 403, { status: "blocked", error: "Esta conta está bloqueada. Fala com o Alex para liberar seu acesso." });
+      }
       const token = newToken();
       db.sessions[token] = { email: em, createdAt: Date.now() };
       await saveDb();
       return send(res, 200, { token, user: publicUser(user), progress: cleanProgress(db.progress[em]) });
+    }
+
+
+    // ---------- Painel do Alex (/admin) ----------
+    if (req.method === "POST" && url === "/api/admin/login") {
+      const ip = (req.socket && req.socket.remoteAddress) || "unknown";
+      if (!rateOk(adminRate, ip, 8)) return send(res, 429, { error: "Muitas tentativas. Espera um minuto e tenta de novo." });
+      const body = await readBody(req);
+      if (!adminCodigoOk(body.code)) return send(res, 401, { error: "Código do painel incorreto." });
+      const token = newToken();
+      db.adminSessions = db.adminSessions || {};
+      db.adminSessions[adminTokenHash(token)] = { createdAt: Date.now() };
+      await saveDb();
+      return send(res, 200, { ok: true, token });
+    }
+    if (url.startsWith("/api/admin/")) {
+      if (!adminAutenticado(req)) return send(res, 401, { error: "Entre no painel primeiro." });
+      if (req.method === "GET" && url === "/api/admin/users") {
+        const users = Object.values(db.users).map((u) => {
+          const p = db.progress[u.email] || {};
+          return { name: u.name, email: u.email, gender: validGender(u.gender),
+            createdAt: u.createdAt, status: statusOf(u),
+            xp: p.xp || 0, coins: p.coins || 0, updatedAt: p.updatedAt || null };
+        }).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+        return send(res, 200, { users });
+      }
+      if (req.method === "POST" && url === "/api/admin/users/status") {
+        const body = await readBody(req);
+        const em = String(body.email || "").trim().toLowerCase();
+        const status = body.status;
+        if (!db.users[em]) return send(res, 404, { error: "Conta não encontrada." });
+        if (!["approved", "pending", "blocked"].includes(status)) return send(res, 400, { error: "Situação inválida." });
+        db.users[em].status = status;
+        db.users[em].statusAt = new Date().toISOString();
+        if (status !== "approved") revogarSessoes(em);
+        registrarAdmin(status === "approved" ? "liberou" : status === "blocked" ? "bloqueou" : "voltou-pendente", em);
+        await saveDb();
+        return send(res, 200, { ok: true, email: em, status });
+      }
+      if (req.method === "POST" && url === "/api/admin/users/delete") {
+        const body = await readBody(req);
+        const em = String(body.email || "").trim().toLowerCase();
+        if (!db.users[em]) return send(res, 404, { error: "Conta não encontrada." });
+        delete db.users[em];
+        delete db.progress[em];
+        revogarSessoes(em);
+        registrarAdmin("excluiu", em);
+        await saveDb();
+        return send(res, 200, { ok: true, email: em });
+      }
+      if (req.method === "POST" && url === "/api/admin/password") {
+        const body = await readBody(req);
+        if (!adminCodigoOk(body.current)) return send(res, 401, { error: "Código atual incorreto." });
+        if (!passwordValid(body.next)) return send(res, 400, { error: "A nova senha precisa de pelo menos 8 caracteres, com maiúscula, minúscula e número." });
+        const novoSalt = newSalt();
+        db.admin = { salt: novoSalt, hash: hashPassword(body.next, novoSalt), changedAt: new Date().toISOString() };
+        const atual = adminTokenHash((req.headers.authorization || "").replace(/^Bearer\s+/, ""));
+        for (const t of Object.keys(db.adminSessions || {})) {
+          if (t !== atual) delete db.adminSessions[t];
+        }
+        registrarAdmin("trocou-senha-painel", null);
+        await saveDb();
+        return send(res, 200, { ok: true });
+      }
+      if (req.method === "POST" && url === "/api/admin/logout") {
+        const token = (req.headers.authorization || "").replace(/^Bearer\s+/, "");
+        if (db.adminSessions) delete db.adminSessions[adminTokenHash(token)];
+        await saveDb();
+        return send(res, 200, { ok: true });
+      }
+      return send(res, 404, { error: "Rota do painel não encontrada." });
     }
 
     // ---------- Voz fixa da Luna/Léo (uma voz multilíngue por persona) ----------
