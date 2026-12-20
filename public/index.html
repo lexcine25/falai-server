@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>FalaAí — Luna v4.6</title>
+<title>FalaAí — Luna v4.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
@@ -1232,7 +1232,7 @@
             <button type="button" class="btn btn-primary" id="voiceTestBtn">▶ Ouvir teste da Luna</button>
             <button type="button" class="btn btn-ghost" id="voiceAutoBtn" disabled>Voz fixa ativada ✓</button>
           </div>
-          <p class="voice-note" id="voiceNote">Voz fixa da Luna em português, inglês, espanhol, francês e italiano — a mesma pessoa falando tudo, sem trocar no meio. <small>FalaAí v4.6 build equipe-1 · escuta em todas as páginas · resposta rápida</small></p>
+          <p class="voice-note" id="voiceNote">Voz fixa da Luna em português, inglês, espanhol, francês e italiano — a mesma pessoa falando tudo, sem trocar no meio. <small>FalaAí v4.7 build interacao-1 · escuta em todas as páginas · resposta rápida</small></p>
         </div>
 
         <div class="card">
@@ -2237,7 +2237,7 @@
     var fm = $("forgotMsg"); if (fm){ fm.textContent=""; fm.classList.remove("show"); }
     setTimeout(function(){ var f = $(isLogin ? "loginEmail" : "signupName"); if (f) f.focus(); }, 30);
   }
-  function enterApp(name, email, gender){
+  function enterApp(name, email, gender, opts){
     currentUser = { name: name, email: email };
     if (gender === "male" || gender === "female") state.gender = gender;
     loadProgressLocal(email);
@@ -2257,7 +2257,21 @@
     if (typeof renderRanking === "function") renderRanking();
     if (typeof renderPlanCard === "function") renderPlanCard();
     if (typeof showOnboarding === "function" && (!state.onboarding || !state.onboarding.done)){ showOnboarding(false); }
-    else { if (typeof go === "function") go("home"); askGenderOnce(); }
+    else if (opts && opts.greet){
+      /* v4.7 igual à Bara: entrou, a Luna já cumprimenta falando
+         ("Olá! Tudo bom? Como estão os estudos hoje?") e abre a
+         conversa livre ouvindo a resposta — interagindo como pessoa. */
+      if (typeof go === "function") go("talk");
+      if (typeof startFreeTalk === "function") startFreeTalk();
+      askGenderOnce();
+    }
+    else {
+      if (typeof go === "function") go("home");
+      /* Retorno automático: saudação escrita + escuta global ligada
+         (o navegador pode exigir um toque para voz/microfone). */
+      if (typeof setLunaBubble === "function") setLunaBubble("Olá, " + fn + "! Tudo bom? Como estão os estudos hoje? Estou te ouvindo aqui mesmo — pode falar comigo ou pedir um estudo.");
+      askGenderOnce();
+    }
   }
   /* v3.6 — conta antiga sem escolha de gênero: a Luna pergunta uma vez
      qual é, na abertura, sem bloquear o app (dá para responder depois e
@@ -2374,9 +2388,9 @@
         state.gender = gender;
         $("signupPass").value = ""; $("signupPass2").value = ""; updateStrength();
         if (btn) btn.disabled = false;
-        enterApp(name, email, gender);
+        enterApp(name, email, gender, {greet:true});
         toast(genderize("Conta criada! Bem-vindo(a), " + firstNameOf(name) + "!"));
-        if (state.lunaPT) speakPT("Olá, " + firstNameOf(name) + "! Sua conta foi criada. Vamos praticar idiomas falando em voz alta?");
+
       }
       if (API_BASE !== null) {
         apiCall("/api/register", { name: name, email: email, password: pw, gender: gender }).then(function (j) {
@@ -2417,9 +2431,9 @@
           if (btn) btn.disabled = false;
           if (hash !== acct.hash){ showAuthAlert("E-mail ou senha incorretos. Confira e tente de novo."); $("loginPass").focus(); return; }
           $("loginPass").value = "";
-          enterApp(acct.name, email, acct.gender || null);
+          enterApp(acct.name, email, acct.gender || null, {greet:true});
           toast(genderize("Bem-vindo(a) de volta, " + firstNameOf(acct.name) + "!"));
-          if (state.lunaPT) speakPT("Olá de novo, " + firstNameOf(acct.name) + "! Que bom te ver de novo. Vamos praticar?");
+
         });
       }
       if (API_BASE !== null) {
@@ -2427,10 +2441,10 @@
           if (btn) btn.disabled = false;
           apiSetToken(j.token);
           $("loginPass").value = "";
-          enterApp(j.user.name, email, j.user.gender);
+          enterApp(j.user.name, email, j.user.gender, {greet:true});
           apiApplyProgress(j.progress);
           toast(genderize("Bem-vindo(a) de volta, " + firstNameOf(j.user.name) + "!"));
-          if (state.lunaPT) speakPT("Olá de novo, " + firstNameOf(j.user.name) + "! Que bom te ver de novo. Vamos praticar?");
+
         }).catch(function (err) {
           if (err && err.status === 403) {
             if (btn) btn.disabled = false;
@@ -2447,7 +2461,7 @@
               apiCall("/api/register", { name: acct.name, email: email, password: pw, gender: acct.gender || null }).then(function (j) {
                 if (btn) btn.disabled = false;
                 if (j.pending) { showAuthAlert(j.message || "Sua conta foi enviada e está aguardando a equipe liberar.", "info"); return; }
-                apiSetToken(j.token); enterApp(j.user.name, email, j.user.gender); apiApplyProgress(j.progress);
+                apiSetToken(j.token); enterApp(j.user.name, email, j.user.gender, {greet:true}); apiApplyProgress(j.progress);
               }).catch(function (e2) {
                 if (btn) btn.disabled = false;
                 showAuthAlert(e2.message || "Não consegui enviar sua conta para liberação.");
@@ -2659,7 +2673,7 @@
     if (note) note.innerHTML = (leo
       ? "O Léo fala sempre com a <strong>mesma voz masculina fixa</strong> em português e nos idiomas de estudo — sem trocar no meio da conversa."
       : "A Luna fala sempre com a <strong>mesma voz feminina fixa</strong> em português e nos idiomas de estudo — sem trocar no meio da conversa.")
-      + " <small>FalaAí v4.6 build equipe-1 · escuta em todas as páginas · resposta rápida</small>";
+      + " <small>FalaAí v4.7 build interacao-1 · escuta em todas as páginas · resposta rápida</small>";
   }
   function getVoiceForLang(lang){
     var prefix = (lang||"").toLowerCase().replace("_","-").slice(0,2);
@@ -6279,6 +6293,7 @@
   }
   /* Saudação da conversa livre: a Luna se apresenta e abre o microfone. */
   function freeGreet(){
+    if (typeof warmUpLunaServer === 'function') warmUpLunaServer();
     clearFreeBigErr();
     var L = langMeta();
     var name = (typeof currentUser !== "undefined" && currentUser && currentUser.name ? firstNameOf(currentUser.name) : '');
@@ -8879,7 +8894,8 @@ function mathAnswerSpeech(q){
   function onbFinish(){
     var gate = $("onbGate"); if (gate) gate.hidden = true;
     try{ cancelSpeech(); }catch(e){}
-    if (typeof go === "function") go("home");
+    if (typeof go === "function") go("talk");
+    if (typeof startFreeTalk === "function") startFreeTalk();
     askGenderOnce(); /* v3.6: onboarding feito — se a conta não tem gênero, a Luna pergunta agora */
   }
   function showOnboarding(restart){
@@ -8970,13 +8986,22 @@ function mathAnswerSpeech(q){
   }
   function ambientModeOwnsMic(){
     if (ambientOverlayOwnsMic()) return true;
-    var v = ambientCurrentView();
-    if (v === 'speak' || v === 'talk' || v === 'math' || v === 'traps') return true;
+    /* v4.7 igual à Bara: o modo só manda no microfone quando está de
+       verdade esperando resposta (turno de escuta ativo). Nas telas de
+       estudo/conversa/matemática paradas, a escuta global continua
+       ouvindo e interagindo (conversa e comandos), sem duplicar. */
     return (typeof listenTurns !== 'undefined' && listenTurns.length > 0);
+  }
+  function ambientModeMicVisible(){
+    var v = ambientCurrentView();
+    return v === 'speak' || v === 'talk' || v === 'math' || v === 'traps';
   }
   function ambientUpdateSingleMic(){
     var bar = $("ambientBar"); if (!bar) return false;
-    var hide = ambientModeOwnsMic();
+    /* Um microfone só visível: no estudo aparece o grande do modo;
+       fora dele, a barra. Esconder a barra é só visual — a escuta
+       global segue ouvindo quando o modo não espera resposta. */
+    var hide = ambientModeMicVisible() || ambientOverlayOwnsMic();
     bar.classList.toggle('single-mic-hidden', hide);
     return hide;
   }
@@ -9000,6 +9025,12 @@ function mathAnswerSpeech(q){
     if (sub) subEl.textContent = sub;
     btn.setAttribute('aria-label', title.textContent + '. Toque para pausar ou retomar.');
     ambientUpdateSingleMic();
+    ['talkMic','mathMic','pMic','tMic','chatMic','askMic','stressMic'].forEach(function(id){
+      var mb = $(id); if (!mb) return;
+      var vis = mb.offsetParent !== null;
+      if (vis && !(typeof listenTurns !== 'undefined' && listenTurns.length > 0))
+        mb.classList.toggle('listening', state === 'listening' || state === 'hearing');
+    });
   }
   function ambientWebRecordAvailable(){
     try { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
