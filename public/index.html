@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>FalaAí — Luna v4.9</title>
+<title>FalaAí — Luna v4.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
@@ -1252,7 +1252,7 @@
             <button type="button" class="btn btn-primary" id="voiceTestBtn">▶ Ouvir teste da Luna</button>
             <button type="button" class="btn btn-ghost" id="voiceAutoBtn" disabled>Voz fixa ativada ✓</button>
           </div>
-          <p class="voice-note" id="voiceNote">Voz fixa da Luna em português, inglês, espanhol, francês e italiano — a mesma pessoa falando tudo, sem trocar no meio. <small>FalaAí v4.9 build bloqueia-versao-antiga-1 · escuta em todas as páginas · resposta rápida</small></p>
+          <p class="voice-note" id="voiceNote">Voz fixa da Luna em português, inglês, espanhol, francês e italiano — a mesma pessoa falando tudo, sem trocar no meio. <small>FalaAí v4.8 build espera-completa-1 · escuta em todas as páginas · resposta rápida</small></p>
         </div>
 
         <div class="card">
@@ -2121,7 +2121,7 @@
   try { apiToken = localStorage.getItem("falai_token"); } catch (e) {}
   var apiSaveTimer = null;
   function apiHeaders() {
-    var h = { "Content-Type": "application/json", "X-App-Version": "4.9" };
+    var h = { "Content-Type": "application/json" };
     if (apiToken) h["Authorization"] = "Bearer " + apiToken;
     return h;
   }
@@ -2705,7 +2705,7 @@
     if (note) note.innerHTML = (leo
       ? "O Léo fala sempre com a <strong>mesma voz masculina fixa</strong> em português e nos idiomas de estudo — sem trocar no meio da conversa."
       : "A Luna fala sempre com a <strong>mesma voz feminina fixa</strong> em português e nos idiomas de estudo — sem trocar no meio da conversa.")
-      + " <small>FalaAí v4.9 build bloqueia-versao-antiga-1 · escuta em todas as páginas · resposta rápida</small>";
+      + " <small>FalaAí v4.8 build espera-completa-1 · escuta em todas as páginas · resposta rápida</small>";
   }
   function getVoiceForLang(lang){
     var prefix = (lang||"").toLowerCase().replace("_","-").slice(0,2);
@@ -2890,7 +2890,7 @@
       var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
       var to = setTimeout(function(){ if (ctrl) try { ctrl.abort(); } catch(e){} }, 12000);
       return fetch(LUNA_API_BASE + "/api/voz", { method:"POST",
-        headers:{ "Content-Type":"application/json", "X-App-Version":"4.9", "Authorization":"Bearer " + (apiToken || "") },
+        headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + (apiToken || "") },
         body: JSON.stringify({ text:text, lang:lang || "pt-BR", rate:rate || voiceState.ptRate, persona:persona }),
         signal: ctrl ? ctrl.signal : undefined })
       .then(function(r){ clearTimeout(to); if (!r.ok) throw new Error("voz " + r.status); return r.blob(); })
@@ -6040,7 +6040,7 @@
       if (typeof fetch !== 'function'){ finish({ok:false, reason:'network'}); return; }
       var payload = {message:message, lang:curLang, spokenLang:spokenLang || null, history:(freeHistory || []).slice(0, -1).slice(-4), persona:(state && state.voicePersona) || 'luna', rate:voiceState.ptRate, userName:(typeof currentUser !== "undefined" && currentUser && currentUser.name ? firstNameOf(currentUser.name) : 'Alex'), heavy:!!(state && state.swear), gender:(state && state.gender) || null, level:(typeof studyLevelOf === 'function' ? studyLevelOf(curLang) : 'basico'), levelKind:'lang'};
       try{
-        fetch(LUNA_API + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json','X-App-Version':'4.9','Authorization':'Bearer ' + (apiToken || '')}, body:JSON.stringify(payload)})
+        fetch(LUNA_API + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + (apiToken || '')}, body:JSON.stringify(payload)})
         .then(function(r){ return r.json().then(function(j){ return {status:r.status, j:j}; }).catch(function(){ return {status:r.status, j:null}; }); })
         .then(function(res){
           if (res.status === 200 && res.j && (res.j.reply_pt || res.j.reply_lang)) finish({ok:true, reply_pt:res.j.reply_pt || res.j.reply_lang, reply_lang:res.j.reply_lang || res.j.reply_pt, correction:res.j.correction || null});
@@ -7130,7 +7130,7 @@ function mathAnswerSpeech(q){
       var finish = function(v){ if (done) return; done = true; clearTimeout(timer); resolve(v); };
       if (typeof fetch !== 'function'){ finish({ok:false, reason:'network'}); return; }
       try{
-        fetch(LUNA_API + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json','X-App-Version':'4.9','Authorization':'Bearer ' + (apiToken || '')}, body:JSON.stringify({
+        fetch(LUNA_API + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + (apiToken || '')}, body:JSON.stringify({
           message:'Resolva passo a passo, em português simples, este problema de matemática: ' + problem + '. Responda só com a explicação e o resultado final.',
           lang:'pt', spokenLang:'pt', history:[], persona:(state && state.voicePersona) || 'luna', rate:voiceState.ptRate, userName:(typeof currentUser !== "undefined" && currentUser && currentUser.name ? firstNameOf(currentUser.name) : 'Alex'), heavy:false, gender:(state && state.gender) || null, level:(typeof mathStudyLevel === 'function' ? mathStudyLevel() : 'basico'), levelKind:'math'})})
         .then(function(r){ return r.json().then(function(j){ return {status:r.status, j:j}; }).catch(function(){ return {status:r.status, j:null}; }); })
@@ -9340,7 +9340,7 @@ function mathAnswerSpeech(q){
       var b64 = String(reader.result || '').split(',')[1] || '';
       var ctrl = (window.AbortController ? new AbortController() : null);
       var timer = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 9000) : null;
-      fetch(LUNA_API_BASE + '/api/ouvir', { method:'POST', headers:{ 'Content-Type':'application/json', 'X-App-Version':'4.9', 'Authorization':'Bearer ' + (apiToken || '') },
+      fetch(LUNA_API_BASE + '/api/ouvir', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + (apiToken || '') },
         body: JSON.stringify({ audio:b64, mime:blob.type || 'audio/webm', lang:'pt-BR' }),
         signal: ctrl ? ctrl.signal : undefined })
       .then(function(r){ if (timer) clearTimeout(timer); return r.json().catch(function(){ return { ok:false }; }); })
